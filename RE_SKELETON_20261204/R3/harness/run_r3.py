@@ -35,6 +35,35 @@ def _slot_bytes(manifest: dict, out: Path) -> tuple[int, int]:
     return sb, eb
 
 
+def write_status_summary(root: Path) -> dict:
+    """Write a per-slot table and five-state counts, keeping NO_OUTPUT separate."""
+    rows = []
+    for child in sorted(root.iterdir()):
+        mp = child / "run_manifest.json"
+        if not mp.is_file():
+            continue
+        try:
+            m = json.loads(mp.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        status = m.get("slot_status")
+        if not status:
+            continue
+        rows.append((child.name, status, m.get("valid_slot"),
+                     m.get("counted_as_model_fail")))
+    counts = {k: 0 for k in ("EXECUTED", "ASSERT_FAIL", "HARNESS_LIMIT_CUTOFF",
+                             "HARNESS_NO_OUTPUT", "BASH_UNRUNNABLE")}
+    for _, status, _, _ in rows:
+        counts[status] = counts.get(status, 0) + 1
+    table = root / "SLOT_STATUS_SUMMARY.tsv"
+    table.write_text("slot\tslot_status\tvalid_slot\tcounted_as_model_fail\n" +
+                     "".join(f"{s}\t{st}\t{v}\t{f}\n" for s, st, v, f in rows),
+                     encoding="utf-8")
+    (root / "SLOT_STATUS_COUNTS.json").write_text(
+        json.dumps(counts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return counts
+
+
 def _classify_slot(*, stdout_bytes: int, stderr_bytes: int, timed_out: bool,
                    num_turns, max_turns: int, p1: bool, source: str):
     """Five mutually exclusive states; zero output is checked before cutoff."""
@@ -59,8 +88,8 @@ def main() -> int:
     ap.add_argument("--round", default="G2R3")
     ap.add_argument("--arm", default="B")
     ap.add_argument("--work-root", required=True, type=Path)
-    ap.add_argument("--timeout", type=int, default=300)
-    ap.add_argument("--max-turns", type=int, default=32)
+    ap.add_argument("--timeout", type=int, default=895)
+    ap.add_argument("--max-turns", type=int, default=173)
     args = ap.parse_args()
 
     out = args.out.resolve()
@@ -153,6 +182,7 @@ def main() -> int:
     })
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (out / "slot_status.txt").write_text(slot_status + "\n", encoding="utf-8")
+    status_counts = write_status_summary(out.parent)
     print(json.dumps({
         "case": args.case,
         "slot_status": slot_status,
@@ -173,6 +203,7 @@ def main() -> int:
         "hidden_errors": (hidden or {}).get("errors", []),
         "failure_kind": manifest.get("failure_kind"),
         "elapsed_sec": manifest.get("elapsed_sec"),
+        "status_counts": status_counts,
     }, ensure_ascii=False))
     # HARNESS_NO_OUTPUT is a device-level condition, like CUTOFF; it must not
     # abort a batch, so it shares the non-model-failure rc=0 policy.

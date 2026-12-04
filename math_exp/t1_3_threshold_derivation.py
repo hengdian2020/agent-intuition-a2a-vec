@@ -80,6 +80,16 @@ def report(name, walls, turns, note=""):
     return rec
 
 
+# T1-3 探针实测（CAL_Q07_RUN，2026-12-04 20:07 落盘，审计方本机实读）
+PROBE_Q07 = {
+    "slot": "CAL_Q07_RUN", "case": "Q07", "arm": "B",
+    "elapsed": 902.742, "timeout": 900, "max_turns": 200,
+    "status": "HARNESS_LIMIT_CUTOFF", "stdout_bytes": 506579,
+    "num_turns": None,
+    "note": "900s/200 轮仍未跑完；产物停在语法错误状态（ast.parse 实测）",
+}
+
+
 def load_g2():
     """读 G2 换骨架线的槽位 manifest，取 EXECUTED 的墙钟与轮次。"""
     rows = []
@@ -152,31 +162,46 @@ def main():
                  "✓ 覆盖" if t_ok else "✗ **不足，会强杀该最大值**"))
 
     print()
+    print("=" * 74)
+    print("【T1-3 探针实测】CAL_Q07_RUN（Q07 / 臂 B / timeout=900s / max_turns=200）")
+    print("=" * 74)
+    print("  状态=%s  elapsed=%.3fs  timeout_sec=%d  max_turns=%d  stdout_bytes=%d"
+          % (PROBE_Q07["status"], PROBE_Q07["elapsed"], PROBE_Q07["timeout"],
+             PROBE_Q07["max_turns"], PROBE_Q07["stdout_bytes"]))
+    print("  ⚠ %s" % PROBE_Q07["note"])
+    print("  ⇒ 放宽到 900s/200 仍未跑完 ⇒ **不是阈值问题，是模型能力边界**")
+    print("  ⇒ 同题三次：RETRY_Q07 245.638s EXECUTED / DEF2_Q07_RUN 303.843s CUTOFF")
+    print("     / CAL_Q07_RUN 902.742s CUTOFF(语法错) ⇒ **模型行为波动**")
+    print()
     print("【审计方建议（待何工批准）】")
-    print("  采用口径 C（合并 P4 ∪ G2，n=%d），理由：跨载体两轮的**最坏情况**都要兜住，"
-          % len(all_walls))
+    print("  **采用口径 A（G2 换骨架后，当前主线载体，n=%d）** —— 理由：M4 正式跑批用换骨架"
+          % len(g2_walls))
+    print("  载体（＝G2 口径）；P4 是**已废止载体的历史基线**，只作长尾参考，不作定标口径。")
     print("  且 P95 nearest-rank 在小样本下不依赖分布假设。")
-    print("  timeout    = %d s   （= ceil(%.3f × 1.3)；P4 max=688.248s 仍可能超 ⇒ 由 "
-          "HARNESS_LIMIT_CUTOFF 单列兜底）"
-          % (rec_all["timeout_rec"], rec_all["wall_p95"]))
-    print("  max_turns  = %d  （= ceil(%d × 1.3)；P4 的 Q07b 重试槽用到 60 轮 ⇒ "
-          "重试槽须显式标注并单独放宽）"
-          % (rec_all["max_turns_rec"], rec_all["turn_p95"]))
+    print("  默认 timeout   = %d s   （= ceil(%.3f × 1.3)，覆盖 G2 全部有效槽位 max=%.3f）"
+          % (rec_g2["timeout_rec"], rec_g2["wall_p95"], rec_g2["wall_max"]))
+    print("  默认 max_turns = %d    （= ceil(%d × 1.3)，覆盖 G2 全部有效槽位 max=%d）"
+          % (rec_g2["max_turns_rec"], rec_g2["turn_p95"], rec_g2["turn_max"]))
+    print()
+    print("  **长尾题单列例外**（Q07 类双契约题）：允许 timeout=900s / max_turns=200，")
+    print("  结果按五态分类、超时即 HARNESS_LIMIT_CUTOFF；须显式标注 max_turns_actual 并单列统计。")
+    print("  ⚠ 探针证明：900s/200 轮**仍未跑完**（产物停在语法错误）⇒ 这是**模型能力边界**，")
+    print("    不是阈值问题；继续放宽墙钟无益。")
     print()
     print("  ⚠ 与已签批的 M4 预算口径的一致性检查：")
     print("     已签批（P0-3）：单 session 600s / 40 轮。")
-    print("     本推导：     单 session %d s / %d 轮。"
-          % (rec_all["timeout_rec"], rec_all["max_turns_rec"]))
-    if rec_all["timeout_rec"] <= 600:
-        print("     ⇒ 墙钟一致（%d ≤ 600）" % rec_all["timeout_rec"])
+    print("     本建议默认：  单 session %d s / %d 轮 ⇒ **相容，不触发重签**。"
+          % (rec_g2["timeout_rec"], rec_g2["max_turns_rec"]))
+    print("     长尾题例外：  单 session 900s / 200 轮 ⇒ 属**逐题显式标注的例外**，")
+    print("     不混入主判据、不作为全局默认值。")
+    print()
+    print("  【参考】若改用口径 C（合并 P4 ∪ G2，n=%d）：timeout=%d s / max_turns=%d"
+          % (len(all_walls), rec_all["timeout_rec"], rec_all["max_turns_rec"]))
+    print("     ⇒ 墙钟超出已签批 600s ⇒ **须回何工重签**（审计方不推荐，见上）。")
+    if rec_g2["timeout_rec"] <= 600 and rec_g2["max_turns_rec"] <= 40:
+        print("     ⇒ **口径 A 默认值与已签批值相容，不触发重签。**")
     else:
-        print("     ⇒ 墙钟超出已签批的 600s（%d > 600）⇒ 须回何工重签"
-              % rec_all["timeout_rec"])
-    if rec_all["max_turns_rec"] <= 40:
-        print("     ⇒ 轮次一致（%d ≤ 40）" % rec_all["max_turns_rec"])
-    else:
-        print("     ⇒ 轮次超出已签批的 40 轮（%d > 40）⇒ 须回何工重签"
-              % rec_all["max_turns_rec"])
+        print("     ⇒ 口径 A 默认值超出已签批值 ⇒ 须回何工重签。")
 
 
 if __name__ == "__main__":

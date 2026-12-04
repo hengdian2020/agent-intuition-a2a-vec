@@ -1,0 +1,34 @@
+{
+  "exit_code": 1,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/private/tmp/g2r3_cal_q07_20261204/rG2R3_Q07_B_4b666885",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q07",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "bootstrap_cleanup": [
+    {
+      "name": "sitecustomize.py",
+      "path": "/private/tmp/g2r3_cal_q07_20261204/rG2R3_Q07_B_4b666885/sitecustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    },
+    {
+      "name": "usercustomize.py",
+      "path": "/private/tmp/g2r3_cal_q07_20261204/rG2R3_Q07_B_4b666885/usercustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    }
+  ],
+  "test_file_count": 1,
+  "test_sha256_before": "cc6c00bb835e62a9b4a998066d2350390eec1cc293156433fec48ac84977583f",
+  "test_sha256_after": "cc6c00bb835e62a9b4a998066d2350390eec1cc293156433fec48ac84977583f",
+  "changed_files": [],
+  "protected_changes": [],
+  "patch_lines": -1,
+  "unittest_returncode": 1,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "E\n======================================================================\nERROR: test_contract (unittest.loader._FailedTest)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_contract\nTraceback (most recent call last):\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/loader.py\", line 436, in _find_test_path\n    module = self._get_module_from_name(name)\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/unittest/loader.py\", line 377, in _get_module_from_name\n    __import__(name)\n  File \"/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q07/test_contract.py\", line 3, in <module>\n    import app\n  File \"/private/tmp/g2r3_cal_q07_20261204/rG2R3_Q07_B_4b666885/app.py\", line 40\n    raise ContractError(self.STAMP_ERR)        c += 1\n                                               ^\nSyntaxError: invalid syntax\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n"
+}

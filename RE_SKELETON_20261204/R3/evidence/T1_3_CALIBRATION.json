@@ -1,0 +1,188 @@
+{
+  "p4": [
+    {
+      "slot": "P4Q01",
+      "elapsed_sec": 392.483,
+      "num_turns": 83,
+      "max_turns": 40
+    },
+    {
+      "slot": "P4Q02",
+      "elapsed_sec": 187.239,
+      "num_turns": 73,
+      "max_turns": 40
+    },
+    {
+      "slot": "P4Q03",
+      "elapsed_sec": 328.607,
+      "num_turns": 96,
+      "max_turns": 40
+    },
+    {
+      "slot": "P4Q04",
+      "elapsed_sec": 128.606,
+      "num_turns": 82,
+      "max_turns": 40
+    },
+    {
+      "slot": "P4Q05",
+      "elapsed_sec": 161.87,
+      "num_turns": 123,
+      "max_turns": 40
+    },
+    {
+      "slot": "P4Q06",
+      "elapsed_sec": 151.437,
+      "num_turns": 91,
+      "max_turns": 40
+    },
+    {
+      "slot": "P4Q07b",
+      "elapsed_sec": 688.248,
+      "num_turns": 133,
+      "max_turns": 60
+    },
+    {
+      "slot": "P4Q08",
+      "elapsed_sec": 131.849,
+      "num_turns": 72,
+      "max_turns": 40
+    }
+  ],
+  "g2_executed": [
+    {
+      "case": "Q01",
+      "slot": "Q01h",
+      "elapsed_sec": 42.913,
+      "num_turns": 15,
+      "max_turns": 32
+    },
+    {
+      "case": "Q02",
+      "slot": "FINAL_Q02",
+      "elapsed_sec": 84.023,
+      "num_turns": 14,
+      "max_turns": 32
+    },
+    {
+      "case": "Q04",
+      "slot": "FINAL_Q04",
+      "elapsed_sec": 89.309,
+      "num_turns": 11,
+      "max_turns": 32
+    },
+    {
+      "case": "Q05",
+      "slot": "FINAL_Q05",
+      "elapsed_sec": 44.08,
+      "num_turns": 13,
+      "max_turns": 32
+    },
+    {
+      "case": "Q06",
+      "slot": "FINAL_Q06",
+      "elapsed_sec": 22.063,
+      "num_turns": 16,
+      "max_turns": 32
+    },
+    {
+      "case": "Q07",
+      "slot": "Q07_DEF2_RECHECK",
+      "elapsed_sec": 245.638,
+      "num_turns": 18,
+      "max_turns": 32
+    },
+    {
+      "case": "Q08",
+      "slot": "FINAL_Q08",
+      "elapsed_sec": 39.498,
+      "num_turns": 16,
+      "max_turns": 32
+    }
+  ],
+  "n_completed": 15,
+  "elapsed_sorted": [
+    22.063,
+    39.498,
+    42.913,
+    44.08,
+    84.023,
+    89.309,
+    128.606,
+    131.849,
+    151.437,
+    161.87,
+    187.239,
+    245.638,
+    328.607,
+    392.483,
+    688.248
+  ],
+  "turns_sorted": [
+    11,
+    13,
+    14,
+    15,
+    16,
+    16,
+    18,
+    72,
+    73,
+    82,
+    83,
+    91,
+    96,
+    123,
+    133
+  ],
+  "p95_elapsed_sec": 688.248,
+  "p95_turns_all": 133,
+  "proposed_timeout_sec": 895,
+  "proposed_max_turns": 173,
+  "probe": {
+    "slot": "CAL_Q07_RUN",
+    "elapsed_sec": 902.742,
+    "timeout_sec": 900,
+    "max_turns": 200,
+    "stdout_bytes": 506579,
+    "assistant_events": 18,
+    "system_events": 10,
+    "user_events": 8,
+    "num_turns": null,
+    "censored": true,
+    "hidden_after_cutoff_rc": 1,
+    "hidden_error": "SyntaxError: invalid syntax at app.py:40 (self.STAMP_ERR) c += 1"
+  },
+  "probe_conditional_timeout_if_censored": 1174,
+  "q01_183_seconds": [
+    {
+      "slot": "Q01b",
+      "elapsed_sec": 302.765,
+      "timed_out": true,
+      "exit_code": -9,
+      "timeout_sec_field": null
+    },
+    {
+      "slot": "Q01d",
+      "elapsed_sec": 303.269,
+      "timed_out": true,
+      "exit_code": -9,
+      "timeout_sec_field": null
+    },
+    {
+      "slot": "Q01e",
+      "elapsed_sec": 183.53,
+      "timed_out": true,
+      "exit_code": -9,
+      "timeout_sec_field": null
+    },
+    {
+      "slot": "Q01f",
+      "elapsed_sec": 183.21,
+      "timed_out": true,
+      "exit_code": -9,
+      "timeout_sec_field": null
+    }
+  ],
+  "q01_183_conclusion": "Q01e/Q01f 的 elapsed 183.53/183.21s 与 run_arm 的 subprocess timeout 一致；对应的实际参数应是 --timeout 180，而非 300。旧 manifest 无 timeout_sec 字段，故无法事后从字段直接复核；新增 timeout_sec 后不再有此盲区。"
+}
