@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：1835
+# 文件总数：1858
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -292,14 +292,30 @@ b4ccf1ba356cda1f6edfa3976e362192a7a1cb522274b69eb92f6aaae878aa79  644  195  /Use
 735d5fe9bfc786a81baa57d27176a092edf93ba5591af02b4c1dbaca180f6820  644  671  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-01/C/skills/registry.md
 2a06ac5be700d1c519616b1a83ade10c1da257757a7cacd2c06fdef60cdfbd47  644  1210  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-01/C/skills/routing.md
 94a27b59b6eabd8cdaffa1d3c14bbe28b1fbcaa2bf39cb9d7098bcca60b24cdd  644  7039  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-01/C/transcript.json
+196cc656540e367864ff915dc41f527412c47850cc30b72b015819065ee58996  644  353  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-01/C@retrieval_off/claim.json
 276e5f2d52f9cada8cbb6ef9087fd0be2ca6add533bc156449aefaf9e582874d  644  261  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-01/C@retrieval_off/input/detail.csv
 b4ccf1ba356cda1f6edfa3976e362192a7a1cb522274b69eb92f6aaae878aa79  644  195  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-01/C@retrieval_off/input/summary.csv
+6575b982b22526dc84083580536c5854d99bdccb5616c2804434c3e8a5bf8693  644  410  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-01/C@retrieval_off/postrun.json
+7535071a9927a27e2f0dc56279ef4a502f88a6d7d41342049f0aa4d157079b11  644  784  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-01/C@retrieval_off/recon_report.json
 07099ada923e9af26e3b4a762c14f9c97d9d9f0ff9f50ed4cd3c43f5cd3ab8b3  644  333  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-01/C@retrieval_off/request.sha256
 4263b6b8303defccc47ea82c294cb8e009c4469bca718d2a434c79849679e0ac  644  2680  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-01/C@retrieval_off/request.txt
+821c78b5556caea793e1fbd2d765f481404f04d4839e76c0c90b1c380b0c4d7e  644  4480  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-01/C@retrieval_off/transcript.json
+42fd70db7ae51026ccb5403d12a54165703b1f0ae02c74faaa9a7778479563cd  644  374  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/A/claim.json
 067f6cabf124d026c870113b34fc2d89ae63a0c89613a1b66fb6ff263690fff0  644  309  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/A/input/detail.csv
 0841647f73c24183d78979b6e649384b3d055b2d2fba31a22ca7fed3a1ee4403  644  196  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/A/input/summary.csv
+19bb91b5cf6bd183555e99ead1924691ba38c288cee6dd0af092bc17f7b771d5  644  395  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/A/postrun.json
+7e368d986386fbe2e175c58a33ab85fbaa8b5f2f32c20a9b25fb4fd749598bdc  644  786  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/A/recon_report.json
+9744e480da5b1ed031942bfecef829e2b9996862819d1df9a7c6b27f4017652d  644  198  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/A/request.sha256
+ce3c1b2540c754946dd2341080de82b341cd35ba51fe74b6b90e6bee99b66db4  644  1331  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/A/request.txt
+2281c1c3b10841706d68bff780cddb9249b7c4fa3f2b518615f8d8bce8c02ea8  644  3994  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/A/transcript.json
+42fd70db7ae51026ccb5403d12a54165703b1f0ae02c74faaa9a7778479563cd  644  374  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/B/claim.json
 067f6cabf124d026c870113b34fc2d89ae63a0c89613a1b66fb6ff263690fff0  644  309  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/B/input/detail.csv
 0841647f73c24183d78979b6e649384b3d055b2d2fba31a22ca7fed3a1ee4403  644  196  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/B/input/summary.csv
+ffbe1eb9eabb8f27f05371842f05c48741dd8a7ed2b47aff58bdee3eb9fd0fda  644  449  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/B/postrun.json
+d06bc72009a414e46208b3e16c86118700268b1cafe454a62f12d9926e8cb26b  644  786  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/B/recon_report.json
+a55d223275363c4eaeae38c341fe4acbf02a95e5aed0b1cb5623d0e72b7e6238  644  275  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/B/request.sha256
+dc33a23ebb98e4ce378293af1d3563a32668415f17bbd007a12cdd1ece59a9ef  644  4535  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/B/request.txt
+246b3b83dc2b021ae8e680585f6c3d8ef87442ffd531135706c16dd82d44d195  644  3456  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/B/transcript.json
 067f6cabf124d026c870113b34fc2d89ae63a0c89613a1b66fb6ff263690fff0  644  309  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/C'/input/detail.csv
 0841647f73c24183d78979b6e649384b3d055b2d2fba31a22ca7fed3a1ee4403  644  196  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/C'/input/summary.csv
 067f6cabf124d026c870113b34fc2d89ae63a0c89613a1b66fb6ff263690fff0  644  309  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-10/C/input/detail.csv
@@ -812,7 +828,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  644  0  /Users
 498861ccae1530a0b2dc8ecc3cadb66b81a21b802bf5c531d769520e0ec4a57a  644  5276  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/len_match.py
 eb868384799aaecc80194a1a3505c836cfc9c3ae5a1004ecc8ab1ca9d736961c  644  5009  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/meta_contract.py
 e73a0f3bd793dde2dfa0423d762726af75c50a8d485e779eede8c0a99f968406  644  4558  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/notes_template.py
-a4b4fb17632df8f27b04893268f3682d836a24c86afe2ee190f4b0d025af426e  644  39488  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/outer_runner.py
+1aa64f0fa72d3359177e9d4de72768306c55406eb65a3eb2bc0f990976d9ae67  644  42286  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/outer_runner.py
 60e6aaa318cc93f70092c5c83dd0c40aadffce35c7ca481b700d4497af9a6f61  644  2946  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/pool_check.py
 6727fac46a2cc386f35847f7e38d7ab9a941109430e2b54cb1f4df8665bd6296  644  6457  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/pool_lib.py
 40f83793605cf9873164fc91d4b43b275dcfc59071293cd4b1750573ee7d6409  644  9984  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/prepare_materials.py
@@ -825,6 +841,11 @@ b8ce9f233e3b9907323e1b726b83d82eca9a9b8b282f4dc606b3ce3db2baeff0  644  25968  /U
 e42639ca0ed1e18f0b9da0ea9bd81a70d74441b74669c7c579b56b5ce7f01d4e  755  17670  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/run_arms_selfsha.py
 5ea7a85e28da2655d03814cf4d5cb28d54f6cb89617152730e52a37e1dd35eba  644  24409  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/seal_run.py
 b9d2d68370814a88b284d9237c578e3e2eecdb4e8555fd215267d40128883f15  644  6523  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/snapshot_tools.py
+3ed731b65d06150c138e2dadb0be0697550888a6b47eb8c45ecc9adba8b8e9bd  644  37  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/.pytest_cache/.gitignore
+37dc88ef9a0abeddbe81053a6dd8fdfb13afb613045ea1eb4a5c815a74a3bde4  644  191  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/.pytest_cache/CACHEDIR.TAG
+73fd6fccdd802c419a6b2d983d6c3173b7da97558ac4b589edec2dfe443db9ad  644  302  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/.pytest_cache/README.md
+8247fb0aff12d7feea58e9331c0c2d988622c80c00e9a208f658b194093012a5  644  56  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/.pytest_cache/v/cache/lastfailed
+4aa0437dbf88a4ff67f9d5871a077b311b74ebfea33fa1bbf5ba14c386e99122  644  20671  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/.pytest_cache/v/cache/nodeids
 1a1a01906736052035a8722a0d8b38bcca8b6c27cc68b752e329ca24965c880b  644  1748  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/RESULT.log
 1d05c9dd0475b7cc973d1ff9eb7b518835490f757ad0b2f503db6300f014bfc3  644  4594  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/_minipytest.py
 ce9a8c136e13d8f51611254196913cea3c0dcaa56d50581065b44bd31787d1d0  644  254  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/conftest.py
@@ -843,7 +864,7 @@ b779399a9a587a3cc2a0c2db3e3cdaca517a782aa5722a47f77cf78e003de6bb  644  15531  /U
 f53a9eb08bdf21e58a757ba675751876da76f10062eac22adb3c5302dc441edc  644  1619  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/test_run_arms_pool_kind.py
 8be9c9d4d4f2b4b33aa43c6d23da259da06ba986351dfd88aa7e937109717d42  644  18609  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/test_seal_run.py
 fabc9235568b1385c474184ea12a989e109977f2e91b3e4d86978b897efc2e7d  644  3623  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/test_snapshot_tools.py
-29a8b7bb9157bb904351dd13eafd798962bab2b2641d680a754b4dd6824a803b  644  5019  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/test_t0b_t0e.py
+1784d09db92d08ada329682fe08da5973a32b68c5d485a96b079cbbc20c616ad  644  6153  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/test_t0b_t0e.py
 15578f4f67b09ede52c5dcf40e03c15324034c22b831e0910d364ad3c64aa169  644  7842  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/test_t6_t7.py
 29978134615147120a3e4b129a70333d22f0be408ae7c07443d94d5775f3b1a0  644  3256  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/test_v22_fixtures_root.py
 f5187d70905d7c007701a96b279cd88c5667c9895a658ea9eaf746582fa25ec6  644  4722  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/tests/test_v22_oracle_pool.py
@@ -1349,6 +1370,8 @@ a936dfbcd00e719e97415efe4d73bb2cc4267438dbfa4a0f49c32110b6854b93  644  8462  A2A
 79fd1ffd126a852359d7dab404dfa6676b518188d9722baecf78b1004a1e0ac9  644  7341  A2A-VEC/路线决策收敛报告_三方会签.md
 8d785c1f02737a43663c7fe9f00bcbdcd23a9531adc7e1f3875a28f21a578e97  644  4572  A2A-VEC/阶段性进展报告_第1期.md
 e49edbbabef06113689746f9d6d19682b9d42d45a7b1b5ba5f8f7d643aa1b9f7  644  11939  EPG_DEV_pilot_回执_20261204.md
+a5a5090fa5bab6474e6f467c386262669aeb995eeeab10fcc4af39f68d43ae19  644  6669  EPG_T0-5沙箱三态化修复回执_20261204.md
+2dce9937a9853221b0dc3971524386a7a72d250901756828f755884e1eba62d4  644  5564  EPG_T0-6写模式假阳性修复回执_20261204.md
 b8e4ed5f70caec6549243d8bbd19ee9544b976a80a09fa099cd1458e3e92b949  644  5446  EPG_pool-kind交叉校验修复回执_20261204.md
 14bd2f7ff756497a9bef136c76b0ac5fb469c736ccbfd24379acdf2b68beb352  644  6689  EPG_run_arms_holdout误投_审计方独立复核_20261204.md
 b2a5799f6ce9ab6ed73443e551235261e0597986f3b260f19264441cd095fa07  644  3686  EPG_v2_0_1_勘误.md
