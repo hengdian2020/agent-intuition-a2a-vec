@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""T0-2 · 全项目 sha 基线清单生成器
+
+用途
+----
+在 T0-1（项目根纳入 git）之上，提供**比 git 更细**的基线凭据：
+  · git 追踪的是**内容**；本清单额外记录 **mode 位**（权限），
+    `eval/RUN.lock` 必须为 444（只读）——这一条 git 不保证、sha 也不保证。
+  · 本清单是**跨机器可复算**的凭据：任何一方拿到文件树都能独立重算并比对。
+
+覆盖范围（项目计划书 T0-2 指定 + 审计方补充）
+--------------------------------------------
+  1. `a2a_vec/`                 —— A 线源码包（84/84 测试基线）
+  2. `A2A-VEC/`                 —— 收口件与快照（HG-4/C2/Qoder 信任根链）
+  3. `agent_sop/eval/`          —— EPG 生产装置（在 `~/.sclaw/workspace/`，以符号路径记录）
+  4. `RE_SKELETON_20261204/`    —— 换骨架线全部证据
+  5. 补充：`a2a_vec/` 与 `RE_SKELETON_20261204/` 之外的**根级交付件**（`*.md`）
+
+清单格式
+--------
+`<sha256>  <mode_octal>  <size_bytes>  <相对路径>`
+
+用法
+----
+  python3 gen_manifest_sha256.py                # 生成清单
+  python3 gen_manifest_sha256.py --verify FILE  # 独立复算并比对（验收用）
+  python3 gen_manifest_sha256.py --scope ...    # 只算指定范围
+"""
+import argparse
+import hashlib
+import os
+import stat
+import sys
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT_NAME = "MANIFEST_SHA256_20261204.txt"
+
+# EPG 生产仓不在项目根内（在 ~/.sclaw/workspace/agent_sop），单独登记绝对路径
+AGENT_SOP = os.path.expanduser("~/.sclaw/workspace/agent_sop")
+
+# 排除项：构建缓存、临时产物、macOS 元数据
+SKIP_DIR_NAMES = {"__pycache__", ".git", ".lake", ".DS_Store", "node_modules"}
+SKIP_SUFFIX = (".pyc", ".pyo", ".so", ".DS_Store", ".stream")
+
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _mode_octal(path):
+    """返回权限的八进制字符串（如 444 / 644 / 755）。"""
+    return oct(stat.S_IMODE(os.lstat(path).st_mode))[2:].zfill(3)
+
+
+def collect(root, label, skip_prefixes=()):
+    """遍历 root，返回 (相对显示路径, 绝对路径) 列表。
+
+    root 既可以是目录，也可以是**单个文件**（根级 *.md 交付件走这条路径）。
+    """
+    out = []
+    if os.path.isfile(root):
+        disp = os.path.relpath(root, ROOT) if root.startswith(ROOT + os.sep) else root
+        if not any(disp.startswith(p) for p in skip_prefixes):
+            out.append((disp, root))
+        return out
+    if not os.path.isdir(root):
+        return out
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIR_NAMES)
+        for fn in sorted(filenames):
+            if fn.endswith(SKIP_SUFFIX) or fn == ".DS_Store":
+                continue
+            ap = os.path.join(dirpath, fn)
+            disp = os.path.relpath(ap, ROOT) if ap.startswith(ROOT + os.sep) else ap
+            if any(disp.startswith(p) for p in skip_prefixes):
+                continue
+            out.append((disp, ap))
+    return out
+
+
+def build(scopes):
+    rows = []
+    seen = set()
+    for label, root, skips in scopes:
+        for disp, ap in collect(root, label, skips):
+            if disp in seen:
+                continue
+            seen.add(disp)
+            rows.append((disp, ap))
+    rows.sort(key=lambda r: r[0])
+    return rows
+
+
+def write_manifest(rows, out_path):
+    lines = []
+    for disp, ap in rows:
+        lines.append("%s  %s  %d  %s"
+                     % (_sha256(ap), _mode_octal(ap), os.path.getsize(ap), disp))
+    header = [
+        "# 全项目 sha256 基线清单（T0-2，2026-12-04）",
+        "#",
+        "# 格式：<sha256>  <mode_octal>  <size_bytes>  <相对路径>",
+        "#",
+        "# 范围：a2a_vec/ · A2A-VEC/ · ~/.sclaw/workspace/agent_sop/eval/ · "
+        "RE_SKELETON_20261204/ · 根级交付件(*.md)",
+        "# 排除：__pycache__ · .git · .lake · *.pyc · *.stream · .DS_Store",
+        "#",
+        "# 独立复算：python3 gen_manifest_sha256.py --verify %s" % os.path.basename(out_path),
+        "#",
+        "# ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。",
+        "#",
+        "# 文件总数：%d" % len(rows),
+        "",
+    ]
+    with open(out_path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(header + lines) + "\n")
+    return len(rows)
+
+
+def verify(manifest_path):
+    """独立复算清单并比对。返回 0 = 全部一致。"""
+    bad_content, bad_mode, missing = [], [], []
+    total = 0
+    with open(manifest_path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.rstrip("\n")
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split("  ")
+            if len(parts) != 4:
+                continue
+            sha, mode, size, path = parts
+            total += 1
+            ap = path if os.path.isabs(path) else os.path.join(ROOT, path)
+            if not os.path.isfile(ap):
+                missing.append(path)
+                continue
+            if _sha256(ap) != sha:
+                bad_content.append(path)
+            if _mode_octal(ap) != mode:
+                bad_mode.append("%s (清单 %s → 实测 %s)" % (path, mode, _mode_octal(ap)))
+    print("清单条目：%d" % total)
+    print("内容不一致：%d" % len(bad_content))
+    for p in bad_content[:20]:
+        print("   ✘", p)
+    print("mode 不一致：%d" % len(bad_mode))
+    for p in bad_mode[:20]:
+        print("   ✘", p)
+    print("缺失文件：%d" % len(missing))
+    for p in missing[:20]:
+        print("   ✘", p)
+    # RUN.lock 专项
+    lock = None
+    for line in open(manifest_path, encoding="utf-8"):
+        if line.rstrip("\n").endswith("eval/RUN.lock"):
+            lock = line.rstrip("\n").split("  ")
+            break
+    if lock:
+        ok = lock[1] == "444"
+        print("\nRUN.lock mode：清单=%s %s" % (lock[1], "✔" if ok else "✘ 必须为 444"))
+    ok = not (bad_content or bad_mode or missing)
+    print("\n=== 复算结论：%s ===" % ("100% 一致" if ok else "存在差异"))
+    return 0 if ok else 1
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--verify", metavar="FILE", help="复算并比对指定清单")
+    ap.add_argument("--out", default=os.path.join(ROOT, OUT_NAME))
+    args = ap.parse_args()
+
+    if args.verify:
+        return verify(args.verify)
+
+    scopes = [
+        ("a2a_vec", os.path.join(ROOT, "a2a_vec"), ()),
+        ("A2A-VEC", os.path.join(ROOT, "A2A-VEC"), ()),
+        ("agent_sop/eval", os.path.join(AGENT_SOP, "eval"), ()),
+        ("RE_SKELETON", os.path.join(ROOT, "RE_SKELETON_20261204"), ()),
+    ]
+    # 根级交付件（*.md）—— T0-2 指定范围之外，审计方补充：它们同样是交付件
+    for fn in sorted(os.listdir(ROOT)):
+        if fn.endswith(".md") and os.path.isfile(os.path.join(ROOT, fn)):
+            scopes.append(("root-md", os.path.join(ROOT, fn), ()))
+
+    rows = build(scopes)
+    n = write_manifest(rows, args.out)
+    print("已生成：%s（%d 条）" % (args.out, n))
+    print("大小：%.1f KB" % (os.path.getsize(args.out) / 1024.0))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
