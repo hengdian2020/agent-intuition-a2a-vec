@@ -96,7 +96,17 @@ def main() -> int:
     if args.calibration == "main":
         args.timeout, args.max_turns = 320, 24
     elif args.calibration == "q07-long-tail":
-        args.timeout, args.max_turns = 900, 200
+        # 何工 2026-12-04 21:18 书面特批：
+        #   · 仅限 Q07 单题使用；其他题用此档一律拒绝（fail-closed）。
+        #   · 轮次上限由 200 压至 80（原 200 超 ±20% 红线：相对已签批 40 轮为 +400%）。
+        #     依据：P4 实测 Q07b 实际用 60 轮上限（max_turns=60），60 × 1.3 = 78 → 80。
+        #   · 严禁放开到 200 轮，以防单题击穿 17.5M token 硬停机线。
+        #   · 墙钟 900s 为特批值（相对已签批 600s 为 +50%），同样仅限 Q07。
+        if args.case != "Q07":
+            print("[run_r3] 拒绝执行：--calibration q07-long-tail 仅限 Q07 单题，收到 %r"
+                  % args.case, file=sys.stderr)
+            return 2
+        args.timeout, args.max_turns = 900, 80
 
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)

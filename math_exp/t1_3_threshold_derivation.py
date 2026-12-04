@@ -183,8 +183,10 @@ def main():
     print("  默认 max_turns = %d    （= ceil(%d × 1.3)，覆盖 G2 全部有效槽位 max=%d）"
           % (rec_g2["max_turns_rec"], rec_g2["turn_p95"], rec_g2["turn_max"]))
     print()
-    print("  **长尾题单列例外**（Q07 类双契约题）：允许 timeout=900s / max_turns=200，")
-    print("  结果按五态分类、超时即 HARNESS_LIMIT_CUTOFF；须显式标注 max_turns_actual 并单列统计。")
+    print("  **长尾题单列例外**（Q07 类双契约题）：允许 timeout=900s / max_turns=80，")
+    print("    （何工 2026-12-04 21:18 书面特批：轮次由 200 压至 80 —— 200 超 ±20% 红线；")
+    print("     依据 P4 Q07b 的 60 轮上限×1.3=78→80；仅限 Q07 单题，严禁 200 轮）")
+    print("    结果按五态分类、超时即 HARNESS_LIMIT_CUTOFF；须显式标注 max_turns_actual 并单列统计。")
     print("  ⚠ 探针证明：900s/200 轮**仍未跑完**（产物停在语法错误）⇒ 这是**模型能力边界**，")
     print("    不是阈值问题；继续放宽墙钟无益。")
     print()
