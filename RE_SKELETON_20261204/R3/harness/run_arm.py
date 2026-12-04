@@ -39,6 +39,10 @@ DEFAULT_SESSIONS = Path.home() / ".workbuddy" / "sessions"
 DEFAULT_LOGS = Path.home() / ".codebuddy" / "logs"
 EXCLUDED_DIFF_ROOTS = (str(DEFAULT_LOGS), str(DEFAULT_SESSIONS))
 
+# [HE-STREAMJSON-PRECOND-20261204] 何工 2026-12-04 21:28 签批：M4 正式跑批硬前置。
+# 见 assert_output_format() 的完整理由。
+REQUIRED_OUTPUT_FORMAT = "stream-json"
+
 # [HE-G2-DETECT-IMPL-20261204] 定稿判据。不要改 P1 为 ^ 行首锚定：
 # 真实 unittest 输出在分隔线前有测试点行（"." 或 "......"）。
 P1 = re.compile(r"-{20,}\nRan ([1-9]\d*) tests? in [\d.]+s\n", re.M)
@@ -299,11 +303,11 @@ def build_command(codebuddy: str, prompt: str, model: str, python_abs: str,
     rules = allowed_tools(python_abs, edit_root)
     full_prompt = prompt + boundary_suffix(python_abs)
     assert_prompt_tool_consistency(full_prompt, python_abs)
-    return [
+    cmd = [
         codebuddy,
         "-p", full_prompt,
         "--model", model,
-        "--output-format", "stream-json",
+        "--output-format", REQUIRED_OUTPUT_FORMAT,
         # --tools accepts tool names only; permission filters belong in
         # --allowedTools (the CLI rejects Bash(...) under --tools).
         "--tools", "Bash,Edit,Read",
@@ -315,6 +319,32 @@ def build_command(codebuddy: str, prompt: str, model: str, python_abs: str,
         "--max-turns", str(max_turns),
         "--no-session-persistence",
     ]
+    # [HE-STREAMJSON-PRECOND-20261204] 何工 2026-12-04 21:28 签批：
+    # 「--output-format stream-json」是 M4 正式跑批的**硬前置**。
+    # 根因：codebuddy 在 `json` 模式下于进程结束时整块写 JSON，被 SIGKILL
+    # （超时）则 stdout 全丢 ⇒ 超时机位的 token/轮次不可知 ⇒ 首批强制重校准
+    # 因**数据缺失**而无法执行（不是精度问题）。stream-json 增量落盘可保住
+    # 已产出的字节（实测超时后 stdout.stream 25,158 字节、0 坏行）。
+    # 本断言 fail-closed：若有人把格式改回 json，直接拒绝执行而非静默跑。
+    assert_output_format(cmd)
+    return cmd
+
+
+def assert_output_format(cmd: List[str]) -> None:
+    """fail-closed：M4 正式跑批必须使用 stream-json 输出格式。"""
+    try:
+        idx = cmd.index("--output-format")
+        actual = cmd[idx + 1]
+    except (ValueError, IndexError):
+        raise SystemExit(
+            "OUTPUT_FORMAT_MISSING: --output-format 未指定；M4 正式跑批硬前置要求 "
+            f"{REQUIRED_OUTPUT_FORMAT}（何工 2026-12-04 21:28 签批）")
+    if actual != REQUIRED_OUTPUT_FORMAT:
+        raise SystemExit(
+            f"OUTPUT_FORMAT_FORBIDDEN: 输出格式为 {actual!r}，M4 正式跑批硬前置要求 "
+            f"{REQUIRED_OUTPUT_FORMAT!r}（何工 2026-12-04 21:28 签批）。"
+            "理由：非流式输出在超时时整块丢失，"
+            "会使首批强制重校准因数据缺失而无法执行。")
 
 
 def _is_tracked(repo: Path, rel: Path) -> bool:
@@ -474,6 +504,11 @@ def main() -> int:
         "argv": cmd,
         "argv_has_session_id": any(x == "--session-id" for x in cmd),
         "argv_has_no_session_persistence": "--no-session-persistence" in cmd,
+        # [HE-STREAMJSON-PRECOND-20261204] 落盘留证：审计方可据此复核
+        # 本次跑批确实使用了签批要求的输出格式。
+        "output_format": REQUIRED_OUTPUT_FORMAT,
+        "output_format_enforced": True,
+        "output_format_precondition_ref": "HE-STREAMJSON-PRECOND-20261204",
         "tool_allowlist": initial_rules,
         "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
         "prompt_tool_command": command_prefix(python_abs),

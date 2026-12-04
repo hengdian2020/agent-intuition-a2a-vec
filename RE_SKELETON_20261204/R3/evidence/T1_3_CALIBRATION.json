@@ -195,8 +195,16 @@
   "long_tail_exception": {
     "profile": "q07-long-tail",
     "timeout_sec": 900,
-    "max_turns": 200,
-    "basis": "Q07 dual-contract probe; explicit per-question only"
+    "max_turns": 80,
+    "approved_at": "2026-12-04T21:18+08:00",
+    "approval": "HE-S1-3P-20261204",
+    "scope": "Q07 单题；run_r3.py 对非 Q07 直接 rc=2 拒绝",
+    "basis": "Q07b P4 实测 60 轮上限，60 x 1.3 = 78 -> 80；200 轮相对已签批 40 轮为 +400%，超 ±20% 红线，严禁使用",
+    "historical_draft": {
+      "max_turns": 200,
+      "status": "superseded",
+      "note": "历史草案；实际 CAL_Q07_RUN 探针确以 200 轮执行，保留 probe 原始记录，不据此作为批准值"
+    }
   },
   "default_unchanged": {
     "timeout_sec": 300,
@@ -208,5 +216,23 @@
     "timeout_sec": 895,
     "max_turns": 173,
     "status": "not selected; would be 895/173 but audit requires default 300/32"
+  },
+  "approved_profiles": {
+    "default": {
+      "timeout_sec": 300,
+      "max_turns": 32,
+      "changed": false
+    },
+    "main": {
+      "timeout_sec": 320,
+      "max_turns": 24,
+      "approved_at": "2026-12-04T21:18+08:00"
+    },
+    "q07-long-tail": {
+      "timeout_sec": 900,
+      "max_turns": 80,
+      "scope": "Q07 only",
+      "approved_at": "2026-12-04T21:18+08:00"
+    }
   }
 }
