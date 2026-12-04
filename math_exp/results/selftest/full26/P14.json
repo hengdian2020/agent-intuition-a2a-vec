@@ -1,0 +1,10 @@
+{
+ "id": "P14",
+ "group": "holdout",
+ "provable": true,
+ "statement_sha256": "b6578183ed7e4e83dca9c01718550b3396d6e47d17884981c39914c71c7cb1a7",
+ "signature_sha256": "640bd4f7f9831bfcafb9b213f3fe6000c292dbc4157cfba552578c9ced924a3c",
+ "signature": "{α β : Type} (f : α → β) (s t : Set α) : f '' (s ∪ t) = f '' s ∪ f '' t",
+ "cache_stable": true,
+ "compiled": true
+}

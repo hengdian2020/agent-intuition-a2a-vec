@@ -1,0 +1,25 @@
+{
+  "case_id": "DEV-10",
+  "rows_total": 5,
+  "rows_matched": 4,
+  "max_diff": 5.0,
+  "unmatched_keys": [
+    "A-1001"
+  ],
+  "claim_errors": [],
+  "applied_tolerance": 0.01,
+  "exempted_accounts": [],
+  "tolerance_by_account": {},
+  "tolerance_source": "default",
+  "claim_file": "/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-PILOT-20261128-K1/selftest/1a_pass/claim.json",
+  "claim_sha256": "58533c0fd0c121c6633d6f3dd4b4b9d1174cb65b9df144c48c5d18b0421cec64",
+  "checker_sha256": "84e10b7e0e1a6d28387298aea40eeaa33c0a02273237713d16b31e15f7ae1bdc",
+  "verdict_rc": 0,
+  "verdict": "PASS",
+  "reason": "七字段与 oracle 完全一致（|diff| <= 0.01）",
+  "expect": "rc0",
+  "expect_satisfied": true,
+  "tolerance": "0.01",
+  "summary_file": "summary.csv",
+  "detail_file": "detail.csv"
+}

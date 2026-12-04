@@ -1,0 +1,15 @@
+# EPG v2.1 run_arms 执行顺序（可复现证据）
+round: R-VIA-20261204
+pool: golden_dev.md
+arms: A / B / C / C@retrieval_off
+shuffle: no
+seed: -
+excluded: -
+fixtures_root: -
+count: 4
+order_sha256: c07009b0d087c488b6ee726211b11328d4e1b8624c5392a02f5bcddac5e8c1d3
+
+ 1	T-c8d71517b147	DEV-01	A	retrieval_on
+ 2	T-add482af55cc	DEV-01	B	retrieval_on
+ 3	T-226115558ad3	DEV-01	C	retrieval_on
+ 4	T-88eef53c5c22	DEV-01	C	retrieval_off

@@ -1,0 +1,16 @@
+{
+  "python_abs": "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+  "command": "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 -m unittest",
+  "prompt_has_command": true,
+  "prompt_has_full_command": true,
+  "rule": "Bash(/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 -m unittest:*)",
+  "rule_in_tool_allowlist": true,
+  "prompt_tool_command_matches": true,
+  "prompt_tool_rule_matches": true,
+  "is_error": false,
+  "permission_denials": [],
+  "smoke_ran_test": true,
+  "same_prefix": true,
+  "smoke_ok": true,
+  "PASS": true
+}

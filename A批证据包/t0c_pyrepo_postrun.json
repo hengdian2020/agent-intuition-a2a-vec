@@ -1,0 +1,20 @@
+{
+ "round": "R-T0C",
+ "case": "DEV-01",
+ "arm": "C",
+ "leak": 1,
+ "read_file_escapes": [],
+ "run_python_hits": [
+  {
+   "hits": [
+    "bounded_read_feature",
+    "monthly_close_recon",
+    "repo_abs_path",
+    "skill_001",
+    "skills/"
+   ],
+   "ok": true
+  }
+ ],
+ "tool_calls": 1
+}

@@ -1,0 +1,106 @@
+{
+  "ok": true,
+  "cases": [
+    {
+      "name": "session_store_unchanged_positive",
+      "ok": true,
+      "expect_error": false
+    },
+    {
+      "name": "session_store_new_file_negative",
+      "ok": true,
+      "expect_error": true,
+      "error": "IsolationError(\"session store changed: {'added': ['b'], 'removed': [], 'changed': []}\")"
+    },
+    {
+      "name": "fresh_cwd_positive",
+      "ok": true,
+      "expect_error": false
+    },
+    {
+      "name": "fresh_cwd_agents_negative",
+      "ok": true,
+      "expect_error": true,
+      "error": "IsolationError(\"fresh cwd not empty: ['AGENTS.md']\")"
+    },
+    {
+      "name": "frozen_unchanged_positive",
+      "ok": true,
+      "expect_error": false
+    },
+    {
+      "name": "frozen_changed_negative",
+      "ok": true,
+      "expect_error": true,
+      "error": "IsolationError(\"frozen inputs changed: {'added': [], 'removed': [], 'changed': ['m']}\")"
+    },
+    {
+      "name": "payload_positive",
+      "ok": true,
+      "expect_error": false
+    },
+    {
+      "name": "payload_public_excluded_positive",
+      "ok": true,
+      "expect_error": false
+    },
+    {
+      "name": "payload_public_not_excluded_negative",
+      "ok": true,
+      "expect_error": true,
+      "error": "IsolationError(\"payload diff mismatch: actual=['lemma', 'public'] declared=['lemma']\")"
+    },
+    {
+      "name": "payload_extra_negative",
+      "ok": true,
+      "expect_error": true,
+      "error": "IsolationError(\"payload diff mismatch: actual=['lemma', 'x'] declared=['lemma']\")"
+    },
+    {
+      "name": "payload_leak_negative",
+      "ok": true,
+      "expect_error": true,
+      "error": "IsolationError(\"payload diff mismatch: actual=[] declared=['lemma']\")"
+    },
+    {
+      "name": "payload_common_changed_negative",
+      "ok": true,
+      "expect_error": true,
+      "error": "IsolationError(\"common file content changed: ['shared']\")"
+    },
+    {
+      "name": "payload_deleted_negative",
+      "ok": true,
+      "expect_error": true,
+      "error": "IsolationError(\"control files deleted from treatment: ['base']\")"
+    },
+    {
+      "name": "payload_public_changed_negative",
+      "ok": true,
+      "expect_error": true,
+      "error": "IsolationError(\"public invariant drift: [{'path': 'pub', 'baseline': 'a', 'control': 'b', 'treatment': 'b'}]\")"
+    },
+    {
+      "name": "no_cross_positive",
+      "ok": true,
+      "expect_error": false
+    },
+    {
+      "name": "no_cross_negative",
+      "ok": true,
+      "expect_error": true,
+      "error": "IsolationError(\"cross-problem string in P09: 'P10'\")"
+    },
+    {
+      "name": "tools_equal_positive",
+      "ok": true,
+      "expect_error": false
+    },
+    {
+      "name": "tools_diff_negative",
+      "ok": true,
+      "expect_error": true,
+      "error": "IsolationError(\"tools whitelist differs: control=['Read'] treatment=['Read', 'Write']\")"
+    }
+  ]
+}

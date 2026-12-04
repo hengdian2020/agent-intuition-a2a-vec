@@ -1,0 +1,78 @@
+=== 0. context ===
+2026-12-04T01:55:51Z
+epg_dir=/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204
+
+=== 1. 误标 48 条来自 dry-run（非执行） ===
+holdout_cmd_count=48
+dev_cmd_count=0
+--- dry-run mode line ---
+4:[run_arms] 模式=DRY-RUN（不写台账、不建目录）；目标=record_run（仅记账，不发请求）
+--- final line ---
+[run_arms] dry-run 结束：48 条命令，0 次写入。要真正记账请加 --i-know-this-writes-ledger（且 RUN.lock 必须已封板）
+
+=== 2. 目标台账是否存在 ===
+ABSENT: logs/skill_events.jsonl（48 条命令的 --log 目标）
+--- 该目标字符串在全部 selftest 台账中的出现 ---
+NO_MATCH_IN_ANY_LEDGER
+
+=== 3. R-SELFTEST 运行目录里的产物计数 ===
+claim.json=       0
+transcript.json=       0
+postrun.json=       0
+recon_report.json=       0
+validator.json=       0
+total_files=      98
+total_dirs=     109
+--- 只列出目录层级（不含 input 明细） ---
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-01
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-01/A
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-01/B
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-01/C
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-01/C@retrieval_off
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-02
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-02/A
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-02/B
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-02/C
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-02/C@retrieval_off
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-03
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-03/A
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-03/B
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-03/C
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-03/C@retrieval_off
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-04
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-04/A
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-04/B
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-04/C
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-04/C@retrieval_off
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-05
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-05/A
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-05/B
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-05/C
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-05/C@retrieval_off
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-06
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-06/A
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-06/B
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-06/C
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-06/C@retrieval_off
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-07
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-07/A
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-07/B
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-07/C
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-07/C@retrieval_off
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-08
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-08/A
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-08/B
+/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-20261204/DEV-08/C
+
+=== 4. 生产隔离复核 ===
+prod_ledger_lines=       4
+245d48b9c4b68b93f60bcce7afbcc500f9315bf4aaf07902d0c68bb356b5a671  /Users/apple/.sclaw/workspace/agent_sop/logs/skill_events.jsonl
+13:holdout_round: 3             # 第几轮 holdout（用后作废计数）
+889007324f171b89d17e3612c839377c384f4d67026f264f7c453020bc921768  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN.lock
+mode=-r--r--r-- size=1583
+
+=== 5. 结论（正面事实） ===
+48 条 --pool holdout 命令来自 DRY-RUN 输出；目标台账 ABSENT；R-SELFTEST 目录无 claim/transcript/postrun/recon/validator 产物；生产台账 4 行、holdout_round 3 未变。
+因此：该 48 条命令未实际执行；holdout 未被消耗；无需作废 holdout 计数。
+[provenance] 本日志由 run_arms.py sha256 = b27c633f8019d25f2c682a9f7706c952a157d26a789f7ebdfca887512eb16992 生成

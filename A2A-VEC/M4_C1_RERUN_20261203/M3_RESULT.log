@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261203/snapshot/a2a_vec/tests/run_tests.py", line 10, in <module>
+    from a2a_vec.anchors import AnchorVerifier, DEFAULT_ANCHOR_ENGINES
+ModuleNotFoundError: No module named 'a2a_vec.anchors'

@@ -1,0 +1,38 @@
+=== MUTATED (call disabled) ===
+test_load_accepts_valid_pair (test_m4_hg4.TestM4Hg4Loader) ... ok
+test_load_rejects_fixture_as_eval_input (test_m4_hg4.TestM4Hg4Loader) ... ok
+test_load_rejects_missing_pair_sha (test_m4_hg4.TestM4Hg4Loader) ... FAIL
+test_load_rejects_tampered_pair (test_m4_hg4.TestM4Hg4Loader) ... FAIL
+
+======================================================================
+FAIL: test_load_rejects_missing_pair_sha (test_m4_hg4.TestM4Hg4Loader)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/a2a_hg4_mut.7uUHjd/a2a_vec/tests/test_m4_hg4.py", line 74, in test_load_rejects_missing_pair_sha
+    load_eval_records(str(rp), str(pp))
+AssertionError: RecordLoadError not raised
+
+======================================================================
+FAIL: test_load_rejects_tampered_pair (test_m4_hg4.TestM4Hg4Loader)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/a2a_hg4_mut.7uUHjd/a2a_vec/tests/test_m4_hg4.py", line 65, in test_load_rejects_tampered_pair
+    load_eval_records(str(rp), str(pp))
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+FAILED (failures=2)
+mutated_rc=1
+=== RESTORED (v5 source) ===
+test_load_accepts_valid_pair (test_m4_hg4.TestM4Hg4Loader) ... ok
+test_load_rejects_fixture_as_eval_input (test_m4_hg4.TestM4Hg4Loader) ... ok
+test_load_rejects_missing_pair_sha (test_m4_hg4.TestM4Hg4Loader) ... ok
+test_load_rejects_tampered_pair (test_m4_hg4.TestM4Hg4Loader) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
+restored_rc=0

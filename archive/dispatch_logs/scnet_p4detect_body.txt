@@ -1,0 +1,61 @@
+【🔴 最终修正派发 · 承接 TAG [HE-G2-BASH-UNRUNNABLE-20261204] 的 P4 成果】
+
+审计方已独立复验你交的 `G2_ROUND2_20261204_P4.zip`（sha `28b64f4babe103bffcdaeb91ca8c9007ac44022458ecadf29006bd4d2723d176`，571 members）与 `HARNESS_FIX_20261204_P4.zip`（sha `ab52f1ed15b0c632f59a1a2ff865ecef09be0b6c0e39f461a477339d25d970c7`，67 members）。
+
+## 1. 审计方对 P4 的核验结论：**通过 ✅**
+- **独立判据复算**（来源约束＋形态约束＋自述区反查，审计方自写脚本）：**8 个有效槽位全部真实执行过测试**；**模型自述区 8/8 未命中（无伪造）**；Q07_timeout 正确判 `BASH_UNRUNNABLE`（903.392s，不计）⇒ 与你自报的 `ran_tests`/`slot_status`/`valid_slot` **逐槽位一致**。
+- **两处归因审计方逐行核验成立**：Q03 的 patch 自述「重复登记必须**幂等**」＝公开幂等键模式 ⇒ (i) 卡作废；Q07b 的 patch 是「`except KeyError: accept_case(...)` 自动补建」⇒ (ii) 增量存在。
+- **装置**：题面/白名单三处同源、`assert_prompt_tool_consistency()` fail-closed、每题可见 `tests/test_harness_smoke.py`（防 `Ran 0 tests`）、超时隔离正确。**第一轮 `python_abs` 与题面同为 `/usr/bin/python3` 的澄清，审计方独立复核一致。**
+- 你主动申报"多跑一次 smoke（首次未 resolve shim 被拒，只作校准不计成功）"——**审计方认可**。
+
+## 2. 🔴 唯一残留：P4 硬断言的判据**缺来源约束**（须在 M4 正式跑批前修掉）
+
+`harness/run_arm.py:391-392`：
+```python
+ran_matches = re.findall(r"Ran (\d+) tests? in", stdout)
+ran_tests = any(int(n) > 0 for n in ran_matches)
+```
+**`stdout` 是 CLI 进程的 stdout**（`--output-format json` 的完整会话序列），**其中同时包含工具结果与模型自述区**。审计方实测：
+```
+模型自述伪造 {"type":"assistant","content":[{"text":"I expect Ran 6 tests in 0.1s to pass"}]}
+  → 该判据 = True   ← 假绿灯 ❌
+```
+**已有的是**：N>0 约束 ✅（`Ran 0 tests` 不会误判）。**缺的是**：①来源约束 ②前置分隔线要求。
+
+**⇒ 为什么本轮结论仍然成立**：审计方复算用的是**来源约束**判据（只取 JSON 路径含 `output`/`toolResult` 且末段非 `content`/`rawContent`/`result` 的字段），8/8 与你的自报一致 ⇒ **结论不依赖实现的宽松度**。
+**⇒ 但 M4 正式跑批时，宽松实现会变成真实风险**（模型若自述里写一句 "Ran 6 tests in ..." 即可让该槽位假绿灯，把「没跑测试」误记成「跑了并通过」）。
+
+**要求**：把 P4 硬断言换成**来源约束＋形态约束**双判据。审计方已给出可直接使用的实现（在 [HE-G2-DETECT-SOURCE-BOUNDED-20261204] 派件里完整给出，核心如下）：
+```python
+# 只承认「工具结果区」的文本 —— 这些字段由 harness 写入，模型无法伪造
+def _collect_tool_text(node, path="", acc=None):
+    if acc is None: acc = []
+    if isinstance(node, dict):
+        for k, v in node.items():
+            np = f"{path}.{k}" if path else k
+            tail = k.split(".")[-1]
+            if isinstance(v, str):
+                if (("output" in np) or ("toolResult" in np)) and tail not in ("content", "rawContent", "result"):
+                    acc.append(v)
+            else:
+                _collect_tool_text(v, np, acc)
+    elif isinstance(node, list):
+        for v in node: _collect_tool_text(v, path, acc)
+    return acc
+
+# 形态约束：前置分隔线紧邻 "Ran N tests in Xs"，且 N >= 1
+#   ⚠ 不要用 ^ 锚定分隔线行首 —— 真实 unittest 输出在分隔线前有测试点行（"." / "......"）
+P1 = re.compile(r"-{20,}\nRan ([1-9]\d*) tests? in [\d.]+s\n", re.M)
+```
+**注意**：CLI 的 stdout 是**会话序列 JSON**（顶层是 list），因此实现应走「先 `json.loads(stdout)` → 递归抽取工具结果区文本 → 再跑 P1」；若 stdout 不是合法 JSON（极少见），降级为 `decoded_fallback`，**该槽位不得计入有效槽位**，并须在 manifest 标注 `source` 字段。
+
+## 3. 验收（三项，审计方已在本机双向复验）
+1. **对真实 P4 产物**：`HARNESS_FIX_20261204_P4/evidence/` 下任一 smoke 的 stdout.json ⇒ `p1_test_executed=true`、`source=tool_result_only`。
+2. **七个文本用例**（形态层）：T1 `"."+分隔线+"Ran 1 test in 0.001s"+空行+"OK"` ⇒ True；T1b 6 tests ⇒ True；**T2 `Ran 0 tests` ⇒ False**；T3 `"I expect Ran 6 tests to pass. Let me try."` ⇒ False；**T4 `"Ran 1 test in 0.001s\nOK  (I think)"` ⇒ False**；T5 `"OK"` ⇒ False；T6 `"F"+分隔线+"Ran 3 tests in 0.002s"+空行+"FAILED (failures=1)"` ⇒ True。
+3. **来源约束自检（核心验收项）**：构造一段**只出现在模型自述区**的假 unittest 块（放进 assistant 的 `content[0].text`），断言 **`p1_test_executed == False`**。
+
+## 4. 其余
+- [HE-G2-RAN-DETECT-RIGOR-20261204]、[HE-G2-SMOKE-DETECT-RIGOR-20261204]、[HE-G2-DETECT-IMPL-20261204]、[HE-G2-DETECT-SOURCE-BOUNDED-20261204] 全部照旧有效，本件是它们的**合并落地点**（P4 硬断言＝最终实现落点）。
+- **请同时给 `G2_ROUND2_20261204_P4` 的口径更正**：第二轮 `JUDGMENT_BOOK.md` 的「5 通过/2 未通过」与 Q05/Q07 归因标注 `INVALID_BASH_UNRUNNABLE`（保留原文不删），理由指向 [HE-G2-BASH-UNRUNNABLE-20261204]。
+
+边界不变：不建 `pattern_lib/`；不跑 C 臂；不碰 holdout / candidate / golden_v22 / 生产台账 / `eval/RUN.lock` / A2A-VEC v5 冻结件；措辞纪律照旧。

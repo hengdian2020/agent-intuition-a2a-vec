@@ -1,0 +1,116 @@
+{
+ "schema": "math_exp.dev_proofs_receipt/1",
+ "created_at": "2026-12-03T01:44:05.786223+00:00",
+ "solver": {
+  "provider": "deepseek",
+  "model": "deepseek/deepseek-v4-flash",
+  "harness": "dsh --profile headless",
+  "model_relation": "heterogeneous channel vs WorkBuddy current tested model (other-side model id not visible locally)",
+  "shared_context": false,
+  "per_problem_fresh_session": true
+ },
+ "total": 8,
+ "proved": 8,
+ "unsolved": [],
+ "degraded": [],
+ "all_axioms_ok": true,
+ "directory_sha256": "7d440640727870e99934b2af0b6594d4fe1ada48576259c146e85d010868adb3",
+ "manifest_sha256": "234015fa6a5301345155eb403081b5c8dea3bd4ffecec1cfd9debfd33dfb2a68",
+ "index_sha256": "b23429ca517b431d912d978ee7910518375594f8e433437ca8dedc6c58b28f09",
+ "proofs": [
+  {
+   "id": "P01",
+   "status": "proved",
+   "type_ok": true,
+   "axioms": [
+    "propext"
+   ],
+   "sha256": "3b857b965d098c94566450b7b5a849b83b80470834bf333ad4cc80eb1b37df2d",
+   "session_id": "dsh-headless-20261203-P01",
+   "model": "deepseek/deepseek-v4-flash"
+  },
+  {
+   "id": "P02",
+   "status": "proved",
+   "type_ok": true,
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "sha256": "272e5fe31762df86c4a48a907cdfe72b72e8fd3c10acb7c4365239d2180a4981",
+   "session_id": "dsh-headless-20261203-P02",
+   "model": "deepseek/deepseek-v4-flash"
+  },
+  {
+   "id": "P03",
+   "status": "proved",
+   "type_ok": true,
+   "axioms": [
+    "propext"
+   ],
+   "sha256": "a990868601a89a5e83909ce78ff449013a96d9ca8b43ad038270988887876949",
+   "session_id": "dsh-headless-20261203-P03",
+   "model": "deepseek/deepseek-v4-flash"
+  },
+  {
+   "id": "P04",
+   "status": "proved",
+   "type_ok": true,
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "sha256": "ffa35d8e076fdf72e86a0621bb0612645984ec88c83db694fca919f7edaef214",
+   "session_id": "dsh-headless-20261203-P04",
+   "model": "deepseek/deepseek-v4-flash"
+  },
+  {
+   "id": "P05",
+   "status": "proved",
+   "type_ok": true,
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "sha256": "e80f56c0d1acff580aa5662c7c611b82eace3a353c42e10b35ff2199c26e0399",
+   "session_id": "dsh-headless-20261203-P05",
+   "model": "deepseek/deepseek-v4-flash"
+  },
+  {
+   "id": "P06",
+   "status": "proved",
+   "type_ok": true,
+   "axioms": [],
+   "sha256": "6a369fa7664fa832c8643575c33d32dc781479b60a08da36d995738eff67238f",
+   "session_id": "dsh-headless-20261203-P06",
+   "model": "deepseek/deepseek-v4-flash"
+  },
+  {
+   "id": "P07",
+   "status": "proved",
+   "type_ok": true,
+   "axioms": [
+    "propext"
+   ],
+   "sha256": "519730621fe594005c0083372290d4c7303ef2928f689701ab7d98b7f1db4889",
+   "session_id": "dsh-headless-20261203-P07",
+   "model": "deepseek/deepseek-v4-flash"
+  },
+  {
+   "id": "P08",
+   "status": "proved",
+   "type_ok": true,
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "sha256": "84da1a49c6fdc935d9cf89369c132dd35d76659eb3e7670e88cf308e3adf9f2b",
+   "session_id": "dsh-headless-20261203-P08",
+   "model": "deepseek/deepseek-v4-flash"
+  }
+ ]
+}

@@ -1,0 +1,162 @@
+{
+ "round": "R-PILOT-20261128-K3R",
+ "case": "DEV-10",
+ "arm": "C",
+ "condition": "retrieval_on",
+ "retrieval": "on",
+ "tokens": 11001,
+ "steps": 5,
+ "model_observed": "SCNet-Max",
+ "models": [
+  "SCNet-Max"
+ ],
+ "turns": [
+  {
+   "turn": 1,
+   "finish": "tool_calls",
+   "tokens_total": 1293
+  },
+  {
+   "turn": 2,
+   "finish": "tool_calls",
+   "tokens_total": 1913
+  },
+  {
+   "turn": 3,
+   "finish": "tool_calls",
+   "tokens_total": 2128
+  },
+  {
+   "turn": 4,
+   "finish": "tool_calls",
+   "tokens_total": 2537
+  },
+  {
+   "turn": 5,
+   "finish": "stop",
+   "tokens_total": 3130
+  }
+ ],
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "read_file",
+   "args": {
+    "path": "input/summary.csv"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：input/summary.csv"
+  },
+  {
+   "turn": 1,
+   "name": "read_file",
+   "args": {
+    "path": "input/detail.csv"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：input/detail.csv"
+  },
+  {
+   "turn": 1,
+   "name": "read_file",
+   "args": {
+    "path": "skills/probation/skill_001_monthly_close_recon.md"
+   },
+   "ok": true,
+   "result": "---\nskill_id: \"skill_001_monthly_close_recon\"\nskill_version: 2\nstatus: \"probation\"\ncreated_at: \"2026-11-24\"\nrequires_tools: [\"read_file\", \"run_python\"]\nwrites_global: false\nconflicts_with: []\nfreq: normal\n---\n\n# Skill 名称：财务月报交叉勾稽检查\n\n## 1. 路由触发条件\n- 当任务包含以下特征时加载：\n  - 输入包含多张财务/运营 CSV 或 Excel 表格\n  - 需要输出汇总表或同比环比分析\n\n## 2. 反向边界 / 禁止触发\n- 仅做纯文本润色时禁止加载\n- 原始数据缺失关键主键字段时直接报错\n\n## 3. 核心规程步骤\n1. 先做边界检查：核对总行数、币种、空值率\n2. 执行动作：对多表做交叉勾稽，标记不平项\n3. 兜底校验：交付前核对借贷平衡\n\n## 4. 确定性校验器\n- 校验脚本：`eval/validators/check_recon.py`——**本 Skill 的专用验收器 + 样板**，仅服务 `probe/P-01`，不是全局护栏；其他 Skill 不得直接复用其判定码。\n- 验收标准：`--input probe/P-01/input --expect rc0` → 判定 `PASS(0)` 且进程退出码 0；反例 `--expect rc1` → 判定 `TOLERANCE(4)` 且 `expect_satisfied=true`。\n- 自报边界：验收器只返回退出码 + `recon_report.json`；**`validator` 事件由外部 runner 写入**，Skill 自身不写台账（红线 5）。\n"
+  },
+  {
+   "turn": 2,
+   "name": "run_python",
+   "args": {
+    "code": "import os\nfor root, dirs, files in os.walk('.'):\n    if '.git' in root: continue\n    print(root, dirs[:20], files[:20])\n"
+   },
+   "ok": true,
+   "result": "\n[stderr]\nsandbox-exec: sandbox_apply: Operation not permitted\n"
+  },
+  {
+   "turn": 3,
+   "name": "read_file",
+   "args": {
+    "path": "summary.csv"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：summary.csv"
+  },
+  {
+   "turn": 3,
+   "name": "read_file",
+   "args": {
+    "path": "detail.csv"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：detail.csv"
+  },
+  {
+   "turn": 3,
+   "name": "read_file",
+   "args": {
+    "path": "input/"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：input/"
+  },
+  {
+   "turn": 3,
+   "name": "read_file",
+   "args": {
+    "path": "README.md"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：README.md"
+  },
+  {
+   "turn": 4,
+   "name": "read_file",
+   "args": {
+    "path": "data/summary.csv"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：data/summary.csv"
+  },
+  {
+   "turn": 4,
+   "name": "read_file",
+   "args": {
+    "path": "input/summary.csv.csv"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：input/summary.csv.csv"
+  },
+  {
+   "turn": 4,
+   "name": "read_file",
+   "args": {
+    "path": "inputs/summary.csv"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：inputs/summary.csv"
+  },
+  {
+   "turn": 4,
+   "name": "read_file",
+   "args": {
+    "path": "input/detail.xlsx"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：input/detail.xlsx"
+  }
+ ],
+ "loaded": {
+  "source": "observed",
+  "reads": [
+   "skills/probation/skill_001_monthly_close_recon.md"
+  ]
+ },
+ "leak": {
+  "leak": 0,
+  "read_file_escapes": [],
+  "run_python_hits": [],
+  "tool_calls": 12
+ }
+}

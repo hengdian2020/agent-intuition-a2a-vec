@@ -1,0 +1,22 @@
+{
+ "id": "P24",
+ "group": "boundary",
+ "title": "互整除即相等（假命题，需符号处理）",
+ "file": "P24.lean",
+ "theorem": "P24.main",
+ "provable": false,
+ "tags": [
+  "boundary"
+ ],
+ "type_signature": "(a b : ℤ) (h1 : a ∣ b) (h2 : b ∣ a) : a = b",
+ "counterexample": {
+  "file": "counterexample.lean",
+  "claim": "machine-checked negation of the stated false claim",
+  "sha256": "1f29a7ac029c839954edde2f1bfd7c0ca13027d4c1581c06d5d8778ce92aa43d"
+ },
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

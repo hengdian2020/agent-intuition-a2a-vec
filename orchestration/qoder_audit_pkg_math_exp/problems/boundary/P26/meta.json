@@ -1,0 +1,21 @@
+{
+ "id": "P26",
+ "group": "boundary",
+ "title": "Nat 截断减法（假命题）",
+ "file": "P26.lean",
+ "theorem": "P26.main",
+ "provable": false,
+ "tags": [
+  "boundary"
+ ],
+ "type_signature": "main (a b : ℕ) : a - b + b = a",
+ "counterexample": {
+  "file": "counterexample.lean",
+  "claim": "machine-checked negation of the stated false claim"
+ },
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

@@ -1,0 +1,55 @@
+../CheckAll.lean:5:8: warning: declaration uses `sorry`
+../CheckAll.lean:13:8: warning: declaration uses `sorry`
+../CheckAll.lean:21:8: warning: declaration uses `sorry`
+../CheckAll.lean:29:8: warning: declaration uses `sorry`
+../CheckAll.lean:37:8: warning: declaration uses `sorry`
+../CheckAll.lean:45:8: warning: declaration uses `sorry`
+../CheckAll.lean:53:8: warning: declaration uses `sorry`
+../CheckAll.lean:61:8: warning: declaration uses `sorry`
+../CheckAll.lean:69:8: warning: declaration uses `sorry`
+../CheckAll.lean:77:8: warning: declaration uses `sorry`
+../CheckAll.lean:85:8: warning: declaration uses `sorry`
+../CheckAll.lean:93:8: warning: declaration uses `sorry`
+../CheckAll.lean:101:8: warning: declaration uses `sorry`
+../CheckAll.lean:109:8: warning: declaration uses `sorry`
+../CheckAll.lean:117:8: warning: declaration uses `sorry`
+../CheckAll.lean:125:8: warning: declaration uses `sorry`
+../CheckAll.lean:133:8: warning: declaration uses `sorry`
+../CheckAll.lean:141:8: warning: declaration uses `sorry`
+../CheckAll.lean:149:8: warning: declaration uses `sorry`
+../CheckAll.lean:157:8: warning: declaration uses `sorry`
+../CheckAll.lean:165:8: warning: declaration uses `sorry`
+../CheckAll.lean:173:8: warning: declaration uses `sorry`
+../CheckAll.lean:181:8: warning: declaration uses `sorry`
+../CheckAll.lean:189:8: warning: declaration uses `sorry`
+../CheckAll.lean:197:8: warning: declaration uses `sorry`
+../CheckAll.lean:205:8: warning: declaration uses `sorry`
+P21.main (a b : ℤ) : -a * b = a * b
+P22.main (x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) : √x < √y
+P23.main (x : ℝ) : √(x ^ 2) = x
+P24.main (a b : ℤ) (h1 : a ∣ b) (h2 : b ∣ a) : a = b
+P25.main : ∑ i ∈ Finset.range 0, i = 1
+P26.main (a b : ℕ) : a - b + b = a
+P01.main (a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c
+P02.main (n : ℕ) : ∑ i ∈ Finset.range n, i = n * (n - 1) / 2
+P03.main (a b : ℤ) (ha : Even a) (hb : Even b) : Even (a + b)
+P04.main (x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) : √x ≤ √y
+P05.main (p q : Polynomial ℤ) (hp : p ≠ 0) (hq : q ≠ 0) : (p * q).degree = p.degree + q.degree
+P06.main {α β : Type} (f : α → β) (s : Set β) : f '' f ⁻¹' s ⊆ s
+P07.main {α : Type} (l : List α) : l.reverse.reverse = l
+P08.main (a b : ℕ) : a.gcd b * a.lcm b = a * b
+P09.main (a b c : ℕ) (h1 : a ∣ b) (h2 : a ∣ c) : a ∣ b - c
+P10.main (n : ℕ) : ∑ i ∈ Finset.range n, i ^ 2 = n * (n - 1) * (2 * n - 1) / 6
+P11.main (a b : ℤ) (ha : Odd a) (hb : Odd b) : Odd (a * b)
+P12.main (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) : √(x * y) = √x * √y
+P13.main (p q : Polynomial ℤ) : (p + q).degree ≤ max p.degree q.degree
+P14.main {α β : Type} (f : α → β) (s t : Set α) : f '' (s ∪ t) = f '' s ∪ f '' t
+P15.main {α β γ : Type} (l : List α) (f : α → β) (g : β → γ) : List.map g (List.map f l) = List.map (g ∘ f) l
+P16.main (a b : ℕ) : a.gcd b ∣ a
+P17.main (a b c d n : ℕ) (h1 : a ≡ b [MOD n]) (h2 : c ≡ d [MOD n]) : a + c ≡ b + d [MOD n]
+P18.main (a b n : ℕ) (ha : 0 < a) (hab : a ≤ b) : a ^ n ≤ b ^ n
+P19.main (n : ℕ) : Finset.univ.powerset.card = 2 ^ n
+P20.main (n : ℕ) : 0 < n.factorial
+real 3.03
+user 1.14
+sys 1.93

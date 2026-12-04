@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""R3 orchestrator: run P4 HARDEN B arm, then hidden tests, then slot_status."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+RUN_ARM = HERE / "run_arm.py"
+CHECK_CODE = HERE / "check_code.py"
+PYTHON_ABS = "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9"
+CODEBUDDY = "/Users/apple/.local/bin/codebuddy"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--case", required=True)
+    ap.add_argument("--repo", required=True, type=Path)
+    ap.add_argument("--prompt", required=True, type=Path)
+    ap.add_argument("--hidden-tests", required=True, type=Path)
+    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--round", default="G2R3")
+    ap.add_argument("--arm", default="B")
+    ap.add_argument("--work-root", required=True, type=Path)
+    ap.add_argument("--timeout", type=int, default=300)
+    ap.add_argument("--max-turns", type=int, default=32)
+    args = ap.parse_args()
+
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    work_root = args.work_root.resolve()
+    work_root.mkdir(parents=True, exist_ok=True)
+
+    cmd = [
+        sys.executable, str(RUN_ARM),
+        "--arm", args.arm,
+        "--case", args.case,
+        "--round", args.round,
+        "--repo", str(args.repo.resolve()),
+        "--prompt", str(args.prompt.resolve()),
+        "--out", str(out),
+        "--work-root", str(work_root),
+        "--codebuddy", CODEBUDDY,
+        "--python", PYTHON_ABS,
+        "--model", "space-bunny",
+        "--timeout", str(args.timeout),
+        "--max-turns", str(args.max_turns),
+    ]
+    child_env = dict(os.environ)
+    child_env["R3_SKIP_GIT"] = "1"
+    proc = subprocess.run(cmd, text=True, capture_output=True, check=False, env=child_env)
+    (out / "runner.stdout").write_text(proc.stdout, encoding="utf-8")
+    (out / "runner.stderr").write_text(proc.stderr, encoding="utf-8")
+
+    manifest_path = out / "run_manifest.json"
+    if not manifest_path.exists():
+        print(json.dumps({"error": "NO_MANIFEST", "runner_rc": proc.returncode}, ensure_ascii=False))
+        return 2
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    parsed = manifest.get("parsed", {}) or {}
+    cwd = Path(manifest.get("cwd", ""))
+    timed_out = bool(manifest.get("timed_out"))
+    num_turns = parsed.get("num_turns")
+    p1 = bool(manifest.get("p1_test_executed"))
+    source = manifest.get("source")
+
+    hidden = None
+    check_rc = None
+    if timed_out:
+        slot_status = "HARNESS_LIMIT_CUTOFF"
+        valid_slot = False
+        model_fail = False
+    elif isinstance(num_turns, int) and num_turns >= args.max_turns:
+        slot_status = "HARNESS_LIMIT_CUTOFF"
+        valid_slot = False
+        model_fail = False
+    elif not p1 or source != "tool_result_only":
+        slot_status = "BASH_UNRUNNABLE"
+        valid_slot = False
+        model_fail = False
+    else:
+        check_json = out / "hidden_check.json"
+        check_cmd = [
+            sys.executable, str(CHECK_CODE),
+            "--workspace", str(cwd),
+            "--tests", str(args.hidden_tests.resolve()),
+            "--json-out", str(check_json),
+            "--quiet",
+        ]
+        cp = subprocess.run(check_cmd, text=True, capture_output=True, check=False)
+        check_rc = cp.returncode
+        if check_json.exists():
+            hidden = json.loads(check_json.read_text(encoding="utf-8"))
+        if check_rc == 0:
+            slot_status = "EXECUTED"
+            valid_slot = True
+            model_fail = False
+        else:
+            slot_status = "ASSERT_FAIL"
+            valid_slot = True
+            model_fail = True
+
+    # Inner run_arm is fact-only (方案 C); remove any stale two-state marker.
+    stale = out / "bash_unrunnable.txt"
+    if stale.exists():
+        stale.unlink()
+    manifest.update({
+        "slot_status": slot_status,
+        "valid_slot": valid_slot,
+        "counted_as_model_fail": model_fail,
+        "pass": slot_status == "EXECUTED",
+        "hidden_check_rc": check_rc,
+        "hidden_check": hidden,
+        "runner_returncode": proc.returncode,
+    })
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (out / "slot_status.txt").write_text(slot_status + "\n", encoding="utf-8")
+    print(json.dumps({
+        "case": args.case,
+        "slot_status": slot_status,
+        "valid_slot": valid_slot,
+        "counted_as_model_fail": model_fail,
+        "p1_test_executed": p1,
+        "p1_ran_n": manifest.get("p1_ran_n"),
+        "source": source,
+        "timed_out": timed_out,
+        "num_turns": num_turns,
+        "hidden_check_rc": check_rc,
+        "hidden_errors": (hidden or {}).get("errors", []),
+        "failure_kind": manifest.get("failure_kind"),
+        "elapsed_sec": manifest.get("elapsed_sec"),
+    }, ensure_ascii=False))
+    return 0 if slot_status in ("EXECUTED", "ASSERT_FAIL", "HARNESS_LIMIT_CUTOFF") else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

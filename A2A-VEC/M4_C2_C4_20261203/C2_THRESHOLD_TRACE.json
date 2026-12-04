@@ -1,0 +1,77 @@
+{
+  "case_29": {
+    "blocking_reasons": [
+      "INSUFFICIENT_DOMAIN_SAMPLES:math(29<30)",
+      "INSUFFICIENT_CLASS_SAMPLES:algebra(29<30)"
+    ],
+    "class_strata": {
+      "algebra": {
+        "n": 29
+      }
+    },
+    "config": {
+      "ece_bins": 10,
+      "min_samples_per_class": 30,
+      "min_samples_per_domain": 30,
+      "min_samples_per_stratum": 0,
+      "strict_explore": true,
+      "synthetic": false
+    },
+    "domain_strata": {
+      "math": {
+        "n": 29
+      }
+    },
+    "graduation_eligible": false,
+    "n_records": 29,
+    "zero_denominator": {
+      "exploit": [],
+      "explore": [
+        "IA",
+        "Regret",
+        "ECE",
+        "OOD_IR",
+        "ICR"
+      ],
+      "overall": []
+    },
+    "zero_denominator_policy": "overall recomputed from pooled clean records; per-stratum None is not imputed and not propagated; only overall None blocks"
+  },
+  "case_30": {
+    "blocking_reasons": [],
+    "class_strata": {
+      "algebra": {
+        "n": 30
+      }
+    },
+    "config": {
+      "ece_bins": 10,
+      "min_samples_per_class": 30,
+      "min_samples_per_domain": 30,
+      "min_samples_per_stratum": 0,
+      "strict_explore": true,
+      "synthetic": false
+    },
+    "domain_strata": {
+      "math": {
+        "n": 30
+      }
+    },
+    "graduation_eligible": true,
+    "n_records": 30,
+    "zero_denominator": {
+      "exploit": [],
+      "explore": [
+        "IA",
+        "Regret",
+        "ECE",
+        "OOD_IR",
+        "ICR"
+      ],
+      "overall": []
+    },
+    "zero_denominator_policy": "overall recomputed from pooled clean records; per-stratum None is not imputed and not propagated; only overall None blocks"
+  },
+  "schema": "a2a_vec.m3.c2_threshold_trace/1",
+  "trace_sha256": "5c21fa7303b5f7644520a08ab0403073d2cc1ab1663354e159f891f0b1d74086"
+}

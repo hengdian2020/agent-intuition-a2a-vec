@@ -1,0 +1,10 @@
+{
+ "id": "P19",
+ "group": "holdout",
+ "provable": true,
+ "statement_sha256": "bbda9ebd6afe1af5cab9432c56d1cd18f74abe56a44fc48e3cd45ac72c9661b4",
+ "signature_sha256": "2ff1a3f4a1c0b40c9f46ebeb6b6cdfafa749a975e711b995b1b0b79193768b13",
+ "signature": "(n : ℕ) : Finset.univ.powerset.card = 2 ^ n",
+ "cache_stable": true,
+ "compiled": true
+}

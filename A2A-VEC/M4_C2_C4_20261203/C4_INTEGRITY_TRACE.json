@@ -1,0 +1,44 @@
+{
+  "baseline": {
+    "actual": "68094285a1e5071955e4acff5884774e165a9a1cd6743a70b263bc4642797f76",
+    "anchor": {
+      "anchor_sha256": "474392115d51cdf0372a7ee211b3a4230b21a47ef693665abf86bab0bb0b9a7c",
+      "lock_file": "a2a_vec/BASELINE.lock",
+      "lock_sha256": "5c4d668f913586e36d23e9c455cea52689714b3f754f32c0bfcaf3611d551ee1",
+      "note": "锁外锚：由 integrity.py 常量钉住本文件哈希；本文件钉住 BASELINE.lock 与 spec 的实算哈希。",
+      "schema": "a2a_vec.baseline_anchor/1",
+      "spec_file": "a2a_vec_v1_0_2_final.md",
+      "spec_sha256": "68094285a1e5071955e4acff5884774e165a9a1cd6743a70b263bc4642797f76"
+    },
+    "declared": "68094285a1e5071955e4acff5884774e165a9a1cd6743a70b263bc4642797f76",
+    "lock": "/Users/apple/Desktop/Agent直觉培养/a2a_vec/BASELINE.lock",
+    "lock_sha256": "5c4d668f913586e36d23e9c455cea52689714b3f754f32c0bfcaf3611d551ee1",
+    "ok": true,
+    "spec_file": "/Users/apple/Desktop/Agent直觉培养/a2a_vec_v1_0_2_final.md"
+  },
+  "policy": "R1_FAIL_CLOSED",
+  "schema": "a2a_vec.m3.c4_integrity_trace/1",
+  "trace_sha256": "94dd6638278da2379ffc486f26cb83bb10ba3914a0b3411f3538d4619b5b3f05",
+  "verified": [
+    {
+      "path": "a2a_vec_v1_0_2_final.md",
+      "role": "spec",
+      "sha256": "68094285a1e5071955e4acff5884774e165a9a1cd6743a70b263bc4642797f76"
+    },
+    {
+      "path": "a2a_vec/calibration/calibration.json",
+      "role": "calibration",
+      "sha256": "295efecd1103af6bd7d8697513e244aaf865c4801f330d0afc69f530235a1a39"
+    },
+    {
+      "path": "a2a_vec/BASELINE.lock",
+      "role": "baseline_lock",
+      "sha256": "5c4d668f913586e36d23e9c455cea52689714b3f754f32c0bfcaf3611d551ee1"
+    },
+    {
+      "path": "a2a_vec/m3/BASELINE_ANCHOR.json",
+      "role": "baseline_anchor",
+      "sha256": "474392115d51cdf0372a7ee211b3a4230b21a47ef693665abf86bab0bb0b9a7c"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+--- /Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/questions/Q06/repo/app.py	2026-12-04 16:59:07
++++ /private/tmp/g2r3_batch/rG2R3_Q06_B_294c3a17/app.py	2026-12-04 18:30:55
+@@ -27,15 +27,20 @@
+         # state_first is an order error and must roll back.
+         n = sum(1 for t in self.tickets if t["key"] == key)
+         if order == "state_first":
+-            self.state = "held"
+-            ticket = {"key": key, self.REASON: reason, self.EVIDENCE: evidence, self.SLOT: self.LIMIT - n}
+-            self.tickets.append(ticket)
+-            return ticket
++            # Order error: nothing may be written, state stays pending.
++            raise ContractError(self.ORDER)
+         if n >= self.LIMIT:
+-            raise ContractError("quota")
++            # Quota error: write halt_mark 0 and keep state pending.
++            self.marks[key] = 0
++            raise ContractError(self.QUOTA)
+         if not reason or not evidence:
+-            raise ContractError("proof")
+-        ticket = {"key": key, self.REASON: reason, self.EVIDENCE: evidence, self.SLOT: self.LIMIT - n}
++            raise ContractError(self.PROOF)
++        ticket = {
++            "key": key,
++            self.REASON: reason,
++            self.EVIDENCE: evidence,
++            self.SLOT: 2 * (self.LIMIT - n) - 1,
++        }
+         self.tickets.append(ticket)
+         self.state = "held"
+         return ticket

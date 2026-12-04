@@ -1,0 +1,30 @@
+=== mutation: remove pool_kind from record_run build_command call ===
+tmp=/tmp/epg_poolfix_mut.DrcgBJ
+--- diff vs source (unified) ---
+--- /Users/apple/.sclaw/workspace/agent_sop/eval/validators/run_arms.py	2026-12-04 09:56:10
++++ /Users/apple/Desktop/Agent直觉培养/A2A-VEC/receipts/HE_V5_CLOSEOUT_20261204/epg_redline/MUTATED_run_arms.py	2026-12-04 09:56:41
+@@ -298,7 +298,7 @@
+                                        fixtures_root)
+         else:
+             cmd = build_command(repo, args.round, entry, arm, cond, log_path, workdir,
+-                                sys.executable, args.checker, args.claim_name, pool_kind)
++                                sys.executable, args.checker, args.claim_name)
+         if not commit:
+             print("%2d. %s" % (n, " ".join(shlex.quote(part) for part in cmd)))
+             continue
+--- regression test under mutated copy ---
+== test_run_arms_pool_kind.py（2 条）
+   ok   test_build_command_defaults_to_dev
+
+---- FAILED test_run_arms_pool_kind.py::test_run_arms_propagates_explicit_dev_and_holdout ----
+Traceback (most recent call last):
+  File "/private/tmp/epg_poolfix_mut.DrcgBJ/eval/validators/tests/run_tests.py", line 48, in main
+    fn(**kwargs)
+  File "/private/tmp/epg_poolfix_mut.DrcgBJ/eval/validators/tests/test_run_arms_pool_kind.py", line 45, in test_run_arms_propagates_explicit_dev_and_holdout
+    assert all("--pool holdout" in ln for ln in hlines)
+AssertionError
+
+
+合计 2 条，通过 1，失败 1
+mutation_rc=1
+[provenance] 本日志由 run_arms.py sha256 = b27c633f8019d25f2c682a9f7706c952a157d26a789f7ebdfca887512eb16992 生成

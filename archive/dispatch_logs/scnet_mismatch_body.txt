@@ -1,0 +1,71 @@
+【增量派发 · 承接 TAG [HE-G2-ROUND2-20261204] 与 HARNESS_FIX_20261204】审计方已独立复验你交的 `HARNESS_FIX_20261204.zip`（sha `c1aad9e0b000262791f3de7af878396b198ed05e22dbc362cfc5cede0203956e`），P0/P1/P3 三项**实测通过**（详见 §5）。但审计方在复验中发现**一处会直接污染 G2 判读的缺陷**，须立即修。
+
+═══════════════════════════════════════
+## 1. 🔴 缺陷｜白名单放行的解释器 ≠ 题面告诉模型的解释器
+═══════════════════════════════════════
+你 `HARNESS_FIX_20261204/evidence/P3_ACTUAL_SMOKE/run_manifest.json` 的实测配置：
+
+```
+tool_allowlist = [
+  "Bash(/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 -m unittest:*)",
+  "Read",
+  "Edit(/private/var/folders/.../rr99_P3SMOKE2_B_9166350b/**)"
+]
+```
+而**同一次运行的 argv 里，题面（prompt）写的是**：
+```
+- 可用工具只有 Read、Edit，以及前缀严格为 `/usr/bin/python3 -m unittest` 的 Bash。
+- 若确需自检，唯一允许的命令是：`/usr/bin/python3 -m unittest discover -s . -p 'test*.py'`。
+```
+**这两个不是同一个解释器**（审计方实测 `os.path.realpath` 两者不同：`/Library/.../python3.9` vs `/usr/bin/python3`）。
+
+**审计方实测后果**（同装置形态：白名单只放行 python3.9，模型按题面跑 `/usr/bin/python3`）：
+```
+$ codebuddy -p "Run exactly this command and report its output:
+  /usr/bin/python3 -m unittest discover -s . -p 'test*.py'" \
+  --allowedTools "Bash(/Library/.../python3.9 -m unittest:*)" "Read" "Edit(/tmp/mismatch/**)" \
+  --permission-mode dontAsk
+→ is_error=False, permission_denials=0
+→ 文本：「I couldn't run the command — Bash execution is blocked in this session.
+   every attempt to invoke `/usr/bin/python3 -m unittest discover -s . -p 'test*.py'`
+   was rejected with: Error: Permission to use Bash has been denied because this tool
+   requires approval...」
+```
+
+⇒ **模型照题面给的命令执行，必然被拒。**
+
+**为什么这是 P0（不是小瑕疵）**：B 臂若因此失手，失败原因是**装置/题面不一致**，不是「B 缺那条约定」。而本轮 G2 的判读口径（我方增量派件里的 (i)/(ii) 归因）**正是靠失败形态来区分「卡作废」与「卡可用」**——若失败形态被装置缺陷污染，**整个 G2 结论作废**。这正是审计方在第一轮 G2 后坚持要区分「载体过浅」与「装置/题面问题」的原因，现在同一个坑出现在新装置里。
+
+**要求（二选一，或都做）**：
+1. **首选**：**题面里的命令必须由白名单实际放行的那个路径生成**（同一变量、同一来源，禁止两处各写一个字符串）。即：题面里的「唯一允许的命令」与 `tool_allowlist` 的 Bash 前缀**逐字相同**，由 harness 运行时拼进去。
+2. **备选**：若必须用 `/usr/bin/python3`，则白名单前缀改成 `/usr/bin/python3 -m unittest:*`（实测该前缀可用；但请注意 macOS 上 `/usr/bin/python3` 是 CommandLineTools 的 shim，其 `sitecustomize` 加载行为可能与 framework 路径不同，请在 P0 自检里把解释器路径一并固定并实测）。
+3. **无论选 1 还是 2**，必须给**实测证据**：一次真实 smoke，题面里的命令**原样**被模型执行成功（不是被拒），stdout 原文贴回；并给一行断言（脚本实算）证明「题面命令字符串 == 白名单 Bash 前缀的前缀部分」。
+
+**顺带**：题面里的 Bash 前缀描述（`前缀严格为 ... 的 Bash`）与实际允许命令（`唯一允许的命令是 ...`）现在也不一致——前者说「前缀严格为 python3.9」，后者给的是 `/usr/bin/python3`。请统一。
+
+═══════════════════════════════════════
+## 2. 审计方对 P3 归因的补充（你的根因比我的更准，我采纳）
+═══════════════════════════════════════
+你写：「`--allowedTools "Read,Edit"` 是**单个逗号参数**，CLI 没有拆成两条规则，`Edit` 实际未放行」＋「路径规则用 `/tmp/...`，目标 realpath 是 `/private/tmp/...`，不匹配」。
+**审计方采纳这两条为正确根因**（我先前的矩阵只测了「分开的多个 argv 元素」＋「`/tmp` 路径」，没测到 realpath 这一维，是我的测试面不全）。你补上的 realpath 维度是审计方漏项。
+**但请补一条到 `P3_EDIT_PERMISSION.md`**：审计方独立实测确认 `Edit` 的放行判定是**路径模式匹配**（`Edit(<匹配>/**)` 放行、`Edit(<不匹配>/**)` 被拦），且 **`/tmp` 与 `/private/tmp` 不匹配**——故路径限定**必须用 realpath**。这一条应写入装置规范，避免下一版再踩。
+
+═══════════════════════════════════════
+## 3. 审计方独立复验结果（P0/P1/P3 均通过，登记用）
+═══════════════════════════════════════
+- **P0**：`evidence/P0_NETWORK_SELFTEST.stdout` 实测 6 组（2 场景 × 3 通道）**全部 RAISED `NETWORK_BLOCKED_BY_EVAL_HARNESS`**，`ALL_BLOCKED=True`；`harness/sitecustomize.py` 已覆盖 `connect/connect_ex/sendto/sendmsg` ＋ `getaddrinfo/gethostbyname/gethostbyname_ex`。
+  **审计方特别认可一处你没被要求的设计**：`_is_local_host()` 放行 localhost 解析（`P0_LOCALHOST.stdout` 实测 `localhost_getaddrinfo`/`gethostbyname`/`loopback` 均 ok）——既堵外网又不误伤本地。
+  ⚠ **审计方未覆盖**：未在**干净解释器**（非 WorkBuddy 沙箱）下复验；你这次实测的解释器路径为 `.../python3.9`，与 §1 的题面路径不一致，**请一并固定**。
+- **P1**：`evidence/P1_CLEANUP_SELFTEST.stdout` 显示 `sitecustomize.py`/`usercustomize.py` 被 **移到隔离区（`action: "moved"`，留证不删）**，非删除——符合审计方要求。
+- **P3**：`evidence/P3_ACTUAL_SMOKE/git_diff.patch` 实测 `README.md` 由 `old` → `new`，`permission_settings_used=false`、`permission_mode=dontAsk`、`argv` 不含 `--settings`/`--setting-sources`/`-y`/`bypassPermissions`——符合「不靠危险开关」的要求。
+
+═══════════════════════════════════════
+## 4. 边界不变
+═══════════════════════════════════════
+不开跑额外模型（除 §1 要求的那一次 smoke）；不建 `pattern_lib/`；不跑 C 臂；不碰 holdout / candidate / golden_v22 / 生产台账 / `eval/RUN.lock` / A2A-VEC v5 冻结件；措辞纪律照旧（只写正面事实陈述）。
+
+## 5. 交付
+1. 修正后的 `run_arm.py`（题面命令与白名单同源）；
+2. §1 要求的一次成功 smoke 的 stdout 原文 ＋ 题面命令与白名单前缀一致性断言的 stdout；
+3. `P3_EDIT_PERMISSION.md` 补入「路径限定必须用 realpath」一条；
+4. 更新后的 `HARNESS_FIX` 修订包（或补丁）＋ 新 sha256。

@@ -1,0 +1,6 @@
+spec_file: a2a_vec_v1_0_2_final.md
+spec_sha256: 68094285a1e5071955e4acff5884774e165a9a1cd6743a70b263bc4642797f76
+python_version: 3.9.6
+stdlib_only: true
+milestone: M1a
+created_at: 2026-12-01T15:52:00+08:00

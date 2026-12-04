@@ -1,0 +1,1 @@
+(a b : ℤ) (ha : Odd a) (hb : Odd b) : Odd (a * b)

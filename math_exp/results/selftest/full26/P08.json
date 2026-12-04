@@ -1,0 +1,10 @@
+{
+ "id": "P08",
+ "group": "dev",
+ "provable": true,
+ "statement_sha256": "35e3551686b93e65852f89ceb88dd6d52853bcfc84734d2bcf77b6140600f0fe",
+ "signature_sha256": "7a941118fe265c207d48c35016d50e30113e5bffd6c570bb331db37e5e141bc1",
+ "signature": "(a b : ℕ) : a.gcd b * a.lcm b = a * b",
+ "cache_stable": true,
+ "compiled": true
+}

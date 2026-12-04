@@ -1,0 +1,17 @@
+{
+ "id": "P09",
+ "group": "holdout",
+ "title": "整除对减法的封闭性",
+ "file": "P09.lean",
+ "theorem": "P09.main",
+ "provable": true,
+ "tags": [
+  "holdout"
+ ],
+ "type_signature": "(a b c : ℕ) (h1 : a ∣ b) (h2 : a ∣ c) : a ∣ b - c",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

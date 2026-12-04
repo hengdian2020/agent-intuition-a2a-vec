@@ -1,0 +1,17 @@
+{
+ "id": "P04",
+ "group": "dev",
+ "title": "平方根单调",
+ "file": "P04.lean",
+ "theorem": "P04.main",
+ "provable": true,
+ "tags": [
+  "dev"
+ ],
+ "type_signature": "main (x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) : √x ≤ √y",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

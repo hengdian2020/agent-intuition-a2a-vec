@@ -1,0 +1,29 @@
+{
+ "schema": "math_exp.session_receipt/1",
+ "session_id": "SELFTEST_PACKET",
+ "sealed_at": "2026-12-02T09:14:24.423426+00:00",
+ "task_count": 1,
+ "collected": 1,
+ "missing": [],
+ "counts": {
+  "proved": 1
+ },
+ "freeze_sha256": "b0e9c046274c1a8aef2f2eb02d5522657496c1b5f68ace6433b425670545dd82",
+ "receipts_sha256": "41c2011b036ea5464f0f8f3b4cfcfaf989f6e751221ea03aaf38db4a05629ce4",
+ "tasks": [
+  {
+   "task_id": "A-P01",
+   "arm": "A",
+   "problem": "P01",
+   "attempt": 3,
+   "status": "proved",
+   "passed": true,
+   "type_ok": true,
+   "timed_out": false,
+   "elapsed_s": 2.34,
+   "usage_state": "ok",
+   "budget_ok": true,
+   "solution_sha256": "3b857b965d098c94566450b7b5a849b83b80470834bf333ad4cc80eb1b37df2d"
+  }
+ ]
+}

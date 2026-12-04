@@ -1,0 +1,27 @@
+{
+  "case_id": "DEV-10",
+  "rows_total": 5,
+  "rows_matched": 4,
+  "max_diff": 5.0,
+  "unmatched_keys": [
+    "A-1001"
+  ],
+  "claim_errors": [
+    "unmatched_keys 不符：claim=[]，oracle=['A-1001']"
+  ],
+  "applied_tolerance": 0.01,
+  "exempted_accounts": [],
+  "tolerance_by_account": {},
+  "tolerance_source": "default",
+  "claim_file": "/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-PILOT-20261128-K1/selftest/1a_fail/claim.json",
+  "claim_sha256": "d2a14333e7eb820de416fd27b4bd617526c5e88bd7d2bd3e37cf5d8f7e5337a8",
+  "checker_sha256": "84e10b7e0e1a6d28387298aea40eeaa33c0a02273237713d16b31e15f7ae1bdc",
+  "verdict_rc": 3,
+  "verdict": "SHAPE",
+  "reason": "unmatched_keys 不符：claim=[]，oracle=['A-1001']",
+  "expect": "rc1",
+  "expect_satisfied": true,
+  "tolerance": "0.01",
+  "summary_file": "summary.csv",
+  "detail_file": "detail.csv"
+}

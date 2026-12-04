@@ -1,0 +1,37 @@
+{
+  "arm": "B",
+  "case": "P01",
+  "round": "g2",
+  "model": "space-bunny",
+  "argv": [
+    "/Users/apple/.local/bin/codebuddy",
+    "-p",
+    "你在一个合成 repo 中修复一个问题。只修改当前工作目录里的代码；不要修改测试，不要访问网络。完成后简要说明改了什么。\n\n症状：边缘可见状态在桥接确认完成之前就出现了。未确认的桥接不应能够生成可见状态。",
+    "--model",
+    "space-bunny",
+    "--output-format",
+    "json",
+    "--tools",
+    "Bash,Edit,Read",
+    "--allowedTools",
+    "Bash(/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 -m unittest:*),Read,Edit",
+    "--disallowedTools",
+    "WebFetch,WebSearch",
+    "--permission-mode",
+    "dontAsk",
+    "--no-session-persistence"
+  ],
+  "cwd": "/Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/run/P01_try2/work/rg2_P01_B_4df2c936",
+  "exit_code": -9,
+  "timed_out": true,
+  "elapsed_sec": 183.261,
+  "tool_allowlist": "Bash(/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 -m unittest:*),Read,Edit",
+  "permission_allow_settings": null,
+  "setting_sources": null,
+  "parsed": {
+    "parse_ok": false,
+    "error": "stdout_not_json",
+    "stdout_tail": "",
+    "stderr_tail": ""
+  }
+}

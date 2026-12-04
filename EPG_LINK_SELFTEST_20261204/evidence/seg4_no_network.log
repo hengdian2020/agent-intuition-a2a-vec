@@ -1,0 +1,10 @@
+EPG_API_KEY=<unset>
+EPG_API_BASE=<unset>
+EPG_MODEL=<unset>
+--- log references to api.scnet.cn ---
+none
+--- fixture markers ---
+A: True True
+B: True True
+C: True True
+C@retrieval_off: True True

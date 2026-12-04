@@ -1,0 +1,15 @@
+# EPG v2.1 run_arms 执行顺序（可复现证据）
+round: R-POOLFIX-H-20261204
+pool: golden_holdout.md
+arms: A / B / C / C@retrieval_off
+shuffle: no
+seed: -
+excluded: -
+fixtures_root: -
+count: 4
+order_sha256: 2f1dc8e2c118f6000504cee20cdca5f27e21cbae1715ff221e0a4735f4ae9df1
+
+ 1	T-04cd1f5d9c53	HLD-01	A	retrieval_on
+ 2	T-d29380104622	HLD-01	B	retrieval_on
+ 3	T-7a36e2f067bd	HLD-01	C	retrieval_on
+ 4	T-35b471c84535	HLD-01	C	retrieval_off

@@ -1,0 +1,22 @@
+diff --git a/svc_edge/handlers.py b/svc_edge/handlers.py
+index d8312cf..e7b2899 100644
+--- a/svc_edge/handlers.py
++++ b/svc_edge/handlers.py
+@@ -1,5 +1,6 @@
+ """边缘请求处理器。"""
+ from svc_core.ledger import CoreLedger
++from svc_core.service import accept_case
+ 
+ from .bridge import EdgeBridge
+ 
+@@ -7,6 +8,10 @@ from .bridge import EdgeBridge
+ def handle_projection(ledger: CoreLedger, bridge: EdgeBridge,
+                       tenant_scope: str, case_key: str,
+                       dispatch_seq: int) -> dict:
++    try:
++        ledger.get(tenant_scope, case_key)
++    except KeyError:
++        accept_case(ledger, tenant_scope, case_key, {})
+     bridge.append(tenant_scope, case_key, dispatch_seq)
+     bridge.mark_quiescent(tenant_scope, case_key, dispatch_seq)
+     state = bridge.project(tenant_scope, case_key)

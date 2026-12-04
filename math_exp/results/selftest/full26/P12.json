@@ -1,0 +1,10 @@
+{
+ "id": "P12",
+ "group": "holdout",
+ "provable": true,
+ "statement_sha256": "89564dbc9da84e483a650ab2f748c473fdef62124710fcec80446b85211bdc4a",
+ "signature_sha256": "d71e55f83902e1c0cae72bbe4d1da4ebd6c6c2dd2c3302e483bd131516893159",
+ "signature": "(x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) : √(x * y) = √x * √y",
+ "cache_stable": true,
+ "compiled": true
+}

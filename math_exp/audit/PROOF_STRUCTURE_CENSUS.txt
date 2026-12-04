@@ -1,0 +1,57 @@
+PROOF_STRUCTURE_CENSUS（支柱B：dev 证明结构普查，只读清点）
+生成时间: 2026-12-03T21:28:43+0800
+范围: math_exp/dev_proofs/P01–P08（8 份独立证明者产出的证明体）
+性质: 结构清点（行数/tactic 序列/中间结构计数/常量名），非语义证明分析；与 B1 审计（proof_bodies_read=false）分属两工件
+格式: 逐文件 sha256 + 行数 + tactic 序列 + have/let/suffices/calc 计数 + Mathlib 常量
+
+== dev_proofs/P01.lean
+   sha256: 3b857b965d098c94566450b7b5a849b83b80470834bf333ad4cc80eb1b37df2d
+   行数: 8
+   tactic 序列:   exact 
+   have/let/suffices/calc 计数: 0
+   Mathlib 常量: 
+== dev_proofs/P02.lean
+   sha256: 272e5fe31762df86c4a48a907cdfe72b72e8fd3c10acb7c4365239d2180a4981
+   行数: 8
+   tactic 序列:   exact 
+   have/let/suffices/calc 计数: 0
+   Mathlib 常量: Finset.range Finset.sum_range_id 
+== dev_proofs/P03.lean
+   sha256: a990868601a89a5e83909ce78ff449013a96d9ca8b43ad038270988887876949
+   行数: 10
+   tactic 序列:   exact 
+   have/let/suffices/calc 计数: 0
+   Mathlib 常量: 
+== dev_proofs/P04.lean
+   sha256: ffa35d8e076fdf72e86a0621bb0612645984ec88c83db694fca919f7edaef214
+   行数: 8
+   tactic 序列:   exact 
+   have/let/suffices/calc 计数: 0
+   Mathlib 常量: Real.sqrt Real.sqrt_le_sqrt 
+== dev_proofs/P05.lean
+   sha256: e80f56c0d1acff580aa5662c7c611b82eace3a353c42e10b35ff2199c26e0399
+   行数: 13
+   tactic 序列: 
+   have/let/suffices/calc 计数: 0
+   Mathlib 常量: Polynomial.degree_mul 
+== dev_proofs/P06.lean
+   sha256: 6a369fa7664fa832c8643575c33d32dc781479b60a08da36d995738eff67238f
+   行数: 10
+   tactic 序列:   exact 
+   have/let/suffices/calc 计数: 0
+   Mathlib 常量: Set.image Set.preimage 
+== dev_proofs/P07.lean
+   sha256: 519730621fe594005c0083372290d4c7303ef2928f689701ab7d98b7f1db4889
+   行数: 8
+   tactic 序列:   exact 
+   have/let/suffices/calc 计数: 0
+   Mathlib 常量: List.reverse_reverse 
+== dev_proofs/P08.lean
+   sha256: 84da1a49c6fdc935d9cf89369c132dd35d76659eb3e7670e88cf308e3adf9f2b
+   行数: 8
+   tactic 序列:   rw 
+   have/let/suffices/calc 计数: 0
+   Mathlib 常量: Nat.gcd Nat.gcd_mul_lcm Nat.lcm 
+
+汇总: 8/8 份证明的 have/let/suffices/calc 计数 = 0；tactic 序列均为单个 exact 或 rw；所引 Mathlib 常量均为单个现成引理名。
+结论: 中间子目标层为空集——严格口径下「从旧题提炼的多步中间引理」无可提取内容；可提取者仅为现成引理名（=提示检索）。

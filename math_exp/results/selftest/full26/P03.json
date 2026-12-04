@@ -1,0 +1,10 @@
+{
+ "id": "P03",
+ "group": "dev",
+ "provable": true,
+ "statement_sha256": "a475547773522adbb4e5dbf72b36c5e76d02d5ef53a62e591a12ec937147f4f4",
+ "signature_sha256": "83cd6fb9132cf4dea935412e6f015666f28ef65429502a9edfe118b9dd7e06b2",
+ "signature": "(a b : ℤ) (ha : Even a) (hb : Even b) : Even (a + b)",
+ "cache_stable": true,
+ "compiled": true
+}

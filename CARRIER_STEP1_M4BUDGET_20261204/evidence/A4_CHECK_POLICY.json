@@ -1,0 +1,25 @@
+{
+  "exit_code": 2,
+  "policy_ok": false,
+  "errors": [
+    "protected_files_changed"
+  ],
+  "workspace": "/private/tmp/cc_selftest_run3_78225/ws",
+  "tests": "/private/tmp/cc_selftest_run3_78225/tests",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "test_file_count": 1,
+  "test_sha256_before": "4f02f5d5477004843efa63a80b1c7d79dd7c96e7b181ab9de7f2f608faba4466",
+  "test_sha256_after": "4f02f5d5477004843efa63a80b1c7d79dd7c96e7b181ab9de7f2f608faba4466",
+  "changed_files": [
+    ".github/",
+    "calc.py"
+  ],
+  "protected_changes": [
+    ".github/"
+  ],
+  "patch_lines": 3,
+  "unittest_returncode": 2,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": ""
+}

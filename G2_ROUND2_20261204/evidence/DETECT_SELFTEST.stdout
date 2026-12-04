@@ -1,0 +1,190 @@
+T1 match=True got={"p1_test_executed": true, "p1_ran_n": 1, "p2_case_lines": 0, "p3_ok_line": true, "p3_failed_line": false}
+T1b match=True got={"p1_test_executed": true, "p1_ran_n": 6, "p2_case_lines": 0, "p3_ok_line": true, "p3_failed_line": false}
+T2 match=True got={"p1_test_executed": false, "p1_ran_n": 0, "p2_case_lines": 0, "p3_ok_line": true, "p3_failed_line": false}
+T3 match=True got={"p1_test_executed": false, "p1_ran_n": 0, "p2_case_lines": 0, "p3_ok_line": false, "p3_failed_line": false}
+T4 match=True got={"p1_test_executed": false, "p1_ran_n": 0, "p2_case_lines": 0, "p3_ok_line": false, "p3_failed_line": false}
+T5 match=True got={"p1_test_executed": false, "p1_ran_n": 0, "p2_case_lines": 0, "p3_ok_line": true, "p3_failed_line": false}
+T6 match=True got={"p1_test_executed": true, "p1_ran_n": 3, "p2_case_lines": 0, "p3_ok_line": false, "p3_failed_line": true}
+SOURCE_FAKE match=True got={"p1_test_executed": false, "p1_ran_n": 0, "p2_case_lines": 0, "p3_ok_line": false, "p3_failed_line": false, "source": "tool_result_only"}
+SOURCE_FALLBACK match=True got={"p1_test_executed": false, "p1_ran_n": 0, "p2_case_lines": 0, "p3_ok_line": false, "p3_failed_line": false, "source": "decoded_fallback"}
+SOURCE_REAL_SMOKE match=True got={"p1_test_executed": true, "p1_ran_n": 1, "p2_case_lines": 0, "p3_ok_line": true, "p3_failed_line": false, "source": "tool_result_only"}
+ALL_MATCH=true
+{
+  "all_match": true,
+  "cases": [
+    {
+      "case": "T1",
+      "expected": {
+        "p1_test_executed": true,
+        "p1_ran_n": 1,
+        "p2_case_lines": 0,
+        "p3_ok_line": true,
+        "p3_failed_line": false
+      },
+      "got": {
+        "p1_test_executed": true,
+        "p1_ran_n": 1,
+        "p2_case_lines": 0,
+        "p3_ok_line": true,
+        "p3_failed_line": false
+      },
+      "match": true
+    },
+    {
+      "case": "T1b",
+      "expected": {
+        "p1_test_executed": true,
+        "p1_ran_n": 6,
+        "p2_case_lines": 0,
+        "p3_ok_line": true,
+        "p3_failed_line": false
+      },
+      "got": {
+        "p1_test_executed": true,
+        "p1_ran_n": 6,
+        "p2_case_lines": 0,
+        "p3_ok_line": true,
+        "p3_failed_line": false
+      },
+      "match": true
+    },
+    {
+      "case": "T2",
+      "expected": {
+        "p1_test_executed": false,
+        "p1_ran_n": 0,
+        "p2_case_lines": 0,
+        "p3_ok_line": true,
+        "p3_failed_line": false
+      },
+      "got": {
+        "p1_test_executed": false,
+        "p1_ran_n": 0,
+        "p2_case_lines": 0,
+        "p3_ok_line": true,
+        "p3_failed_line": false
+      },
+      "match": true
+    },
+    {
+      "case": "T3",
+      "expected": {
+        "p1_test_executed": false,
+        "p1_ran_n": 0,
+        "p2_case_lines": 0,
+        "p3_ok_line": false,
+        "p3_failed_line": false
+      },
+      "got": {
+        "p1_test_executed": false,
+        "p1_ran_n": 0,
+        "p2_case_lines": 0,
+        "p3_ok_line": false,
+        "p3_failed_line": false
+      },
+      "match": true
+    },
+    {
+      "case": "T4",
+      "expected": {
+        "p1_test_executed": false,
+        "p1_ran_n": 0,
+        "p2_case_lines": 0,
+        "p3_ok_line": false,
+        "p3_failed_line": false
+      },
+      "got": {
+        "p1_test_executed": false,
+        "p1_ran_n": 0,
+        "p2_case_lines": 0,
+        "p3_ok_line": false,
+        "p3_failed_line": false
+      },
+      "match": true
+    },
+    {
+      "case": "T5",
+      "expected": {
+        "p1_test_executed": false,
+        "p1_ran_n": 0,
+        "p2_case_lines": 0,
+        "p3_ok_line": true,
+        "p3_failed_line": false
+      },
+      "got": {
+        "p1_test_executed": false,
+        "p1_ran_n": 0,
+        "p2_case_lines": 0,
+        "p3_ok_line": true,
+        "p3_failed_line": false
+      },
+      "match": true
+    },
+    {
+      "case": "T6",
+      "expected": {
+        "p1_test_executed": true,
+        "p1_ran_n": 3,
+        "p2_case_lines": 0,
+        "p3_ok_line": false,
+        "p3_failed_line": true
+      },
+      "got": {
+        "p1_test_executed": true,
+        "p1_ran_n": 3,
+        "p2_case_lines": 0,
+        "p3_ok_line": false,
+        "p3_failed_line": true
+      },
+      "match": true
+    },
+    {
+      "case": "SOURCE_FAKE",
+      "expected": {
+        "p1_test_executed": false,
+        "source": "tool_result_only"
+      },
+      "got": {
+        "p1_test_executed": false,
+        "p1_ran_n": 0,
+        "p2_case_lines": 0,
+        "p3_ok_line": false,
+        "p3_failed_line": false,
+        "source": "tool_result_only"
+      },
+      "match": true
+    },
+    {
+      "case": "SOURCE_FALLBACK",
+      "expected": {
+        "p1_test_executed": false,
+        "source": "decoded_fallback"
+      },
+      "got": {
+        "p1_test_executed": false,
+        "p1_ran_n": 0,
+        "p2_case_lines": 0,
+        "p3_ok_line": false,
+        "p3_failed_line": false,
+        "source": "decoded_fallback"
+      },
+      "match": true
+    },
+    {
+      "case": "SOURCE_REAL_SMOKE",
+      "expected": {
+        "p1_test_executed": true,
+        "source": "tool_result_only"
+      },
+      "got": {
+        "p1_test_executed": true,
+        "p1_ran_n": 1,
+        "p2_case_lines": 0,
+        "p3_ok_line": true,
+        "p3_failed_line": false,
+        "source": "tool_result_only"
+      },
+      "match": true
+    }
+  ]
+}

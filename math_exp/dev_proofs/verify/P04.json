@@ -1,0 +1,27 @@
+{
+ "problem": "P04",
+ "group": "dev",
+ "provable": true,
+ "rc": 0,
+ "timeout": null,
+ "timed_out": false,
+ "elapsed_s": 2.87,
+ "type_ok": true,
+ "statement_source": "evaluator_frozen",
+ "proof_body_sha256": "abffb63eba3afdaeb1c80b9aa92cd29521d425d57c3277b0ef4d44cc645a9374",
+ "signature_expected": "(x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) : √x ≤ √y",
+ "signature_got": "(x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) : √x ≤ √y",
+ "signature_match": true,
+ "axioms": [
+  "propext",
+  "Classical.choice",
+  "Quot.sound"
+ ],
+ "axioms_parsed": true,
+ "axioms_ok": true,
+ "reasons": [],
+ "timeout_audit": null,
+ "stdout_tail": "/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/sub_P04_bp8ay8xc.lean:5:24: warning: Variable name `hx` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hx\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nP04.main (x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) : √x ≤ √y\n'P04.main' depends on axioms: [propext, Classical.choice, Quot.sound]",
+ "stderr_tail": "",
+ "status": "proved"
+}

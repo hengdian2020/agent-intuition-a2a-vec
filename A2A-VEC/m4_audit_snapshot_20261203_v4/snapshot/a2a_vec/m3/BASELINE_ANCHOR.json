@@ -1,0 +1,8 @@
+{
+  "lock_file": "a2a_vec/BASELINE.lock",
+  "lock_sha256": "5c4d668f913586e36d23e9c455cea52689714b3f754f32c0bfcaf3611d551ee1",
+  "note": "锁外锚：由 integrity.py 常量钉住本文件哈希；本文件钉住 BASELINE.lock 与 spec 的实算哈希。",
+  "schema": "a2a_vec.baseline_anchor/1",
+  "spec_file": "a2a_vec_v1_0_2_final.md",
+  "spec_sha256": "68094285a1e5071955e4acff5884774e165a9a1cd6743a70b263bc4642797f76"
+}

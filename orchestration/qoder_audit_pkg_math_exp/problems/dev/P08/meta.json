@@ -1,0 +1,17 @@
+{
+ "id": "P08",
+ "group": "dev",
+ "title": "gcd 与 lcm 的乘积恒等",
+ "file": "P08.lean",
+ "theorem": "P08.main",
+ "provable": true,
+ "tags": [
+  "dev"
+ ],
+ "type_signature": "main (a b : ℕ) : a.gcd b * a.lcm b = a * b",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

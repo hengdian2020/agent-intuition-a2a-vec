@@ -1,0 +1,6 @@
+rc=2
+--- stderr/stdout ---
+[run_arms] 拒绝执行：holdout 池必须显式 --pool-kind holdout（fail-closed）
+[run_arms] ⚠ 未给 --pool-kind，按文件名提示为 holdout（record_run 会显式记账）
+--- target ledger ---
+ABSENT

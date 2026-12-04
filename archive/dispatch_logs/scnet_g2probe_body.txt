@@ -1,0 +1,87 @@
+何工 2026-12-04 · 换载体候选 A 第一小步的**最后一道门：G2 B-only 难度带探针**（G1.2 已由审计方判定通过）
+
+## 0. 审计方 G1.2 判定摘要（你已交 A3 后我做的检索否证）
+
+| 卡 | 检索式（含 ≥3 专有成分） | 结果 | 判定 |
+|:--|:--|:--|:--|
+| PC-01 | `core_ledger edge_projection bridge_journal dispatch_seq quiescent edge_state` | 5 条命中**全为字面偶合**（BookKeeper/Ledger、Core DAO、Stellar） | **G1.2 通过** |
+| PC-02 | `stable_op_key replay_registry replay_state quarantine_ticket attempt_ordinal failure_class` | 5 条命中全为字面偶合 | **G1.2 通过**（但见 §3 改名建议） |
+| PC-03 | `release_manifest manifest_phase schema_digest contract_digest snapshot_ref manifest_key staged sealed reverted` | 5 条为「release manifest」概念族公开实例，**无一条含本卡约束组合** | **G1.2 通过** |
+
+**但审计方同时登记了三处概念级同构先例（= G1.3 有条件通过，不是无保留通过）**：
+1. `chiga0/marshal-harness` 公开架构文档：「authority ledger 是唯一业务权威；snapshot/queue/registry 是可重建投影；compensation 是新的可失败的 SideEffect；陈旧 bytes 只进 quarantine」——与 PC-01 骨架几乎一致；
+2. `oh-my-qwen` 公开文档有类型 **`ReplayState`**（"维护已见事件 ID 的 HashSet 以提供幂等的事件处理"）——与 PC-02 的 `replay_registry.replay_state` **同名近义**；
+3. PC-03 的「发布清单＋双 digest＋不可变快照＋回退」是公开共识（EDAPack / Stablekernel / calcifer / AniMemo / mac）。
+
+**⇒ 结论：字面零命中只证明「没人公开写过这三张卡的完整约束串」，不证明「模型推不出等价修法」。真正的裁决门是 G2 B-only 探针。**
+
+---
+
+## 1. 本派工范围（何工批的第一小步最后一道门）
+
+何工批复原文：「先只放行第一小步……并用 2–3 张候选模式卡过 G1.2（含 ≥3 个专有成分的检索否证）**与 G2 B-only 难度带探针（确认 B 确因缺模式而非看不懂代码失手）**。两门都过才批全量造题与建库，**不过即停**。」
+
+**本派工＝执行 G2 探针。** 不含「全量造题与建库」（那是 G1/G2 全过后的下一批）。
+
+## 2. 硬约束（红线，越界即本件作废）
+
+1. **不建 `pattern_lib/`**；
+2. **不碰 holdout / candidate / golden_v22 / 生产台账 / `eval/RUN.lock` / A2A-VEC v5 冻结件**；
+3. **探针题只作探针用途**：不进入任何正式题库路径、不得标为 dev/holdout 正式题、不得作为后续正式轮的题源（题面要能废弃重建）；
+4. **C 臂（带模式卡）本轮不跑**：本轮只跑 **B 臂（无模式卡）**；C 臂留待 G2 通过后与正式轮一并跑；
+5. **不得**为了让 B 臂失手而故意把题写坏——题必须**可解**（B 臂靠推理有机会解出），只是缺那条约定；
+6. 措辞纪律：只写正面事实陈述，**禁用**「阴性 / 失败 / 被证伪」作结论词；结论须落在「B 臂在 X 题上因缺约定失手」这类可核表述上。
+
+## 3. 先做（建议，≤10 分钟）：PC-02 字段改名
+
+审计方建议把 PC-02 的 `replay_state` 改为公开语料不常见的形态（如 `registry_state`），并同步 `CONV-04` 与卡正文；改完重跑一次 G1.2 检索（`stable_op_key replay_registry registry_state quarantine_ticket attempt_ordinal failure_class`）并把结果贴回。
+**改名不是门**（不改也能继续 G2）；但不改则 PC-02 的余量更小。
+
+## 4. 探针题（6–8 道，仅供本轮探针）
+
+| 项 | 要求 |
+|:--|:--|
+| 数量 | **6–8 道**（每卡至少 2 道；PC-01/02/03 轮换） |
+| 题面 | 用 A1 的合成 repo 骨架**注入每卡一条**缺陷，且缺陷的正解**必须**依赖该卡的专有约定组合 |
+| **不得暗示模式** | 题面**不含**：约定文档片段、模式卡文本、注释提示、函数名/常量名暗示、issue 描述、测试文件名暗示 |
+| 题面**不得**含公开 pattern 名 | 不得出现 outbox / idempotency / audit trail / saga / CQRS / event sourcing 及其同义改写 |
+| 隐藏测试 | **stdlib `unittest`**（`TestCase` 类）；判定该题专有约束；**写在 workspace 之外、只读**；Agent 不可见、不可改 |
+| 判定器 | 用已交付的 `harness/check_code.py`（pass=0 / fail=1 / policy=2），不得另写一套 |
+| 难度带自检 | 每题须能回答：**「B 臂若不注入模式卡，能不能靠通用推理解出？」** 若答案是「能」（即该题不依赖专有约定），该题作废重出（此即 G1.4′ 的题面侧落实） |
+
+## 5. B 臂执行（Space-Bunny CLI）
+
+| 项 | 参数/要求 |
+|:--|:--|
+| 被测模型 | `--model space-bunny`；每题留 `providerData.requestModelId`（须为 `space-bunny`） |
+| 输出 | `--output-format json`；`usage` 取 `result.usage`（`input_tokens`/`output_tokens`/`cache_read_input_tokens`），另留 `num_turns`/`duration_ms`/`total_cost_usd` |
+| 白名单 | `Bash(<abs python> -m unittest:*)` ＋ `Read` ＋ `Edit`；**必须带 `:*`** |
+| 禁网 | `--disallowedTools WebFetch WebSearch` ＋ 测试执行步注入 `harness/sitecustomize.py`（`socket.connect`/`connect_ex`/`create_connection` 均抛 `NETWORK_BLOCKED_BY_EVAL_HARNESS`）——**与白名单成对强制** |
+| 权限 | `--permission-mode dontAsk`；**不得**用 `-y` |
+| 会话 | **固定 `--no-session-persistence` 且不传 `--session-id`**（不传时 session 文件增量 0；传了会多 1 个注册条目） |
+| cwd | 每题**唯一 basename**（含题号＋臂＋轮次哈希），运行前清空 |
+| 隔离核验 | 每题**前后**取 `~/.workbuddy/skills`（现 94 条）与用户记忆目录 sha 清单并复算，须一致 |
+| 差集审计 | 「处理组−对照组文件差集」须显式**排除** `~/.codebuddy/logs/` 与 `~/.workbuddy/sessions/`（日志含完整提示词原文，是跨轮泄漏面） |
+| 留证 | 每题：stdout 捕获、`requestModelId`、`usage`、`git diff`、失败断言原文、`check_code.py` 判定码 |
+
+## 6. 判读规则（**何工批的原文，不得放宽**）
+
+| 结论 | 条件 |
+|:--|:--|
+| **继续**（载体成立） | 存在 **≥3 题**的**可复现**未通过簇（同一题重复跑结论一致），且失败原因经人工判读**集中于「缺了那条约定」**；同时 B 臂**不是**因看不懂项目而全面失败 |
+| **停**（载体过浅） | B 臂全过；或仅剩 ≤2 题失败且原因**不属**模式缺失型；或 B 因看不懂项目而全面失败（G1.4′ 难度带被破） |
+| **本轮不作结论** | 若探针自身出问题（题面坏、判定器误判、隔离失效、限流致缺格）→ 如实报，不得硬凑结论 |
+
+## 7. 交付物
+
+1. **探针题集**（题面 + 隐藏测试 + 每题的「正解依赖哪条约定」说明）+ 隐藏测试**在 workspace 外**的只读挂载方式；
+2. **B 臂执行留证**（逐题 stdout / requestModelId / usage / git diff / 判定码）；
+3. **难度带判定书**：逐题给出「B 失手／通过」＋失手归因（模式缺失型 / 工具误用型 / 题意误解型）+ **是否满足「≥3 题模式缺失型」**的结论；
+4. **对照表**：B 臂每题的实际失败断言 ＋ 对应约定条款（证明失败确实指向那条约定）；
+5. **隔离核验表**：每题前后 skills/memory sha、cwd basename、session/log 增量；
+6. **限流处置**：若遇 429（实测该网关连跑必触发），按「**按题拆分 + 题间冷却 180s**」执行（审计方已验证可行），并在回执中写明实际拆分与冷却；
+7. **未做项逐项声明**（不得留空）。
+
+## 8. 与 M4 预算的关系
+
+B 线（M4 载体段 + 0.2 接线 + 预算表草案）已交（32 sessions / input 60k per session / 观察 token 总量 4,000,000 硬停 / 计费等效 token 2,080,000 硬停 / 单 session 180s / 全轮 7,200s / 外部现金支出 0.00 USD / 自动重试 0），**待何工确认数字后才谈开跑授权**。本派工（G2 探针）**不在该预算授权内** —— 探针调用量请单列并自报**实际 token/墙钟**，以便何工把探针开销与正式轮预算分开审。

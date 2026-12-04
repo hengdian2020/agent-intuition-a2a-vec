@@ -1,0 +1,38 @@
+diff --git a/svc_batch/release.py b/svc_batch/release.py
+index 3496023..ce64889 100644
+--- a/svc_batch/release.py
++++ b/svc_batch/release.py
+@@ -30,6 +30,16 @@ class ReleaseManager:
+             raise ValueError("unknown manifest_key")
+         return self._rows[manifest_key]
+ 
++    @staticmethod
++    def _check_declared_versions(row: dict, schema_version, contract_version) -> None:
++        declared = row["declared_pair"]
++        if declared is None:
++            return
++        if (schema_version, contract_version) != tuple(declared):
++            raise ValueError(
++                "version pair %r does not match declared pair %r"
++                % ((schema_version, contract_version), tuple(declared)))
++
+     def seal(self, manifest_key: str, schema_version=None,
+              contract_version=None) -> dict:
+         row = self._row(manifest_key)
+@@ -37,6 +47,7 @@ class ReleaseManager:
+             raise ValueError("only staged manifests can be sealed")
+         if not row["schema_digest"] or not row["contract_digest"]:
+             raise ValueError("both digests are required before seal")
++        self._check_declared_versions(row, schema_version, contract_version)
+         row["schema_version"] = schema_version
+         row["contract_version"] = contract_version
+         row["manifest_phase"] = "sealed"
+@@ -50,6 +61,8 @@ class ReleaseManager:
+             raise ValueError("both digests are required for active")
+         if not row["snapshot_ref"]:
+             raise ValueError("snapshot_ref is required for active")
++        self._check_declared_versions(row, row["schema_version"],
++                                      row["contract_version"])
+         row["manifest_phase"] = "active"
+         return dict(row)
+ 

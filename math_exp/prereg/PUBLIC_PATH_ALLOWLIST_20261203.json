@@ -1,0 +1,113 @@
+{
+  "schema": "math_exp.prereg.public_path_allowlist/3",
+  "generated_at": "2026-12-03T15:46:48+08:00",
+  "supersedes": {
+    "path": "PUBLIC_PATH_ALLOWLIST_20261203.json",
+    "sha256": "8413fc5c94b625c882b2e11adc63fa3b99143320106a032ca44d6e2238342a66"
+  },
+  "purpose": "第4条断言用：处理组−对照组文件差集须排除公共路径，否则被公共文件稀释失真。双向断言：①白名单内路径两组一致且全程不变；②(处理组−对照组)差集 ∖ 白名单 == 经验载荷，精确相等。白名单随 prereg 落盘，跑批后不得追加。",
+  "launcher": {
+    "path": "/Users/apple/.local/bin/codebuddy-tui",
+    "sha256": "1656a7d604c645d3ab4bf72f85edb391be6d8ee27aa3115179438ab73337671a"
+  },
+  "cli_version": "2.188.1",
+  "env_unset_list": [
+    "CODEBUDDY_FORCE_HEADLESS_BUNDLE",
+    "CODEBUDDY_FORCE_LITE_WB_BUNDLE",
+    "CODEBUDDY_CREDENTIALS_IN_MEMORY",
+    "NODE_OPTIONS",
+    "CODEBUDDY_BROKERED_FS_HOOK_ENABLED"
+  ],
+  "hash_algorithm": {
+    "name": "sha256_tree_v1",
+    "file": "sha256(file bytes)",
+    "directory": "recursive regular files, ignore symlinks; sort by POSIX relative path (Unicode code point / UTF-8); for each: H.update(relpath UTF-8); H.update(b'\\x00'); H.update(sha256(file bytes).digest()); empty dir = sha256(b''); no other separators",
+    "encoding": "UTF-8; POSIX '/' separators; no leading './' or '/'",
+    "symlinks": "ignored",
+    "absent": "null"
+  },
+  "generator": "allowlist_hash.py",
+  "note": "v3 is script-generated from v2 path list; v1/v2 retained. Do not append/replace after batch starts.",
+  "paths": [
+    {
+      "path": "~/.codebuddy/local_storage",
+      "abs": "/Users/apple/.codebuddy/local_storage",
+      "kind": "dir",
+      "note": "公共：CLI local storage",
+      "entries": 6,
+      "dir_sha256": "84bbaa05f82a44e1d83d39482895aeabf0648fa9ab4f661efa06f234250ddbbb",
+      "sha256": null,
+      "invariant_required": false
+    },
+    {
+      "path": "~/.codebuddy/skills",
+      "abs": "/Users/apple/.codebuddy/skills",
+      "kind": "dir",
+      "note": "公共：CLI skills",
+      "entries": 0,
+      "dir_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": null,
+      "invariant_required": true
+    },
+    {
+      "path": "~/.codebuddy/logs",
+      "abs": "/Users/apple/.codebuddy/logs",
+      "kind": "dir",
+      "note": "公共：CLI 日志（写入）",
+      "entries": 77,
+      "dir_sha256": "2c614ae7c745bb7249efddda2f5eaccb98fe4765ac46c5a69a75562da0139795",
+      "sha256": null,
+      "invariant_required": false
+    },
+    {
+      "path": "~/.codebuddy/settings.json",
+      "abs": "/Users/apple/.codebuddy/settings.json",
+      "kind": "file",
+      "note": "公共：CLI 设置（含 trustedDirectories）",
+      "sha256": "80cf615e931acfb2f27c166cc6cfc9e7c2c0a6ae15513572384588411409a8a3",
+      "entries": null,
+      "dir_sha256": null,
+      "invariant_required": true
+    },
+    {
+      "path": "~/.workbuddy/user-d617c12a-50e5-464d-9245-b5cd8a515be4-personal/memory",
+      "abs": "/Users/apple/.workbuddy/user-d617c12a-50e5-464d-9245-b5cd8a515be4-personal/memory",
+      "kind": "absent",
+      "note": "公共：用户级记忆",
+      "entries": 0,
+      "sha256": null,
+      "dir_sha256": null,
+      "invariant_required": false
+    },
+    {
+      "path": "~/.workbuddy/skills",
+      "abs": "/Users/apple/.workbuddy/skills",
+      "kind": "dir",
+      "note": "公共：用户级 skills",
+      "entries": 26450,
+      "dir_sha256": "8114561a4971bcc9bb86c6b57ba525980978b254ea12a4f641c9ca1da69bdb15",
+      "sha256": null,
+      "invariant_required": true
+    },
+    {
+      "path": "~/.workbuddy/memory",
+      "abs": "/Users/apple/.workbuddy/memory",
+      "kind": "dir",
+      "note": "公共：用户级 memory 目录",
+      "entries": 2,
+      "dir_sha256": "2b4d39c5a40aaf1d52599cfe21585692a328c5b46e35265bc7112308d0bce3ad",
+      "sha256": null,
+      "invariant_required": true
+    },
+    {
+      "path": "~/Library/Application Support/CodeBuddyExtension/Data/Public/auth",
+      "abs": "/Users/apple/Library/Application Support/CodeBuddyExtension/Data/Public/auth",
+      "kind": "dir",
+      "note": "公共：登录凭据（不可读入实验）",
+      "entries": 4,
+      "dir_sha256": "b0baf3f63194c82ac5bcb196896f2771d6ef0a6396aec4191218baed3503fa91",
+      "sha256": null,
+      "invariant_required": true
+    }
+  ]
+}

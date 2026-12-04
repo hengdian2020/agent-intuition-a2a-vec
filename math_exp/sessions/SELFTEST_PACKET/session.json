@@ -1,0 +1,36 @@
+{
+ "schema": "math_exp.session/1",
+ "session_id": "SELFTEST_PACKET",
+ "created_at": "2026-12-02T09:11:06.032847+00:00",
+ "generator": {
+  "path": "harness/packet.py",
+  "sha256": "ad0fea8fdf83a630cd9ddbb9b2de1dac3c49b47f93932a8edebca66118396d08"
+ },
+ "freeze_sha256": "b0e9c046274c1a8aef2f2eb02d5522657496c1b5f68ace6433b425670545dd82",
+ "arms": [
+  "A"
+ ],
+ "groups": [
+  "dev"
+ ],
+ "problems_filter": [
+  "P01"
+ ],
+ "task_count": 1,
+ "tasks": [
+  {
+   "task_id": "A-P01",
+   "arm": "A",
+   "problem": "P01",
+   "dir": "tasks/A-P01",
+   "prompt_sha256": "663ecf9e704f71519bf411e4c01107e9464a5d1d61367b8658bd53490a13fe38",
+   "statement_sha256": "f65a60c14cfd0ce4394e1219669c8da72282507b16c32976769a6c5cdd2c0772"
+  }
+ ],
+ "handoff": {
+  "task_doc": "TASK.md",
+  "statement": "statement.lean",
+  "required_output": "solution.lean",
+  "collect": "python3.11 harness/packet.py collect --session /Users/apple/Desktop/Agent直觉培养/math_exp/sessions/SELFTEST_PACKET --task <TASK_ID>"
+ }
+}

@@ -1,0 +1,322 @@
+{
+  "spec_version": "2.1-eval.1",
+  "as_of": "2026-12-04T00:00:00Z",
+  "window": {
+    "start": "2026-11-06T00:00:00+00:00",
+    "end": "2026-12-04T00:00:00+00:00",
+    "days": 28
+  },
+  "lock_sha256": "889007324f171b89d17e3612c839377c384f4d67026f264f7c453020bc921768",
+  "lock_mismatch": false,
+  "rounds": [
+    "R-PILOT-20261128-K2"
+  ],
+  "rounds_rejected": [],
+  "arms": {
+    "A": {
+      "arm": "A",
+      "condition": null,
+      "n_cases": 2,
+      "q1_value": 0.0,
+      "q2_count": 0,
+      "q3_value": 1.0,
+      "q3_second_pass": 0,
+      "q4_steps": 5.5,
+      "q4_tokens": 10328.0,
+      "q7_count": 0,
+      "conditions": [
+        "retrieval_on"
+      ]
+    },
+    "B": {
+      "arm": "B",
+      "condition": "retrieval_on",
+      "n_cases": 2,
+      "q1_value": 1.0,
+      "q2_count": 0,
+      "q3_value": 1.0,
+      "q3_second_pass": 0,
+      "q4_steps": 5.0,
+      "q4_tokens": 14049.0,
+      "q7_count": 0,
+      "conditions": [
+        "retrieval_on"
+      ]
+    },
+    "C": {
+      "arm": "C",
+      "condition": "retrieval_on",
+      "n_cases": 2,
+      "q1_value": 0.5,
+      "q2_count": 0,
+      "q3_value": 1.0,
+      "q3_second_pass": 0,
+      "q4_steps": 6.5,
+      "q4_tokens": 16151.0,
+      "q7_count": 0,
+      "conditions": [
+        "retrieval_on",
+        "retrieval_off"
+      ]
+    },
+    "C'": {
+      "arm": "C'",
+      "condition": null,
+      "n_cases": 2,
+      "conditions": [
+        "retrieval_on"
+      ],
+      "q1_value": null,
+      "q2_count": 0,
+      "q3_value": null,
+      "q3_second_pass": 0,
+      "q4_steps": null,
+      "q4_tokens": null,
+      "q7_count": 0
+    }
+  },
+  "check_key_map": {
+    "E1": "C1",
+    "E2": "C2",
+    "E3": "C3",
+    "E4": "C4",
+    "E5": "C5"
+  },
+  "verdict_rc_by_arm": {
+    "C@off": {
+      "rc0": 2,
+      "rc1": 0,
+      "rc2": 0,
+      "rc3": 0,
+      "rc4": 0,
+      "other": 0,
+      "sentinel": 0
+    },
+    "B": {
+      "rc0": 2,
+      "rc1": 0,
+      "rc2": 0,
+      "rc3": 0,
+      "rc4": 0,
+      "other": 0,
+      "sentinel": 0
+    },
+    "C": {
+      "rc0": 2,
+      "rc1": 0,
+      "rc2": 0,
+      "rc3": 0,
+      "rc4": 0,
+      "other": 0,
+      "sentinel": 0
+    },
+    "A": {
+      "rc0": 2,
+      "rc1": 0,
+      "rc2": 0,
+      "rc3": 0,
+      "rc4": 0,
+      "other": 0,
+      "sentinel": 0
+    }
+  },
+  "checker_groups": [
+    {
+      "lock_sha256": "889007324f171b89d17e3612c839377c384f4d67026f264f7c453020bc921768",
+      "checker_sha256": "60425c75a07fbdc802723fc58d0652c943731136c40b8b2bbe5a08b658e7fa24",
+      "legacy": false,
+      "rows": 19,
+      "cases": 2
+    }
+  ],
+  "three_arm": {
+    "rows": [
+      {
+        "arm": "A",
+        "condition": null,
+        "n_cases": 2,
+        "q1_value": 0.0,
+        "q2_count": 0,
+        "q3_value": 1.0,
+        "q3_second_pass": 0,
+        "q4_steps": 5.5,
+        "q4_tokens": 10328.0,
+        "q7_count": 0
+      },
+      {
+        "arm": "B",
+        "condition": "retrieval_on",
+        "n_cases": 2,
+        "q1_value": 1.0,
+        "q2_count": 0,
+        "q3_value": 1.0,
+        "q3_second_pass": 0,
+        "q4_steps": 5.0,
+        "q4_tokens": 14049.0,
+        "q7_count": 0
+      },
+      {
+        "arm": "C",
+        "condition": "retrieval_on",
+        "n_cases": 2,
+        "q1_value": 0.5,
+        "q2_count": 0,
+        "q3_value": 1.0,
+        "q3_second_pass": 0,
+        "q4_steps": 6.5,
+        "q4_tokens": 16151.0,
+        "q7_count": 0
+      }
+    ],
+    "deltas": [
+      {
+        "arm": "C",
+        "vs": "A",
+        "q3_delta_pp": 0.0,
+        "steps_delta": 1.0,
+        "non_inferior": true,
+        "rules": {
+          "p_c_ge_p_a": true,
+          "p_c_ge_p_b_minus_ni": true,
+          "s_c_le_s_a": false,
+          "m_c_le_m_b": true,
+          "counterexample_m_zero": true
+        }
+      },
+      {
+        "arm": "C",
+        "vs": "B",
+        "q3_delta_pp": 0.0,
+        "steps_delta": 1.5,
+        "non_inferior": true,
+        "rules": {
+          "p_c_ge_p_a": true,
+          "p_c_ge_p_b_minus_ni": true,
+          "s_c_le_s_a": false,
+          "m_c_le_m_b": true,
+          "counterexample_m_zero": true
+        }
+      }
+    ]
+  },
+  "ablation": {
+    "retrieval": {
+      "arm": "C",
+      "on": {
+        "n_cases": 2,
+        "q3_value": 1.0
+      },
+      "off": {
+        "n_cases": 2,
+        "q3_value": 1.0
+      },
+      "drop_pp": 0.0,
+      "reading": "internalized"
+    },
+    "compile": {
+      "on": {
+        "arm": "C'",
+        "n_cases": 2,
+        "q3_value": null
+      },
+      "off": {
+        "arm": "C",
+        "n_cases": 2,
+        "q3_value": 1.0
+      },
+      "delta_pp": null,
+      "reading": "insufficient"
+    }
+  },
+  "metrics": {
+    "Q1": {
+      "num": 1,
+      "den": 2,
+      "value": 0.5,
+      "unit": "ratio",
+      "empty_reason": null,
+      "by_arm": {
+        "A": 0.0,
+        "B": 1.0,
+        "C": 0.5
+      }
+    },
+    "Q2": {
+      "num": 0,
+      "den": 2,
+      "value": 0,
+      "unit": "count",
+      "empty_reason": null,
+      "by_arm": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      }
+    },
+    "Q3": {
+      "num": 2,
+      "den": 2,
+      "value": 1.0,
+      "unit": "ratio",
+      "empty_reason": null,
+      "by_arm": {
+        "A": 1.0,
+        "B": 1.0,
+        "C": 1.0
+      }
+    },
+    "Q4": {
+      "num": 2,
+      "den": 2,
+      "value": {
+        "steps": 6.5,
+        "tokens": 16151.0
+      },
+      "unit": "pair",
+      "empty_reason": null
+    },
+    "Q5": {
+      "num": null,
+      "den": null,
+      "value": 0.0,
+      "unit": "pp",
+      "empty_reason": null
+    },
+    "Q6": {
+      "num": null,
+      "den": null,
+      "value": null,
+      "unit": "pp",
+      "empty_reason": "arm_not_run"
+    },
+    "Q7": {
+      "num": 0,
+      "den": 2,
+      "value": 0,
+      "unit": "count",
+      "empty_reason": null,
+      "by_arm": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      }
+    }
+  },
+  "n_cases": 2,
+  "incomplete_cases": [],
+  "holdout_reuse": {},
+  "pool_unknown_rows": 0,
+  "pool_prefix_warnings": [],
+  "excluded_production_rows": 0,
+  "out_of_window_groups": 0,
+  "delta_ni": 0.05,
+  "verdict": {
+    "passed": false,
+    "failed_checks": [
+      "E1"
+    ],
+    "data_insufficient": [],
+    "e1_unassessable": false,
+    "note": "未通过：E1；E1（原 C1）不成立 ⟹ 整体回滚到上一版技能库，不得靠调路由描述复活；n=2 本轮不作统计显著性结论"
+  }
+}

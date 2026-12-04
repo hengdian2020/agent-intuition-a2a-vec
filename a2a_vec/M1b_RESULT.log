@@ -1,0 +1,94 @@
+=== A2A-VEC M1b 测试回执 (M1b_RESULT.log) ===
+utc: 2026-12-02T02:13:10Z
+cmd: /usr/bin/python3 -B a2a_vec/tests/run_tests.py
+Python 3.9.6
+baseline: a2a_vec_v1_0_2_final.md (third-part E6/E7/E8 + 签认参数包 α=0.5 / w_state / θ)
+scope: E6/E6-a CONTRADICT 串行决策表 + Q-B + r_lsh 收紧；E7 级联重验；E8/E8-a SLA 仲裁与按源限速（不改 eval/）
+---
+【新增文件】
+a2a_vec/ledger.py       哈希链决策台账（seq + prev_sha256 + entry_sha256，可离线复查篡改）
+a2a_vec/contradict.py   E6/E6-a 串行决策表 + Q-B 扣分引擎
+a2a_vec/cascade.py      E7 DERIVE 下游级联重验（深度 ≤8、环安全、幂等、仅降不升）
+a2a_vec/arbitration.py  E8/E8-a 72h SLA、tie-break、振荡封堵、按源冻结限速
+a2a_vec/tests/test_m1b.py M1b 测试（23 条）
+
+【修改文件】
+a2a_vec/router.py       CONTRADICT 入口接入决策表；UPDATE 成功后触发 E7；冲突冻结改走限速门
+a2a_vec/tests/run_tests.py 载入 M1b 用例（M1a 原 8 条保持不变）
+
+【E6 / E6-a 实现裁明】
+决策顺序（串行 AND，单一函数 ContradictEngine.apply）：
+  1 死区前置短路：refuter 死 → REJECT_EXPIRED（不入库）；target 死 → EXPIRED_ENCOUNTERED（status 不变，绝不 SUSPENDED）
+  2 target 处于 FROZEN/SUSPENDED → TARGET_IN_ARBITRATION（不重复扣分）
+  3 CONTRADICT 自身 state_eff < 2 → SUSPENDED（CONTRADICT_UNANCHORED，留痕）
+  4 硬门槛 refuter.state_eff < target.state_eff → SUSPENDED（LOWER_TIER_REFUTER）
+  5 θ 挂起：refuter.state > target.state 且 conf_eff_c < 0.50 且 conf_eff_t ≥ 0.70 → 双方 SUSPENDED + 重验任务，不执行 Q-B
+  6 Q-B：conf_base ← conf_base × (1 − α·w_state[s_c]·conf_eff_c·ind)
+       α=0.5；w_state={0:0.25,1:0.5,2:1.0}；ind∈{0,1}（同 src / 同 principal 集 / 未决近重复 = 0）
+       作用 base conf，conf_eff 始终重算；不改 last_verified_at（不刷衰减）
+       幂等键 (target_id, refuter.src)；重放只落 IDEMPOTENT_OK，不重复扣分
+       无人工地板：跌破 0.30 记 TARGET_METABOLIZED（实测 0.9→0.4725→0.2480625）
+  7 r_lsh = max(2, r_lsh − 2)；按 (refuter_id, target_id) 幂等，下限 2
+  8 台账全分量：formula_version / alpha / w_state / s_c / conf_eff_c / ind / factor / base 前后 / r_lsh 前后
+
+【E7 实现裁明】
+  触发：CONTRADICT 降级、UPDATE supersede（旧节点）、仲裁降级、上游过期
+  传播：沿 refs 索引对下游 DERIVE 链 BFS，深度 ≤ 8；超深记 CASCADE_DEPTH_LIMIT 且不越界
+  规则：下游 state_eff = min(自身派生, 全部上游 state_eff)；下游 base conf ≤ 上游最弱 base conf（只降不升）
+        上游死亡/缺失 → 下游 state_eff=0 + CASCADE_INVALIDATED；conf 上限按 state（≤1 → 0.85）
+  安全：反边记 CASCADE_CYCLE_REJECTED（不无限递归）；重复触发不产生二次写入；同批 batch_id 落盘
+
+【E8 / E8-a 实现裁明】
+  72h SLA：case deadline = opened_at + 259200s；未到期 resolve → NOT_DUE；sweep 只处理到期 case
+  tie-break：非 DISPUTED、按 principal 去重的有效锚点数多者胜 → 仍平则双降级 state_eff=1、conf=min(base,0.85)、解冻
+  振荡封堵：败方（平局为双方）(anchor_sha256, claim.key) 标记 DISPUTED 并排除有效计数；
+            降级后 conf 只降不升；重入同锚点 → 仅 state_eff=1；新独立锚点可重入升级
+  半自动：manual_winner 人工裁决；try_auto_resolve 高权威（state 严格更高）自动裁决；其余超时默认裁决
+  按源限速：source 在 3600s 窗口内冻结次数 ≥ 3 → FREEZE_RATE_LIMITED，冻结不执行、双方保持 ACTIVE（台账留证）
+  台账：case 开案/限速/裁决全量入链（E8_CASE_OPENED / E8_FREEZE_RATE_LIMITED / E8_RESOLVED）
+
+【测试实跑】
+test_e1a_model_anchor_stays_state1 (__main__.TestA2AVecM1a) ... ok
+test_e3a_reachability_invariant (__main__.TestA2AVecM1a) ... ok
+test_e4a_constraint_requires_claim_key (__main__.TestA2AVecM1a) ... ok
+test_g1_zombie_suppression_blocked (__main__.TestA2AVecM1a) ... ok
+test_g2_fake_anchor_transplant_rejected (__main__.TestA2AVecM1a) ... ok
+test_g3_arbitration_oscillation_blocked (__main__.TestA2AVecM1a) ... ok
+test_g4_self_refresh_and_agent_self_authored_report (__main__.TestA2AVecM1a) ... ok
+test_gate_reproducibility (__main__.TestA2AVecM1a) ... ok
+test_chain_verifies_and_detects_tampering (test_m1b.TestLedgerIntegrity) ... ok
+test_ledger_jsonl_append (test_m1b.TestLedgerIntegrity) ... ok
+test_cascade_cycle_terminates (test_m1b.TestCascadeE7) ... ok
+test_cascade_depth_3_downgrades_whole_chain (test_m1b.TestCascadeE7) ... ok
+test_cascade_depth_limit_8 (test_m1b.TestCascadeE7) ... ok
+test_cascade_expired_upstream_invalidates_downstream (test_m1b.TestCascadeE7) ... ok
+test_cascade_never_upgrades_and_is_idempotent (test_m1b.TestCascadeE7) ... ok
+test_conflict_freezes_via_arbitration_case (test_m1b.TestContradictE6) ... ok
+test_dead_refuter_rejected_before_any_mutation (test_m1b.TestContradictE6) ... ok
+test_dead_target_never_suspended (test_m1b.TestContradictE6) ... ok
+test_qb_formula_alpha_half_on_base_no_floor (test_m1b.TestContradictE6) ... ok
+test_qb_idempotent_replay (test_m1b.TestContradictE6) ... ok
+test_r_lsh_tighten_and_floor (test_m1b.TestContradictE6) ... ok
+test_theta_weak_winner_suspends_both (test_m1b.TestContradictE6) ... ok
+test_unanchored_refuter_only_suspends (test_m1b.TestContradictE6) ... ok
+test_anchor_count_breaks_tie (test_m1b.TestArbitrationE8) ... ok
+test_fresh_independent_anchor_can_reupgrade (test_m1b.TestArbitrationE8) ... ok
+test_high_authority_auto_resolve (test_m1b.TestArbitrationE8) ... ok
+test_per_source_freeze_rate_limit (test_m1b.TestArbitrationE8) ... ok
+test_resolution_idempotent (test_m1b.TestArbitrationE8) ... ok
+test_router_rate_limited_keeps_packet_alive (test_m1b.TestArbitrationE8) ... ok
+test_sla_not_due_before_72h (test_m1b.TestArbitrationE8) ... ok
+test_sla_tie_dual_downgrade_and_oscillation_block (test_m1b.TestArbitrationE8) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 0.007s
+
+OK
+合计 31 条：M1a 8 + E6 8 + E7 5 + E8 8 + 台账 2；通过 31，失败 0
+exit_code: 0
+
+【隔离与合规】
+E15：无 pydantic / numpy / int.bit_count（grep 实查为空）；Python 3.9.6 直跑
+eval/：零写入（find eval -newermt 2026-12-02 09:00 为空）
+待办（交总控）：orchestration/SSOT_MANIFEST.sha256 中 router.py / tests/run_tests.py 哈希已失效，
+              M1b 新文件未入册；按 Q-A 第 2 条需显式重钉基线后由 Qoder 复核。BASELINE.lock 未改（仍指向 M1a 封板）。

@@ -1,0 +1,10 @@
+{
+ "id": "P10",
+ "group": "holdout",
+ "provable": true,
+ "statement_sha256": "9cc0c95c0d63a8329029e2b6d56f66bdf82559abfb8e6d96721db6035404c32d",
+ "signature_sha256": "028b0c6f965992ab7b782ccf12adc48b9a6a34c770163d33389246b21a612ea9",
+ "signature": "(n : ℕ) : ∑ i ∈ Finset.range n, i ^ 2 = n * (n - 1) * (2 * n - 1) / 6",
+ "cache_stable": true,
+ "compiled": true
+}

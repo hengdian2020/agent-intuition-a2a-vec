@@ -1,0 +1,29 @@
+zip=/Users/apple/Desktop/Agent直觉培养/A2A-VEC/M4_AUDIT_SNAPSHOT_v5_20261204.zip
+zip_sha256=e850e03d14ef717d2486380c2a0bd358c07ce87e2fb0465593d6f5859f154ac0
+unpack_dir=/tmp/a2a_v5_unpack.XsDQRT
+=== zip listing count ===
+---------                     -------
+   534804                     87 files
+=== MANIFEST self-check ===
+entries_checked=86 bad=0
+=== v5 tests ===
+test_load_rejects_fixture_as_eval_input (test_m4_hg4.TestM4Hg4Loader) ... ok
+test_load_rejects_missing_pair_sha (test_m4_hg4.TestM4Hg4Loader) ... ok
+test_load_rejects_tampered_pair (test_m4_hg4.TestM4Hg4Loader) ... ok
+
+----------------------------------------------------------------------
+Ran 84 tests in 0.114s
+
+OK
+tests_rc=0
+=== HG-5 recon ===
+80/80
+[]
+recon_rc=0
+80/80
+[]
+recalc80_rc=0
+=== unchanged shas from unpack ===
+38fbb3d5f7dbc37a72f7f83e2737f984dd31e9924f0d9a213c39624a04f9814e  snapshot/a2a_vec/tests/test_m3.py
+2b11e29ba042a9ecdb89f204a6b78ef2b6d00a61bce8af98d4f225411fb93104  records/EVAL_RECORDS.jsonl
+1f0274ae11032ebc1a71f4b06bd1594ed6cbcef0a855ffd8e0c842dba5d5e36e  receipts/C2_C3_C4_V4_RECEIPT.md

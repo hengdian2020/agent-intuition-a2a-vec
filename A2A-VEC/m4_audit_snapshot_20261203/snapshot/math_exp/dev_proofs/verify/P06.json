@@ -1,0 +1,23 @@
+{
+ "problem": "P06",
+ "group": "dev",
+ "provable": true,
+ "rc": 0,
+ "timeout": null,
+ "timed_out": false,
+ "elapsed_s": 2.726,
+ "type_ok": true,
+ "statement_source": "evaluator_frozen",
+ "proof_body_sha256": "707b351a982caac258760faee6fe22a4946121568aeebf318958a2608da66ab4",
+ "signature_expected": "{α β : Type} (f : α → β) (s : Set β) : f '' f ⁻¹' s ⊆ s",
+ "signature_got": "{α β : Type} (f : α → β) (s : Set β) : f '' f ⁻¹' s ⊆ s",
+ "signature_match": true,
+ "axioms": [],
+ "axioms_parsed": true,
+ "axioms_ok": true,
+ "reasons": [],
+ "timeout_audit": null,
+ "stdout_tail": "P06.main {α β : Type} (f : α → β) (s : Set β) : f '' f ⁻¹' s ⊆ s\n'P06.main' does not depend on any axioms",
+ "stderr_tail": "",
+ "status": "proved"
+}

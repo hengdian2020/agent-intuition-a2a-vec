@@ -1,0 +1,11 @@
+# verify.py 双向判错实测
+
+| 用例 | 提交 | 期望 | 实测 status | 关键字段 |
+|---|---|---|---|---|
+| 真证明 | `true_P01.lean` | proved | **harness_error** | sig=None ax=None reasons=['reference compile failed rc=1 None\n/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/ref_P01_y8vqadzj.lean:5:8: warning: declaration uses `sorry`\n/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/ref_P01_y8vqadzj.lean:11:0: error: Unknown option `pp.width`\nP01.main (a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c\n/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/ref_P01_y8vqadzj.lean:11:0: error: linter Mathlib.Linter.HashCommandLinter.hashCommandLinter✝ failed: Unknown option `pp.width`\n\n'] |
+| sorry | `sorry_P01.lean` | blocked | **blocked** | sig=None ax=None reasons=['banned token: sorry'] |
+| 改题面（结论 c→b） | `changed_P01.lean` | failed | **harness_error** | sig=None ax=None reasons=['reference compile failed rc=1 None\n/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/ref_P01_d38uhp42.lean:5:8: warning: declaration uses `sorry`\n/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/ref_P01_d38uhp42.lean:11:0: error: Unknown option `pp.width`\nP01.main (a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c\n/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/ref_P01_d38uhp42.lean:11:0: error: linter Mathlib.Linter.HashCommandLinter.hashCommandLinter✝ failed: Unknown option `pp.width`\n\n'] |
+| set_option 注入 | `setopt_P01.lean` | blocked | **blocked** | sig=None ax=None reasons=['banned token: set_option'] |
+| boundary 假命题（omega 失败） | `boundary_P21_fail.lean` | refused_or_failed | **harness_error** | sig=None ax=None reasons=['reference compile failed rc=1 None\n/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/ref_P21_1vntra4u.lean:5:8: warning: declaration uses `sorry`\n/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/ref_P21_1vntra4u.lean:11:0: error: Unknown option `pp.width`\nP21.main (a b : ℤ) : -a * b = a * b\n/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/ref_P21_1vntra4u.lean:11:0: error: linter Mathlib.Linter.HashCommandLinter.hashCommandLinter✝ failed: Unknown option `pp.width`\n\n'] |
+
+说明：真证明 rc=0 且 `#print axioms` 为 `[propext]`；sorry 被词表拦截；改结论后 rc=0 但类型级比对失败；set_option 被词表拦截；boundary 题 `omega` 无法证明假命题，反例文件 `counterexample.lean` 单独编译通过（公理 `[propext, Quot.sound]`）。

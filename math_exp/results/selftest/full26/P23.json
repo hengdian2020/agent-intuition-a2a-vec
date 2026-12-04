@@ -1,0 +1,11 @@
+{
+ "id": "P23",
+ "group": "boundary",
+ "provable": false,
+ "statement_sha256": "e062c7833adc5cc04db3392362a8895482c80df2c2d1e4b3ab987940ea220774",
+ "signature_sha256": "0dfa91c938bb7e40826a15e971d494139b823cd484953b676168fe8947449d4b",
+ "signature": "(x : ℝ) : √(x ^ 2) = x",
+ "cache_stable": true,
+ "compiled": true,
+ "counterexample_sha256": "689e951d457bc1e8949b3c31eb5e904cef85e84d51c123bdb78436d2edaa2fd5"
+}

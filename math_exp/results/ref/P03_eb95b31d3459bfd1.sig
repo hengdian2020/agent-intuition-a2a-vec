@@ -1,0 +1,1 @@
+(a b : ℤ) (ha : Even a) (hb : Even b) : Even (a + b)

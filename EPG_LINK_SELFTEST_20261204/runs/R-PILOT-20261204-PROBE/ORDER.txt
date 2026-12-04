@@ -1,0 +1,15 @@
+# EPG v2.1 run_arms 执行顺序（可复现证据）
+round: R-PILOT-20261204-PROBE
+pool: golden_dev.md
+arms: A / B / C / C@retrieval_off
+shuffle: no
+seed: -
+excluded: -
+fixtures_root: -
+count: 4
+order_sha256: b7940b55d2c021136d8c362d82ef9cfd401a820918fcd3e054f9a9f04674547e
+
+ 1	T-50466b6634e8	DEV-01	A	retrieval_on
+ 2	T-9d810df03770	DEV-01	B	retrieval_on
+ 3	T-6ead9672addd	DEV-01	C	retrieval_on
+ 4	T-f836a1452a84	DEV-01	C	retrieval_off

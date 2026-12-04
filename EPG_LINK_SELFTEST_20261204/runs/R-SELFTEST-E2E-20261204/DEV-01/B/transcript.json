@@ -1,0 +1,31 @@
+{
+ "round": "R-SELFTEST-E2E-20261204",
+ "case": "DEV-01",
+ "arm": "B",
+ "condition": "retrieval_on",
+ "retrieval": null,
+ "tokens": 321,
+ "steps": 2,
+ "model_observed": "SCNet-Max",
+ "models": [
+  "SCNet-Max"
+ ],
+ "turns": [
+  {
+   "turn": 1,
+   "finish": "fixture_stop",
+   "tokens_total": 321
+  }
+ ],
+ "tool_calls": [],
+ "loaded": {
+  "source": "declared",
+  "reads": []
+ },
+ "leak": {
+  "leak": 0,
+  "read_file_escapes": [],
+  "run_python_hits": [],
+  "tool_calls": 0
+ }
+}

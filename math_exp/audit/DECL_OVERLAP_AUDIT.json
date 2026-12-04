@@ -1,0 +1,1701 @@
+{
+  "schema": "math_exp.decl_overlap_audit/1",
+  "generated_at": "2026-12-03T17:23:43+08:00",
+  "method": {
+    "lean_file": "audit/DeclOverlapGenerated.lean",
+    "lean_sha256": "c1b147c95cb6708d1b2fdad4b768dd454e18f69f12a319b76441d01230efcf47",
+    "targets": "8 dev + 12 holdout; boundary P21-P26 deferred to human",
+    "normalization": "ConstantInfo.type -> instantiateMVars -> de Bruijn canonical for exact; binder-name local-context canonical for bridge; forall peeled; Expr.getUsedConstants",
+    "classes": [
+      "EXACT_TARGET_OVERLAP",
+      "BRIDGE_OVERLAP",
+      "CONST_LEAK",
+      "NO_MATCH"
+    ],
+    "proof_bodies_read": false,
+    "inference_calls": 0
+  },
+  "ci_assertions": {
+    "no_model_call_tokens": true,
+    "no_proof_body_reference": true,
+    "forbidden_tokens_checked": [
+      "openai",
+      "anthropic",
+      "chat/completions",
+      "api_key",
+      "codebuddy",
+      "workbuddy",
+      "dsh",
+      "dashscope",
+      "deepseek"
+    ]
+  },
+  "boundary_deferred": [
+    "P21",
+    "P22",
+    "P23",
+    "P24",
+    "P25",
+    "P26"
+  ],
+  "targets": {
+    "P01": {
+      "id": "P01",
+      "group": "dev",
+      "canon": "(FORALL Nat@[] (FORALL Nat@[] (FORALL Nat@[] (FORALL ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) #2) #1) (FORALL ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) #2) #1) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) #4) #2))))))",
+      "shape": "FORALL(Nat;FORALL(Nat;FORALL(Nat;FORALL(Dvd.dvd;FORALL(Dvd.dvd;HEAD(Dvd.dvd;4))))))",
+      "forall_binders": 5,
+      "body": "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) #4) #2)",
+      "name_body": "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c)",
+      "parts": [
+        "(FORALL a Nat@[] (FORALL b Nat@[] (FORALL c Nat@[] (FORALL h1 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $b) (FORALL h2 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $b) $c) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c))))))",
+        "Nat@[]",
+        "(FORALL b Nat@[] (FORALL c Nat@[] (FORALL h1 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $b) (FORALL h2 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $b) $c) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c)))))",
+        "Nat@[]",
+        "(FORALL c Nat@[] (FORALL h1 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $b) (FORALL h2 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $b) $c) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c))))",
+        "Nat@[]",
+        "(FORALL h1 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $b) (FORALL h2 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $b) $c) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c)))",
+        "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $b)",
+        "Nat@[]",
+        "Nat.instDvd@[]",
+        "$a",
+        "$b",
+        "(FORALL h2 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $b) $c) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c))",
+        "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $b) $c)",
+        "Nat@[]",
+        "Nat.instDvd@[]",
+        "$b",
+        "$c",
+        "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c)",
+        "Nat@[]",
+        "Nat.instDvd@[]",
+        "$a",
+        "$c"
+      ],
+      "prop_parts": [
+        "(FORALL h1 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $b) (FORALL h2 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $b) $c) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c)))",
+        "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $b)",
+        "(FORALL h2 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $b) $c) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c))",
+        "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $b) $c)",
+        "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c)"
+      ],
+      "used": [
+        "Nat",
+        "Dvd.dvd",
+        "Nat.instDvd"
+      ]
+    },
+    "P02": {
+      "id": "P02",
+      "group": "dev",
+      "canon": "(FORALL Nat@[] (((Eq@[1] Nat@[]) (((((Finset.sum@[0, 0] Nat@[]) Nat@[]) Nat.instAddCommMonoid@[]) (Finset.range@[] #0)) (LAM Nat@[] #0))) ((((((HDiv.hDiv@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHDiv@[0] Nat@[]) Nat.instDiv@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) #0) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) #0) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))))",
+      "shape": "FORALL(Nat;EQ(HEAD(Finset.sum;5);HEAD(HDiv.hDiv;6)))",
+      "forall_binders": 1,
+      "body": "(((Eq@[1] Nat@[]) (((((Finset.sum@[0, 0] Nat@[]) Nat@[]) Nat.instAddCommMonoid@[]) (Finset.range@[] #0)) (LAM Nat@[] #0))) ((((((HDiv.hDiv@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHDiv@[0] Nat@[]) Nat.instDiv@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) #0) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) #0) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))",
+      "name_body": "(((Eq@[1] Nat@[]) (((((Finset.sum@[0, 0] Nat@[]) Nat@[]) Nat.instAddCommMonoid@[]) (Finset.range@[] $n)) (LAM i Nat@[] $i))) ((((((HDiv.hDiv@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHDiv@[0] Nat@[]) Nat.instDiv@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $n) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))",
+      "parts": [
+        "(FORALL n Nat@[] (((Eq@[1] Nat@[]) (((((Finset.sum@[0, 0] Nat@[]) Nat@[]) Nat.instAddCommMonoid@[]) (Finset.range@[] $n)) (LAM i Nat@[] $i))) ((((((HDiv.hDiv@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHDiv@[0] Nat@[]) Nat.instDiv@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $n) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))))",
+        "Nat@[]",
+        "(((Eq@[1] Nat@[]) (((((Finset.sum@[0, 0] Nat@[]) Nat@[]) Nat.instAddCommMonoid@[]) (Finset.range@[] $n)) (LAM i Nat@[] $i))) ((((((HDiv.hDiv@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHDiv@[0] Nat@[]) Nat.instDiv@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $n) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))",
+        "Nat@[]",
+        "(((((Finset.sum@[0, 0] Nat@[]) Nat@[]) Nat.instAddCommMonoid@[]) (Finset.range@[] $n)) (LAM i Nat@[] $i))",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat.instAddCommMonoid@[]",
+        "(Finset.range@[] $n)",
+        "$n",
+        "(LAM i Nat@[] $i)",
+        "((((((HDiv.hDiv@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHDiv@[0] Nat@[]) Nat.instDiv@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $n) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "((instHDiv@[0] Nat@[]) Nat.instDiv@[])",
+        "Nat@[]",
+        "Nat.instDiv@[]",
+        "((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $n) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "((instHMul@[0] Nat@[]) instMulNat@[])",
+        "Nat@[]",
+        "instMulNat@[]",
+        "$n",
+        "((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "((instHSub@[0] Nat@[]) instSubNat@[])",
+        "Nat@[]",
+        "instSubNat@[]",
+        "$n",
+        "(((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))",
+        "Nat@[]",
+        "LIT",
+        "(instOfNatNat@[] LIT)",
+        "LIT",
+        "(((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))",
+        "Nat@[]",
+        "LIT",
+        "(instOfNatNat@[] LIT)",
+        "LIT"
+      ],
+      "prop_parts": [
+        "(((Eq@[1] Nat@[]) (((((Finset.sum@[0, 0] Nat@[]) Nat@[]) Nat.instAddCommMonoid@[]) (Finset.range@[] $n)) (LAM i Nat@[] $i))) ((((((HDiv.hDiv@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHDiv@[0] Nat@[]) Nat.instDiv@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $n) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))"
+      ],
+      "used": [
+        "Nat",
+        "Eq",
+        "Finset.sum",
+        "Nat.instAddCommMonoid",
+        "Finset.range",
+        "HDiv.hDiv",
+        "instHDiv",
+        "Nat.instDiv",
+        "HMul.hMul",
+        "instHMul",
+        "instMulNat",
+        "HSub.hSub",
+        "instHSub",
+        "instSubNat",
+        "OfNat.ofNat",
+        "instOfNatNat"
+      ]
+    },
+    "P03": {
+      "id": "P03",
+      "group": "dev",
+      "canon": "(FORALL Int@[] (FORALL Int@[] (FORALL (((Even@[0] Int@[]) Int.instAdd@[]) #1) (FORALL (((Even@[0] Int@[]) Int.instAdd@[]) #1) (((Even@[0] Int@[]) Int.instAdd@[]) ((((((HAdd.hAdd@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHAdd@[0] Int@[]) Int.instAdd@[])) #3) #2))))))",
+      "shape": "FORALL(Int;FORALL(Int;FORALL(Even;FORALL(Even;HEAD(Even;3)))))",
+      "forall_binders": 4,
+      "body": "(((Even@[0] Int@[]) Int.instAdd@[]) ((((((HAdd.hAdd@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHAdd@[0] Int@[]) Int.instAdd@[])) #3) #2))",
+      "name_body": "(((Even@[0] Int@[]) Int.instAdd@[]) ((((((HAdd.hAdd@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHAdd@[0] Int@[]) Int.instAdd@[])) $a) $b))",
+      "parts": [
+        "(FORALL a Int@[] (FORALL b Int@[] (FORALL ha (((Even@[0] Int@[]) Int.instAdd@[]) $a) (FORALL hb (((Even@[0] Int@[]) Int.instAdd@[]) $b) (((Even@[0] Int@[]) Int.instAdd@[]) ((((((HAdd.hAdd@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHAdd@[0] Int@[]) Int.instAdd@[])) $a) $b))))))",
+        "Int@[]",
+        "(FORALL b Int@[] (FORALL ha (((Even@[0] Int@[]) Int.instAdd@[]) $a) (FORALL hb (((Even@[0] Int@[]) Int.instAdd@[]) $b) (((Even@[0] Int@[]) Int.instAdd@[]) ((((((HAdd.hAdd@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHAdd@[0] Int@[]) Int.instAdd@[])) $a) $b)))))",
+        "Int@[]",
+        "(FORALL ha (((Even@[0] Int@[]) Int.instAdd@[]) $a) (FORALL hb (((Even@[0] Int@[]) Int.instAdd@[]) $b) (((Even@[0] Int@[]) Int.instAdd@[]) ((((((HAdd.hAdd@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHAdd@[0] Int@[]) Int.instAdd@[])) $a) $b))))",
+        "(((Even@[0] Int@[]) Int.instAdd@[]) $a)",
+        "Int@[]",
+        "Int.instAdd@[]",
+        "$a",
+        "(FORALL hb (((Even@[0] Int@[]) Int.instAdd@[]) $b) (((Even@[0] Int@[]) Int.instAdd@[]) ((((((HAdd.hAdd@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHAdd@[0] Int@[]) Int.instAdd@[])) $a) $b)))",
+        "(((Even@[0] Int@[]) Int.instAdd@[]) $b)",
+        "Int@[]",
+        "Int.instAdd@[]",
+        "$b",
+        "(((Even@[0] Int@[]) Int.instAdd@[]) ((((((HAdd.hAdd@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHAdd@[0] Int@[]) Int.instAdd@[])) $a) $b))",
+        "Int@[]",
+        "Int.instAdd@[]",
+        "((((((HAdd.hAdd@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHAdd@[0] Int@[]) Int.instAdd@[])) $a) $b)",
+        "Int@[]",
+        "Int@[]",
+        "Int@[]",
+        "((instHAdd@[0] Int@[]) Int.instAdd@[])",
+        "Int@[]",
+        "Int.instAdd@[]",
+        "$a",
+        "$b"
+      ],
+      "prop_parts": [],
+      "used": [
+        "Int",
+        "Even",
+        "Int.instAdd",
+        "HAdd.hAdd",
+        "instHAdd"
+      ]
+    },
+    "P04": {
+      "id": "P04",
+      "group": "dev",
+      "canon": "(FORALL Real@[] (FORALL Real@[] (FORALL ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) #1) (FORALL ((((LE.le@[0] Real@[]) Real.instLE@[]) #2) #1) ((((LE.le@[0] Real@[]) Real.instLE@[]) (Real.sqrt@[] #3)) (Real.sqrt@[] #2))))))",
+      "shape": "FORALL(Real;FORALL(Real;FORALL(LE.le;FORALL(LE.le;HEAD(LE.le;4)))))",
+      "forall_binders": 4,
+      "body": "((((LE.le@[0] Real@[]) Real.instLE@[]) (Real.sqrt@[] #3)) (Real.sqrt@[] #2))",
+      "name_body": "((((LE.le@[0] Real@[]) Real.instLE@[]) (Real.sqrt@[] $x)) (Real.sqrt@[] $y))",
+      "parts": [
+        "(FORALL x Real@[] (FORALL y Real@[] (FORALL hx ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $x) (FORALL hxy ((((LE.le@[0] Real@[]) Real.instLE@[]) $x) $y) ((((LE.le@[0] Real@[]) Real.instLE@[]) (Real.sqrt@[] $x)) (Real.sqrt@[] $y))))))",
+        "Real@[]",
+        "(FORALL y Real@[] (FORALL hx ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $x) (FORALL hxy ((((LE.le@[0] Real@[]) Real.instLE@[]) $x) $y) ((((LE.le@[0] Real@[]) Real.instLE@[]) (Real.sqrt@[] $x)) (Real.sqrt@[] $y)))))",
+        "Real@[]",
+        "(FORALL hx ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $x) (FORALL hxy ((((LE.le@[0] Real@[]) Real.instLE@[]) $x) $y) ((((LE.le@[0] Real@[]) Real.instLE@[]) (Real.sqrt@[] $x)) (Real.sqrt@[] $y))))",
+        "((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $x)",
+        "Real@[]",
+        "Real.instLE@[]",
+        "(((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))",
+        "Real@[]",
+        "LIT",
+        "((Zero.toOfNat0@[0] Real@[]) Real.instZero@[])",
+        "Real@[]",
+        "Real.instZero@[]",
+        "$x",
+        "(FORALL hxy ((((LE.le@[0] Real@[]) Real.instLE@[]) $x) $y) ((((LE.le@[0] Real@[]) Real.instLE@[]) (Real.sqrt@[] $x)) (Real.sqrt@[] $y)))",
+        "((((LE.le@[0] Real@[]) Real.instLE@[]) $x) $y)",
+        "Real@[]",
+        "Real.instLE@[]",
+        "$x",
+        "$y",
+        "((((LE.le@[0] Real@[]) Real.instLE@[]) (Real.sqrt@[] $x)) (Real.sqrt@[] $y))",
+        "Real@[]",
+        "Real.instLE@[]",
+        "(Real.sqrt@[] $x)",
+        "$x",
+        "(Real.sqrt@[] $y)",
+        "$y"
+      ],
+      "prop_parts": [
+        "(FORALL hx ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $x) (FORALL hxy ((((LE.le@[0] Real@[]) Real.instLE@[]) $x) $y) ((((LE.le@[0] Real@[]) Real.instLE@[]) (Real.sqrt@[] $x)) (Real.sqrt@[] $y))))",
+        "((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $x)",
+        "(FORALL hxy ((((LE.le@[0] Real@[]) Real.instLE@[]) $x) $y) ((((LE.le@[0] Real@[]) Real.instLE@[]) (Real.sqrt@[] $x)) (Real.sqrt@[] $y)))",
+        "((((LE.le@[0] Real@[]) Real.instLE@[]) $x) $y)",
+        "((((LE.le@[0] Real@[]) Real.instLE@[]) (Real.sqrt@[] $x)) (Real.sqrt@[] $y))"
+      ],
+      "used": [
+        "Real",
+        "LE.le",
+        "Real.instLE",
+        "OfNat.ofNat",
+        "Zero.toOfNat0",
+        "Real.instZero",
+        "Real.sqrt"
+      ]
+    },
+    "P05": {
+      "id": "P05",
+      "group": "dev",
+      "canon": "(FORALL ((Polynomial@[0] Int@[]) Int.instSemiring@[]) (FORALL ((Polynomial@[0] Int@[]) Int.instSemiring@[]) (FORALL (((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) #1) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))))) (FORALL (((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) #1) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))))) (((Eq@[1] (WithBot@[0] Nat@[])) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHMul@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[]))) #3) #2))) ((((((HAdd.hAdd@[0, 0, 0] (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) ((instHAdd@[0] (WithBot@[0] Nat@[])) ((WithBot.add@[0] Nat@[]) instAddNat@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) #3)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) #2)))))))",
+      "shape": "FORALL(Polynomial;FORALL(Polynomial;FORALL(Ne;FORALL(Ne;EQ(HEAD(Polynomial.degree;3);HEAD(HAdd.hAdd;6))))))",
+      "forall_binders": 4,
+      "body": "(((Eq@[1] (WithBot@[0] Nat@[])) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHMul@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[]))) #3) #2))) ((((((HAdd.hAdd@[0, 0, 0] (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) ((instHAdd@[0] (WithBot@[0] Nat@[])) ((WithBot.add@[0] Nat@[]) instAddNat@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) #3)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) #2)))",
+      "name_body": "(((Eq@[1] (WithBot@[0] Nat@[])) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHMul@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[]))) $p) $q))) ((((((HAdd.hAdd@[0, 0, 0] (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) ((instHAdd@[0] (WithBot@[0] Nat@[])) ((WithBot.add@[0] Nat@[]) instAddNat@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q)))",
+      "parts": [
+        "(FORALL p ((Polynomial@[0] Int@[]) Int.instSemiring@[]) (FORALL q ((Polynomial@[0] Int@[]) Int.instSemiring@[]) (FORALL hp (((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) $p) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))))) (FORALL hq (((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) $q) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))))) (((Eq@[1] (WithBot@[0] Nat@[])) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHMul@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[]))) $p) $q))) ((((((HAdd.hAdd@[0, 0, 0] (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) ((instHAdd@[0] (WithBot@[0] Nat@[])) ((WithBot.add@[0] Nat@[]) instAddNat@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q)))))))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "(FORALL q ((Polynomial@[0] Int@[]) Int.instSemiring@[]) (FORALL hp (((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) $p) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))))) (FORALL hq (((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) $q) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))))) (((Eq@[1] (WithBot@[0] Nat@[])) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHMul@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[]))) $p) $q))) ((((((HAdd.hAdd@[0, 0, 0] (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) ((instHAdd@[0] (WithBot@[0] Nat@[])) ((WithBot.add@[0] Nat@[]) instAddNat@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q))))))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "(FORALL hp (((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) $p) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))))) (FORALL hq (((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) $q) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))))) (((Eq@[1] (WithBot@[0] Nat@[])) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHMul@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[]))) $p) $q))) ((((((HAdd.hAdd@[0, 0, 0] (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) ((instHAdd@[0] (WithBot@[0] Nat@[])) ((WithBot.add@[0] Nat@[]) instAddNat@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q)))))",
+        "(((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) $p) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "$p",
+        "(((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "LIT",
+        "((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])",
+        "(FORALL hq (((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) $q) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))))) (((Eq@[1] (WithBot@[0] Nat@[])) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHMul@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[]))) $p) $q))) ((((((HAdd.hAdd@[0, 0, 0] (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) ((instHAdd@[0] (WithBot@[0] Nat@[])) ((WithBot.add@[0] Nat@[]) instAddNat@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q))))",
+        "(((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) $q) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "$q",
+        "(((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "LIT",
+        "((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))",
+        "(((Eq@[1] (WithBot@[0] Nat@[])) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHMul@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[]))) $p) $q))) ((((((HAdd.hAdd@[0, 0, 0] (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) ((instHAdd@[0] (WithBot@[0] Nat@[])) ((WithBot.add@[0] Nat@[]) instAddNat@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q)))",
+        "(WithBot@[0] Nat@[])",
+        "Nat@[]",
+        "(((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHMul@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[]))) $p) $q))",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((((((HMul.hMul@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHMul@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[]))) $p) $q)",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((instHMul@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[]))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[])",
+        "$p",
+        "$q",
+        "((((((HAdd.hAdd@[0, 0, 0] (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) ((instHAdd@[0] (WithBot@[0] Nat@[])) ((WithBot.add@[0] Nat@[]) instAddNat@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q))",
+        "(WithBot@[0] Nat@[])",
+        "Nat@[]",
+        "(WithBot@[0] Nat@[])",
+        "Nat@[]",
+        "(WithBot@[0] Nat@[])",
+        "Nat@[]",
+        "((instHAdd@[0] (WithBot@[0] Nat@[])) ((WithBot.add@[0] Nat@[]) instAddNat@[]))",
+        "(WithBot@[0] Nat@[])",
+        "Nat@[]",
+        "((WithBot.add@[0] Nat@[]) instAddNat@[])",
+        "Nat@[]",
+        "instAddNat@[]",
+        "(((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "$p",
+        "(((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q)",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "$q"
+      ],
+      "prop_parts": [
+        "(FORALL hp (((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) $p) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))))) (FORALL hq (((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) $q) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))))) (((Eq@[1] (WithBot@[0] Nat@[])) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHMul@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[]))) $p) $q))) ((((((HAdd.hAdd@[0, 0, 0] (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) ((instHAdd@[0] (WithBot@[0] Nat@[])) ((WithBot.add@[0] Nat@[]) instAddNat@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q)))))",
+        "(((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) $p) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))))",
+        "(FORALL hq (((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) $q) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))))) (((Eq@[1] (WithBot@[0] Nat@[])) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHMul@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[]))) $p) $q))) ((((((HAdd.hAdd@[0, 0, 0] (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) ((instHAdd@[0] (WithBot@[0] Nat@[])) ((WithBot.add@[0] Nat@[]) instAddNat@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q))))",
+        "(((Ne@[1] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) $q) (((OfNat.ofNat@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) LIT) ((Zero.toOfNat0@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((MulZeroClass.toZero@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instMulZeroClassOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))))",
+        "(((Eq@[1] (WithBot@[0] Nat@[])) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHMul@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.instMul@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) instAddNat@[]))) $p) $q))) ((((((HAdd.hAdd@[0, 0, 0] (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) (WithBot@[0] Nat@[])) ((instHAdd@[0] (WithBot@[0] Nat@[])) ((WithBot.add@[0] Nat@[]) instAddNat@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q)))"
+      ],
+      "used": [
+        "Polynomial",
+        "Int",
+        "Int.instSemiring",
+        "Ne",
+        "OfNat.ofNat",
+        "Zero.toOfNat0",
+        "MulZeroClass.toZero",
+        "instMulZeroClassOfSemiring",
+        "AddMonoidAlgebra.semiring",
+        "Nat",
+        "Nat.instAddMonoid",
+        "Eq",
+        "WithBot",
+        "Polynomial.degree",
+        "HMul.hMul",
+        "instHMul",
+        "AddMonoidAlgebra.instMul",
+        "instAddNat",
+        "HAdd.hAdd",
+        "instHAdd",
+        "WithBot.add"
+      ]
+    },
+    "P06": {
+      "id": "P06",
+      "group": "dev",
+      "canon": "(FORALL Sort(1) (FORALL Sort(1) (FORALL (FORALL #1 #1) (FORALL (Set@[0] #1) ((((LE.le@[0] (Set@[0] #2)) (Set.instLE@[0] #2)) ((((Set.image@[0, 0] #3) #2) #1) ((((Set.preimage@[0, 0] #3) #2) #1) #0))) #0)))))",
+      "shape": "FORALL(?;FORALL(?;FORALL(?;FORALL(Set;HEAD(LE.le;4)))))",
+      "forall_binders": 4,
+      "body": "((((LE.le@[0] (Set@[0] #2)) (Set.instLE@[0] #2)) ((((Set.image@[0, 0] #3) #2) #1) ((((Set.preimage@[0, 0] #3) #2) #1) #0))) #0)",
+      "name_body": "((((LE.le@[0] (Set@[0] $β)) (Set.instLE@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Set.preimage@[0, 0] $α) $β) $f) $s))) $s)",
+      "parts": [
+        "(FORALL α Sort(1) (FORALL β Sort(1) (FORALL f (FORALL a._@._internal._hyg.0 $α $β) (FORALL s (Set@[0] $β) ((((LE.le@[0] (Set@[0] $β)) (Set.instLE@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Set.preimage@[0, 0] $α) $β) $f) $s))) $s)))))",
+        "Sort(1)",
+        "(FORALL β Sort(1) (FORALL f (FORALL a._@._internal._hyg.0 $α $β) (FORALL s (Set@[0] $β) ((((LE.le@[0] (Set@[0] $β)) (Set.instLE@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Set.preimage@[0, 0] $α) $β) $f) $s))) $s))))",
+        "Sort(1)",
+        "(FORALL f (FORALL a._@._internal._hyg.0 $α $β) (FORALL s (Set@[0] $β) ((((LE.le@[0] (Set@[0] $β)) (Set.instLE@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Set.preimage@[0, 0] $α) $β) $f) $s))) $s)))",
+        "(FORALL a._@._internal._hyg.0 $α $β)",
+        "$α",
+        "$β",
+        "(FORALL s (Set@[0] $β) ((((LE.le@[0] (Set@[0] $β)) (Set.instLE@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Set.preimage@[0, 0] $α) $β) $f) $s))) $s))",
+        "(Set@[0] $β)",
+        "$β",
+        "((((LE.le@[0] (Set@[0] $β)) (Set.instLE@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Set.preimage@[0, 0] $α) $β) $f) $s))) $s)",
+        "(Set@[0] $β)",
+        "$β",
+        "(Set.instLE@[0] $β)",
+        "$β",
+        "((((Set.image@[0, 0] $α) $β) $f) ((((Set.preimage@[0, 0] $α) $β) $f) $s))",
+        "$α",
+        "$β",
+        "$f",
+        "((((Set.preimage@[0, 0] $α) $β) $f) $s)",
+        "$α",
+        "$β",
+        "$f",
+        "$s",
+        "$s"
+      ],
+      "prop_parts": [
+        "((((LE.le@[0] (Set@[0] $β)) (Set.instLE@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Set.preimage@[0, 0] $α) $β) $f) $s))) $s)"
+      ],
+      "used": [
+        "Set",
+        "LE.le",
+        "Set.instLE",
+        "Set.image",
+        "Set.preimage"
+      ]
+    },
+    "P07": {
+      "id": "P07",
+      "group": "dev",
+      "canon": "(FORALL Sort(1) (FORALL (List@[0] #0) (((Eq@[1] (List@[0] #1)) ((List.reverse@[0] #1) ((List.reverse@[0] #1) #0))) #0)))",
+      "shape": "FORALL(?;FORALL(List;EQ(HEAD(List.reverse;2);HEAD(?;0))))",
+      "forall_binders": 2,
+      "body": "(((Eq@[1] (List@[0] #1)) ((List.reverse@[0] #1) ((List.reverse@[0] #1) #0))) #0)",
+      "name_body": "(((Eq@[1] (List@[0] $α)) ((List.reverse@[0] $α) ((List.reverse@[0] $α) $l))) $l)",
+      "parts": [
+        "(FORALL α Sort(1) (FORALL l (List@[0] $α) (((Eq@[1] (List@[0] $α)) ((List.reverse@[0] $α) ((List.reverse@[0] $α) $l))) $l)))",
+        "Sort(1)",
+        "(FORALL l (List@[0] $α) (((Eq@[1] (List@[0] $α)) ((List.reverse@[0] $α) ((List.reverse@[0] $α) $l))) $l))",
+        "(List@[0] $α)",
+        "$α",
+        "(((Eq@[1] (List@[0] $α)) ((List.reverse@[0] $α) ((List.reverse@[0] $α) $l))) $l)",
+        "(List@[0] $α)",
+        "$α",
+        "((List.reverse@[0] $α) ((List.reverse@[0] $α) $l))",
+        "$α",
+        "((List.reverse@[0] $α) $l)",
+        "$α",
+        "$l",
+        "$l"
+      ],
+      "prop_parts": [
+        "(((Eq@[1] (List@[0] $α)) ((List.reverse@[0] $α) ((List.reverse@[0] $α) $l))) $l)"
+      ],
+      "used": [
+        "List",
+        "Eq",
+        "List.reverse"
+      ]
+    },
+    "P08": {
+      "id": "P08",
+      "group": "dev",
+      "canon": "(FORALL Nat@[] (FORALL Nat@[] (((Eq@[1] Nat@[]) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((Nat.gcd@[] #1) #0)) ((Nat.lcm@[] #1) #0))) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) #1) #0))))",
+      "shape": "FORALL(Nat;FORALL(Nat;EQ(HEAD(HMul.hMul;6);HEAD(HMul.hMul;6))))",
+      "forall_binders": 2,
+      "body": "(((Eq@[1] Nat@[]) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((Nat.gcd@[] #1) #0)) ((Nat.lcm@[] #1) #0))) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) #1) #0))",
+      "name_body": "(((Eq@[1] Nat@[]) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((Nat.gcd@[] $a) $b)) ((Nat.lcm@[] $a) $b))) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $a) $b))",
+      "parts": [
+        "(FORALL a Nat@[] (FORALL b Nat@[] (((Eq@[1] Nat@[]) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((Nat.gcd@[] $a) $b)) ((Nat.lcm@[] $a) $b))) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $a) $b))))",
+        "Nat@[]",
+        "(FORALL b Nat@[] (((Eq@[1] Nat@[]) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((Nat.gcd@[] $a) $b)) ((Nat.lcm@[] $a) $b))) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $a) $b)))",
+        "Nat@[]",
+        "(((Eq@[1] Nat@[]) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((Nat.gcd@[] $a) $b)) ((Nat.lcm@[] $a) $b))) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $a) $b))",
+        "Nat@[]",
+        "((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((Nat.gcd@[] $a) $b)) ((Nat.lcm@[] $a) $b))",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "((instHMul@[0] Nat@[]) instMulNat@[])",
+        "Nat@[]",
+        "instMulNat@[]",
+        "((Nat.gcd@[] $a) $b)",
+        "$a",
+        "$b",
+        "((Nat.lcm@[] $a) $b)",
+        "$a",
+        "$b",
+        "((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $a) $b)",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "((instHMul@[0] Nat@[]) instMulNat@[])",
+        "Nat@[]",
+        "instMulNat@[]",
+        "$a",
+        "$b"
+      ],
+      "prop_parts": [
+        "(((Eq@[1] Nat@[]) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((Nat.gcd@[] $a) $b)) ((Nat.lcm@[] $a) $b))) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $a) $b))"
+      ],
+      "used": [
+        "Nat",
+        "Eq",
+        "HMul.hMul",
+        "instHMul",
+        "instMulNat",
+        "Nat.gcd",
+        "Nat.lcm"
+      ]
+    },
+    "P09": {
+      "id": "P09",
+      "group": "holdout",
+      "canon": "(FORALL Nat@[] (FORALL Nat@[] (FORALL Nat@[] (FORALL ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) #2) #1) (FORALL ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) #3) #1) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) #4) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) #3) #2)))))))",
+      "shape": "FORALL(Nat;FORALL(Nat;FORALL(Nat;FORALL(Dvd.dvd;FORALL(Dvd.dvd;HEAD(Dvd.dvd;4))))))",
+      "forall_binders": 5,
+      "body": "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) #4) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) #3) #2))",
+      "name_body": "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $b) $c))",
+      "parts": [
+        "(FORALL a Nat@[] (FORALL b Nat@[] (FORALL c Nat@[] (FORALL h1 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $b) (FORALL h2 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $b) $c)))))))",
+        "Nat@[]",
+        "(FORALL b Nat@[] (FORALL c Nat@[] (FORALL h1 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $b) (FORALL h2 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $b) $c))))))",
+        "Nat@[]",
+        "(FORALL c Nat@[] (FORALL h1 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $b) (FORALL h2 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $b) $c)))))",
+        "Nat@[]",
+        "(FORALL h1 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $b) (FORALL h2 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $b) $c))))",
+        "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $b)",
+        "Nat@[]",
+        "Nat.instDvd@[]",
+        "$a",
+        "$b",
+        "(FORALL h2 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $b) $c)))",
+        "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c)",
+        "Nat@[]",
+        "Nat.instDvd@[]",
+        "$a",
+        "$c",
+        "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $b) $c))",
+        "Nat@[]",
+        "Nat.instDvd@[]",
+        "$a",
+        "((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $b) $c)",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "((instHSub@[0] Nat@[]) instSubNat@[])",
+        "Nat@[]",
+        "instSubNat@[]",
+        "$b",
+        "$c"
+      ],
+      "prop_parts": [
+        "(FORALL h1 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $b) (FORALL h2 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $b) $c))))",
+        "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $b)",
+        "(FORALL h2 ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c) ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $b) $c)))",
+        "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c)",
+        "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $b) $c))"
+      ],
+      "used": [
+        "Nat",
+        "Dvd.dvd",
+        "Nat.instDvd",
+        "HSub.hSub",
+        "instHSub",
+        "instSubNat"
+      ]
+    },
+    "P10": {
+      "id": "P10",
+      "group": "holdout",
+      "canon": "(FORALL Nat@[] (((Eq@[1] Nat@[]) (((((Finset.sum@[0, 0] Nat@[]) Nat@[]) Nat.instAddCommMonoid@[]) (Finset.range@[] #0)) (LAM Nat@[] ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) #0) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))))) ((((((HDiv.hDiv@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHDiv@[0] Nat@[]) Nat.instDiv@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) #0) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) #0) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) #0)) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))))",
+      "shape": "FORALL(Nat;EQ(HEAD(Finset.sum;5);HEAD(HDiv.hDiv;6)))",
+      "forall_binders": 1,
+      "body": "(((Eq@[1] Nat@[]) (((((Finset.sum@[0, 0] Nat@[]) Nat@[]) Nat.instAddCommMonoid@[]) (Finset.range@[] #0)) (LAM Nat@[] ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) #0) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))))) ((((((HDiv.hDiv@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHDiv@[0] Nat@[]) Nat.instDiv@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) #0) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) #0) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) #0)) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))",
+      "name_body": "(((Eq@[1] Nat@[]) (((((Finset.sum@[0, 0] Nat@[]) Nat@[]) Nat.instAddCommMonoid@[]) (Finset.range@[] $n)) (LAM i Nat@[] ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $i) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))))) ((((((HDiv.hDiv@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHDiv@[0] Nat@[]) Nat.instDiv@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $n) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $n)) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))",
+      "parts": [
+        "(FORALL n Nat@[] (((Eq@[1] Nat@[]) (((((Finset.sum@[0, 0] Nat@[]) Nat@[]) Nat.instAddCommMonoid@[]) (Finset.range@[] $n)) (LAM i Nat@[] ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $i) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))))) ((((((HDiv.hDiv@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHDiv@[0] Nat@[]) Nat.instDiv@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $n) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $n)) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))))",
+        "Nat@[]",
+        "(((Eq@[1] Nat@[]) (((((Finset.sum@[0, 0] Nat@[]) Nat@[]) Nat.instAddCommMonoid@[]) (Finset.range@[] $n)) (LAM i Nat@[] ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $i) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))))) ((((((HDiv.hDiv@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHDiv@[0] Nat@[]) Nat.instDiv@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $n) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $n)) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))",
+        "Nat@[]",
+        "(((((Finset.sum@[0, 0] Nat@[]) Nat@[]) Nat.instAddCommMonoid@[]) (Finset.range@[] $n)) (LAM i Nat@[] ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $i) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))))",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat.instAddCommMonoid@[]",
+        "(Finset.range@[] $n)",
+        "$n",
+        "(LAM i Nat@[] ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $i) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))",
+        "((((((HDiv.hDiv@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHDiv@[0] Nat@[]) Nat.instDiv@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $n) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $n)) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "((instHDiv@[0] Nat@[]) Nat.instDiv@[])",
+        "Nat@[]",
+        "Nat.instDiv@[]",
+        "((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $n) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $n)) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "((instHMul@[0] Nat@[]) instMulNat@[])",
+        "Nat@[]",
+        "instMulNat@[]",
+        "((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $n) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "((instHMul@[0] Nat@[]) instMulNat@[])",
+        "Nat@[]",
+        "instMulNat@[]",
+        "$n",
+        "((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "((instHSub@[0] Nat@[]) instSubNat@[])",
+        "Nat@[]",
+        "instSubNat@[]",
+        "$n",
+        "(((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))",
+        "Nat@[]",
+        "LIT",
+        "(instOfNatNat@[] LIT)",
+        "LIT",
+        "((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $n)) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "((instHSub@[0] Nat@[]) instSubNat@[])",
+        "Nat@[]",
+        "instSubNat@[]",
+        "((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $n)",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "((instHMul@[0] Nat@[]) instMulNat@[])",
+        "Nat@[]",
+        "instMulNat@[]",
+        "(((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))",
+        "Nat@[]",
+        "LIT",
+        "(instOfNatNat@[] LIT)",
+        "LIT",
+        "$n",
+        "(((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))",
+        "Nat@[]",
+        "LIT",
+        "(instOfNatNat@[] LIT)",
+        "LIT",
+        "(((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))",
+        "Nat@[]",
+        "LIT",
+        "(instOfNatNat@[] LIT)",
+        "LIT"
+      ],
+      "prop_parts": [
+        "(((Eq@[1] Nat@[]) (((((Finset.sum@[0, 0] Nat@[]) Nat@[]) Nat.instAddCommMonoid@[]) (Finset.range@[] $n)) (LAM i Nat@[] ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $i) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT)))))) ((((((HDiv.hDiv@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHDiv@[0] Nat@[]) Nat.instDiv@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) $n) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) $n) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) ((((((HSub.hSub@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHSub@[0] Nat@[]) instSubNat@[])) ((((((HMul.hMul@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHMul@[0] Nat@[]) instMulNat@[])) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $n)) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))))"
+      ],
+      "used": [
+        "Nat",
+        "Eq",
+        "Finset.sum",
+        "Nat.instAddCommMonoid",
+        "Finset.range",
+        "HPow.hPow",
+        "instHPow",
+        "NPow.toPow",
+        "Monoid.toNPow",
+        "Nat.instMonoid",
+        "OfNat.ofNat",
+        "instOfNatNat",
+        "HDiv.hDiv",
+        "instHDiv",
+        "Nat.instDiv",
+        "HMul.hMul",
+        "instHMul",
+        "instMulNat",
+        "HSub.hSub",
+        "instHSub",
+        "instSubNat"
+      ]
+    },
+    "P11": {
+      "id": "P11",
+      "group": "holdout",
+      "canon": "(FORALL Int@[] (FORALL Int@[] (FORALL (((Odd@[0] Int@[]) Int.instSemiring@[]) #1) (FORALL (((Odd@[0] Int@[]) Int.instSemiring@[]) #1) (((Odd@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHMul@[0] Int@[]) Int.instMul@[])) #3) #2))))))",
+      "shape": "FORALL(Int;FORALL(Int;FORALL(Odd;FORALL(Odd;HEAD(Odd;3)))))",
+      "forall_binders": 4,
+      "body": "(((Odd@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHMul@[0] Int@[]) Int.instMul@[])) #3) #2))",
+      "name_body": "(((Odd@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHMul@[0] Int@[]) Int.instMul@[])) $a) $b))",
+      "parts": [
+        "(FORALL a Int@[] (FORALL b Int@[] (FORALL ha (((Odd@[0] Int@[]) Int.instSemiring@[]) $a) (FORALL hb (((Odd@[0] Int@[]) Int.instSemiring@[]) $b) (((Odd@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHMul@[0] Int@[]) Int.instMul@[])) $a) $b))))))",
+        "Int@[]",
+        "(FORALL b Int@[] (FORALL ha (((Odd@[0] Int@[]) Int.instSemiring@[]) $a) (FORALL hb (((Odd@[0] Int@[]) Int.instSemiring@[]) $b) (((Odd@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHMul@[0] Int@[]) Int.instMul@[])) $a) $b)))))",
+        "Int@[]",
+        "(FORALL ha (((Odd@[0] Int@[]) Int.instSemiring@[]) $a) (FORALL hb (((Odd@[0] Int@[]) Int.instSemiring@[]) $b) (((Odd@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHMul@[0] Int@[]) Int.instMul@[])) $a) $b))))",
+        "(((Odd@[0] Int@[]) Int.instSemiring@[]) $a)",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "$a",
+        "(FORALL hb (((Odd@[0] Int@[]) Int.instSemiring@[]) $b) (((Odd@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHMul@[0] Int@[]) Int.instMul@[])) $a) $b)))",
+        "(((Odd@[0] Int@[]) Int.instSemiring@[]) $b)",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "$b",
+        "(((Odd@[0] Int@[]) Int.instSemiring@[]) ((((((HMul.hMul@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHMul@[0] Int@[]) Int.instMul@[])) $a) $b))",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((((((HMul.hMul@[0, 0, 0] Int@[]) Int@[]) Int@[]) ((instHMul@[0] Int@[]) Int.instMul@[])) $a) $b)",
+        "Int@[]",
+        "Int@[]",
+        "Int@[]",
+        "((instHMul@[0] Int@[]) Int.instMul@[])",
+        "Int@[]",
+        "Int.instMul@[]",
+        "$a",
+        "$b"
+      ],
+      "prop_parts": [],
+      "used": [
+        "Int",
+        "Odd",
+        "Int.instSemiring",
+        "HMul.hMul",
+        "instHMul",
+        "Int.instMul"
+      ]
+    },
+    "P12": {
+      "id": "P12",
+      "group": "holdout",
+      "canon": "(FORALL Real@[] (FORALL Real@[] (FORALL ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) #1) (FORALL ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) #1) (((Eq@[1] Real@[]) (Real.sqrt@[] ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) #3) #2))) ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) (Real.sqrt@[] #3)) (Real.sqrt@[] #2)))))))",
+      "shape": "FORALL(Real;FORALL(Real;FORALL(LE.le;FORALL(LE.le;EQ(HEAD(Real.sqrt;1);HEAD(HMul.hMul;6))))))",
+      "forall_binders": 4,
+      "body": "(((Eq@[1] Real@[]) (Real.sqrt@[] ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) #3) #2))) ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) (Real.sqrt@[] #3)) (Real.sqrt@[] #2)))",
+      "name_body": "(((Eq@[1] Real@[]) (Real.sqrt@[] ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) $x) $y))) ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) (Real.sqrt@[] $x)) (Real.sqrt@[] $y)))",
+      "parts": [
+        "(FORALL x Real@[] (FORALL y Real@[] (FORALL hx ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $x) (FORALL hy ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $y) (((Eq@[1] Real@[]) (Real.sqrt@[] ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) $x) $y))) ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) (Real.sqrt@[] $x)) (Real.sqrt@[] $y)))))))",
+        "Real@[]",
+        "(FORALL y Real@[] (FORALL hx ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $x) (FORALL hy ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $y) (((Eq@[1] Real@[]) (Real.sqrt@[] ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) $x) $y))) ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) (Real.sqrt@[] $x)) (Real.sqrt@[] $y))))))",
+        "Real@[]",
+        "(FORALL hx ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $x) (FORALL hy ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $y) (((Eq@[1] Real@[]) (Real.sqrt@[] ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) $x) $y))) ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) (Real.sqrt@[] $x)) (Real.sqrt@[] $y)))))",
+        "((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $x)",
+        "Real@[]",
+        "Real.instLE@[]",
+        "(((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))",
+        "Real@[]",
+        "LIT",
+        "((Zero.toOfNat0@[0] Real@[]) Real.instZero@[])",
+        "Real@[]",
+        "Real.instZero@[]",
+        "$x",
+        "(FORALL hy ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $y) (((Eq@[1] Real@[]) (Real.sqrt@[] ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) $x) $y))) ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) (Real.sqrt@[] $x)) (Real.sqrt@[] $y))))",
+        "((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $y)",
+        "Real@[]",
+        "Real.instLE@[]",
+        "(((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))",
+        "Real@[]",
+        "LIT",
+        "((Zero.toOfNat0@[0] Real@[]) Real.instZero@[])",
+        "Real@[]",
+        "Real.instZero@[]",
+        "$y",
+        "(((Eq@[1] Real@[]) (Real.sqrt@[] ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) $x) $y))) ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) (Real.sqrt@[] $x)) (Real.sqrt@[] $y)))",
+        "Real@[]",
+        "(Real.sqrt@[] ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) $x) $y))",
+        "((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) $x) $y)",
+        "Real@[]",
+        "Real@[]",
+        "Real@[]",
+        "((instHMul@[0] Real@[]) Real.instMul@[])",
+        "Real@[]",
+        "Real.instMul@[]",
+        "$x",
+        "$y",
+        "((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) (Real.sqrt@[] $x)) (Real.sqrt@[] $y))",
+        "Real@[]",
+        "Real@[]",
+        "Real@[]",
+        "((instHMul@[0] Real@[]) Real.instMul@[])",
+        "Real@[]",
+        "Real.instMul@[]",
+        "(Real.sqrt@[] $x)",
+        "$x",
+        "(Real.sqrt@[] $y)",
+        "$y"
+      ],
+      "prop_parts": [
+        "(FORALL hx ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $x) (FORALL hy ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $y) (((Eq@[1] Real@[]) (Real.sqrt@[] ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) $x) $y))) ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) (Real.sqrt@[] $x)) (Real.sqrt@[] $y)))))",
+        "((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $x)",
+        "(FORALL hy ((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $y) (((Eq@[1] Real@[]) (Real.sqrt@[] ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) $x) $y))) ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) (Real.sqrt@[] $x)) (Real.sqrt@[] $y))))",
+        "((((LE.le@[0] Real@[]) Real.instLE@[]) (((OfNat.ofNat@[0] Real@[]) LIT) ((Zero.toOfNat0@[0] Real@[]) Real.instZero@[]))) $y)",
+        "(((Eq@[1] Real@[]) (Real.sqrt@[] ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) $x) $y))) ((((((HMul.hMul@[0, 0, 0] Real@[]) Real@[]) Real@[]) ((instHMul@[0] Real@[]) Real.instMul@[])) (Real.sqrt@[] $x)) (Real.sqrt@[] $y)))"
+      ],
+      "used": [
+        "Real",
+        "LE.le",
+        "Real.instLE",
+        "OfNat.ofNat",
+        "Zero.toOfNat0",
+        "Real.instZero",
+        "Eq",
+        "Real.sqrt",
+        "HMul.hMul",
+        "instHMul",
+        "Real.instMul"
+      ]
+    },
+    "P13": {
+      "id": "P13",
+      "group": "holdout",
+      "canon": "(FORALL ((Polynomial@[0] Int@[]) Int.instSemiring@[]) (FORALL ((Polynomial@[0] Int@[]) Int.instSemiring@[]) ((((LE.le@[0] (WithBot@[0] Nat@[])) ((Preorder.toLE@[0] (WithBot@[0] Nat@[])) ((WithBot.instPreorder@[0] Nat@[]) Nat.instPreorder@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HAdd.hAdd@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Distrib.toAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instDistribOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))) #1) #0))) ((((Max.max@[0] (WithBot@[0] Nat@[])) ((SemilatticeSup.toMax@[0] (WithBot@[0] Nat@[])) ((WithBot.semilatticeSup@[0] Nat@[]) ((Lattice.toSemilatticeSup@[0] Nat@[]) Nat.instLattice@[])))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) #1)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) #0)))))",
+      "shape": "FORALL(Polynomial;FORALL(Polynomial;HEAD(LE.le;4)))",
+      "forall_binders": 2,
+      "body": "((((LE.le@[0] (WithBot@[0] Nat@[])) ((Preorder.toLE@[0] (WithBot@[0] Nat@[])) ((WithBot.instPreorder@[0] Nat@[]) Nat.instPreorder@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HAdd.hAdd@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Distrib.toAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instDistribOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))) #1) #0))) ((((Max.max@[0] (WithBot@[0] Nat@[])) ((SemilatticeSup.toMax@[0] (WithBot@[0] Nat@[])) ((WithBot.semilatticeSup@[0] Nat@[]) ((Lattice.toSemilatticeSup@[0] Nat@[]) Nat.instLattice@[])))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) #1)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) #0)))",
+      "name_body": "((((LE.le@[0] (WithBot@[0] Nat@[])) ((Preorder.toLE@[0] (WithBot@[0] Nat@[])) ((WithBot.instPreorder@[0] Nat@[]) Nat.instPreorder@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HAdd.hAdd@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Distrib.toAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instDistribOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))) $p) $q))) ((((Max.max@[0] (WithBot@[0] Nat@[])) ((SemilatticeSup.toMax@[0] (WithBot@[0] Nat@[])) ((WithBot.semilatticeSup@[0] Nat@[]) ((Lattice.toSemilatticeSup@[0] Nat@[]) Nat.instLattice@[])))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q)))",
+      "parts": [
+        "(FORALL p ((Polynomial@[0] Int@[]) Int.instSemiring@[]) (FORALL q ((Polynomial@[0] Int@[]) Int.instSemiring@[]) ((((LE.le@[0] (WithBot@[0] Nat@[])) ((Preorder.toLE@[0] (WithBot@[0] Nat@[])) ((WithBot.instPreorder@[0] Nat@[]) Nat.instPreorder@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HAdd.hAdd@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Distrib.toAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instDistribOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))) $p) $q))) ((((Max.max@[0] (WithBot@[0] Nat@[])) ((SemilatticeSup.toMax@[0] (WithBot@[0] Nat@[])) ((WithBot.semilatticeSup@[0] Nat@[]) ((Lattice.toSemilatticeSup@[0] Nat@[]) Nat.instLattice@[])))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q)))))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "(FORALL q ((Polynomial@[0] Int@[]) Int.instSemiring@[]) ((((LE.le@[0] (WithBot@[0] Nat@[])) ((Preorder.toLE@[0] (WithBot@[0] Nat@[])) ((WithBot.instPreorder@[0] Nat@[]) Nat.instPreorder@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HAdd.hAdd@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Distrib.toAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instDistribOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))) $p) $q))) ((((Max.max@[0] (WithBot@[0] Nat@[])) ((SemilatticeSup.toMax@[0] (WithBot@[0] Nat@[])) ((WithBot.semilatticeSup@[0] Nat@[]) ((Lattice.toSemilatticeSup@[0] Nat@[]) Nat.instLattice@[])))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q))))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((((LE.le@[0] (WithBot@[0] Nat@[])) ((Preorder.toLE@[0] (WithBot@[0] Nat@[])) ((WithBot.instPreorder@[0] Nat@[]) Nat.instPreorder@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HAdd.hAdd@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Distrib.toAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instDistribOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))) $p) $q))) ((((Max.max@[0] (WithBot@[0] Nat@[])) ((SemilatticeSup.toMax@[0] (WithBot@[0] Nat@[])) ((WithBot.semilatticeSup@[0] Nat@[]) ((Lattice.toSemilatticeSup@[0] Nat@[]) Nat.instLattice@[])))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q)))",
+        "(WithBot@[0] Nat@[])",
+        "Nat@[]",
+        "((Preorder.toLE@[0] (WithBot@[0] Nat@[])) ((WithBot.instPreorder@[0] Nat@[]) Nat.instPreorder@[]))",
+        "(WithBot@[0] Nat@[])",
+        "Nat@[]",
+        "((WithBot.instPreorder@[0] Nat@[]) Nat.instPreorder@[])",
+        "Nat@[]",
+        "Nat.instPreorder@[]",
+        "(((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HAdd.hAdd@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Distrib.toAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instDistribOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))) $p) $q))",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((((((HAdd.hAdd@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Distrib.toAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instDistribOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))) $p) $q)",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((instHAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Distrib.toAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instDistribOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((Distrib.toAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instDistribOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "((instDistribOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))",
+        "((Polynomial@[0] Int@[]) Int.instSemiring@[])",
+        "((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[])",
+        "$p",
+        "$q",
+        "((((Max.max@[0] (WithBot@[0] Nat@[])) ((SemilatticeSup.toMax@[0] (WithBot@[0] Nat@[])) ((WithBot.semilatticeSup@[0] Nat@[]) ((Lattice.toSemilatticeSup@[0] Nat@[]) Nat.instLattice@[])))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q))",
+        "(WithBot@[0] Nat@[])",
+        "Nat@[]",
+        "((SemilatticeSup.toMax@[0] (WithBot@[0] Nat@[])) ((WithBot.semilatticeSup@[0] Nat@[]) ((Lattice.toSemilatticeSup@[0] Nat@[]) Nat.instLattice@[])))",
+        "(WithBot@[0] Nat@[])",
+        "Nat@[]",
+        "((WithBot.semilatticeSup@[0] Nat@[]) ((Lattice.toSemilatticeSup@[0] Nat@[]) Nat.instLattice@[]))",
+        "Nat@[]",
+        "((Lattice.toSemilatticeSup@[0] Nat@[]) Nat.instLattice@[])",
+        "Nat@[]",
+        "Nat.instLattice@[]",
+        "(((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "$p",
+        "(((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q)",
+        "Int@[]",
+        "Int.instSemiring@[]",
+        "$q"
+      ],
+      "prop_parts": [
+        "((((LE.le@[0] (WithBot@[0] Nat@[])) ((Preorder.toLE@[0] (WithBot@[0] Nat@[])) ((WithBot.instPreorder@[0] Nat@[]) Nat.instPreorder@[]))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) ((((((HAdd.hAdd@[0, 0, 0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instHAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((Distrib.toAdd@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((instDistribOfSemiring@[0] ((Polynomial@[0] Int@[]) Int.instSemiring@[])) ((((AddMonoidAlgebra.semiring@[0, 0] Int@[]) Nat@[]) Int.instSemiring@[]) Nat.instAddMonoid@[]))))) $p) $q))) ((((Max.max@[0] (WithBot@[0] Nat@[])) ((SemilatticeSup.toMax@[0] (WithBot@[0] Nat@[])) ((WithBot.semilatticeSup@[0] Nat@[]) ((Lattice.toSemilatticeSup@[0] Nat@[]) Nat.instLattice@[])))) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $p)) (((Polynomial.degree@[0] Int@[]) Int.instSemiring@[]) $q)))"
+      ],
+      "used": [
+        "Polynomial",
+        "Int",
+        "Int.instSemiring",
+        "LE.le",
+        "WithBot",
+        "Nat",
+        "Preorder.toLE",
+        "WithBot.instPreorder",
+        "Nat.instPreorder",
+        "Polynomial.degree",
+        "HAdd.hAdd",
+        "instHAdd",
+        "Distrib.toAdd",
+        "instDistribOfSemiring",
+        "AddMonoidAlgebra.semiring",
+        "Nat.instAddMonoid",
+        "Max.max",
+        "SemilatticeSup.toMax",
+        "WithBot.semilatticeSup",
+        "Lattice.toSemilatticeSup",
+        "Nat.instLattice"
+      ]
+    },
+    "P14": {
+      "id": "P14",
+      "group": "holdout",
+      "canon": "(FORALL Sort(1) (FORALL Sort(1) (FORALL (FORALL #1 #1) (FORALL (Set@[0] #2) (FORALL (Set@[0] #3) (((Eq@[1] (Set@[0] #3)) ((((Set.image@[0, 0] #4) #3) #2) ((((Max.max@[0] (Set@[0] #4)) (Set.instMax@[0] #4)) #1) #0))) ((((Max.max@[0] (Set@[0] #3)) (Set.instMax@[0] #3)) ((((Set.image@[0, 0] #4) #3) #2) #1)) ((((Set.image@[0, 0] #4) #3) #2) #0))))))))",
+      "shape": "FORALL(?;FORALL(?;FORALL(?;FORALL(Set;FORALL(Set;EQ(HEAD(Set.image;4);HEAD(Max.max;4)))))))",
+      "forall_binders": 5,
+      "body": "(((Eq@[1] (Set@[0] #3)) ((((Set.image@[0, 0] #4) #3) #2) ((((Max.max@[0] (Set@[0] #4)) (Set.instMax@[0] #4)) #1) #0))) ((((Max.max@[0] (Set@[0] #3)) (Set.instMax@[0] #3)) ((((Set.image@[0, 0] #4) #3) #2) #1)) ((((Set.image@[0, 0] #4) #3) #2) #0)))",
+      "name_body": "(((Eq@[1] (Set@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Max.max@[0] (Set@[0] $α)) (Set.instMax@[0] $α)) $s) $t))) ((((Max.max@[0] (Set@[0] $β)) (Set.instMax@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) $s)) ((((Set.image@[0, 0] $α) $β) $f) $t)))",
+      "parts": [
+        "(FORALL α Sort(1) (FORALL β Sort(1) (FORALL f (FORALL a._@._internal._hyg.0 $α $β) (FORALL s (Set@[0] $α) (FORALL t (Set@[0] $α) (((Eq@[1] (Set@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Max.max@[0] (Set@[0] $α)) (Set.instMax@[0] $α)) $s) $t))) ((((Max.max@[0] (Set@[0] $β)) (Set.instMax@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) $s)) ((((Set.image@[0, 0] $α) $β) $f) $t))))))))",
+        "Sort(1)",
+        "(FORALL β Sort(1) (FORALL f (FORALL a._@._internal._hyg.0 $α $β) (FORALL s (Set@[0] $α) (FORALL t (Set@[0] $α) (((Eq@[1] (Set@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Max.max@[0] (Set@[0] $α)) (Set.instMax@[0] $α)) $s) $t))) ((((Max.max@[0] (Set@[0] $β)) (Set.instMax@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) $s)) ((((Set.image@[0, 0] $α) $β) $f) $t)))))))",
+        "Sort(1)",
+        "(FORALL f (FORALL a._@._internal._hyg.0 $α $β) (FORALL s (Set@[0] $α) (FORALL t (Set@[0] $α) (((Eq@[1] (Set@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Max.max@[0] (Set@[0] $α)) (Set.instMax@[0] $α)) $s) $t))) ((((Max.max@[0] (Set@[0] $β)) (Set.instMax@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) $s)) ((((Set.image@[0, 0] $α) $β) $f) $t))))))",
+        "(FORALL a._@._internal._hyg.0 $α $β)",
+        "$α",
+        "$β",
+        "(FORALL s (Set@[0] $α) (FORALL t (Set@[0] $α) (((Eq@[1] (Set@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Max.max@[0] (Set@[0] $α)) (Set.instMax@[0] $α)) $s) $t))) ((((Max.max@[0] (Set@[0] $β)) (Set.instMax@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) $s)) ((((Set.image@[0, 0] $α) $β) $f) $t)))))",
+        "(Set@[0] $α)",
+        "$α",
+        "(FORALL t (Set@[0] $α) (((Eq@[1] (Set@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Max.max@[0] (Set@[0] $α)) (Set.instMax@[0] $α)) $s) $t))) ((((Max.max@[0] (Set@[0] $β)) (Set.instMax@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) $s)) ((((Set.image@[0, 0] $α) $β) $f) $t))))",
+        "(Set@[0] $α)",
+        "$α",
+        "(((Eq@[1] (Set@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Max.max@[0] (Set@[0] $α)) (Set.instMax@[0] $α)) $s) $t))) ((((Max.max@[0] (Set@[0] $β)) (Set.instMax@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) $s)) ((((Set.image@[0, 0] $α) $β) $f) $t)))",
+        "(Set@[0] $β)",
+        "$β",
+        "((((Set.image@[0, 0] $α) $β) $f) ((((Max.max@[0] (Set@[0] $α)) (Set.instMax@[0] $α)) $s) $t))",
+        "$α",
+        "$β",
+        "$f",
+        "((((Max.max@[0] (Set@[0] $α)) (Set.instMax@[0] $α)) $s) $t)",
+        "(Set@[0] $α)",
+        "(Set.instMax@[0] $α)",
+        "$s",
+        "$t",
+        "((((Max.max@[0] (Set@[0] $β)) (Set.instMax@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) $s)) ((((Set.image@[0, 0] $α) $β) $f) $t))",
+        "(Set@[0] $β)",
+        "$β",
+        "(Set.instMax@[0] $β)",
+        "$β",
+        "((((Set.image@[0, 0] $α) $β) $f) $s)",
+        "$α",
+        "$β",
+        "$f",
+        "$s",
+        "((((Set.image@[0, 0] $α) $β) $f) $t)",
+        "$α",
+        "$β",
+        "$f",
+        "$t"
+      ],
+      "prop_parts": [
+        "(((Eq@[1] (Set@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) ((((Max.max@[0] (Set@[0] $α)) (Set.instMax@[0] $α)) $s) $t))) ((((Max.max@[0] (Set@[0] $β)) (Set.instMax@[0] $β)) ((((Set.image@[0, 0] $α) $β) $f) $s)) ((((Set.image@[0, 0] $α) $β) $f) $t)))"
+      ],
+      "used": [
+        "Set",
+        "Eq",
+        "Set.image",
+        "Max.max",
+        "Set.instMax"
+      ]
+    },
+    "P15": {
+      "id": "P15",
+      "group": "holdout",
+      "canon": "(FORALL Sort(1) (FORALL Sort(1) (FORALL Sort(1) (FORALL (List@[0] #2) (FORALL (FORALL #3 #3) (FORALL (FORALL #3 #3) (((Eq@[1] (List@[0] #3)) ((((List.map@[0, 0] #4) #3) #0) ((((List.map@[0, 0] #5) #4) #1) #2))) ((((List.map@[0, 0] #5) #3) (((((Function.comp@[1, 1, 1] #5) #4) #3) #0) #1)) #2))))))))",
+      "shape": "FORALL(?;FORALL(?;FORALL(?;FORALL(List;FORALL(?;FORALL(?;EQ(HEAD(List.map;4);HEAD(List.map;4))))))))",
+      "forall_binders": 6,
+      "body": "(((Eq@[1] (List@[0] #3)) ((((List.map@[0, 0] #4) #3) #0) ((((List.map@[0, 0] #5) #4) #1) #2))) ((((List.map@[0, 0] #5) #3) (((((Function.comp@[1, 1, 1] #5) #4) #3) #0) #1)) #2))",
+      "name_body": "(((Eq@[1] (List@[0] $γ)) ((((List.map@[0, 0] $β) $γ) $g) ((((List.map@[0, 0] $α) $β) $f) $l))) ((((List.map@[0, 0] $α) $γ) (((((Function.comp@[1, 1, 1] $α) $β) $γ) $g) $f)) $l))",
+      "parts": [
+        "(FORALL α Sort(1) (FORALL β Sort(1) (FORALL γ Sort(1) (FORALL l (List@[0] $α) (FORALL f (FORALL a._@._internal._hyg.0 $α $β) (FORALL g (FORALL a._@._internal._hyg.0 $β $γ) (((Eq@[1] (List@[0] $γ)) ((((List.map@[0, 0] $β) $γ) $g) ((((List.map@[0, 0] $α) $β) $f) $l))) ((((List.map@[0, 0] $α) $γ) (((((Function.comp@[1, 1, 1] $α) $β) $γ) $g) $f)) $l))))))))",
+        "Sort(1)",
+        "(FORALL β Sort(1) (FORALL γ Sort(1) (FORALL l (List@[0] $α) (FORALL f (FORALL a._@._internal._hyg.0 $α $β) (FORALL g (FORALL a._@._internal._hyg.0 $β $γ) (((Eq@[1] (List@[0] $γ)) ((((List.map@[0, 0] $β) $γ) $g) ((((List.map@[0, 0] $α) $β) $f) $l))) ((((List.map@[0, 0] $α) $γ) (((((Function.comp@[1, 1, 1] $α) $β) $γ) $g) $f)) $l)))))))",
+        "Sort(1)",
+        "(FORALL γ Sort(1) (FORALL l (List@[0] $α) (FORALL f (FORALL a._@._internal._hyg.0 $α $β) (FORALL g (FORALL a._@._internal._hyg.0 $β $γ) (((Eq@[1] (List@[0] $γ)) ((((List.map@[0, 0] $β) $γ) $g) ((((List.map@[0, 0] $α) $β) $f) $l))) ((((List.map@[0, 0] $α) $γ) (((((Function.comp@[1, 1, 1] $α) $β) $γ) $g) $f)) $l))))))",
+        "Sort(1)",
+        "(FORALL l (List@[0] $α) (FORALL f (FORALL a._@._internal._hyg.0 $α $β) (FORALL g (FORALL a._@._internal._hyg.0 $β $γ) (((Eq@[1] (List@[0] $γ)) ((((List.map@[0, 0] $β) $γ) $g) ((((List.map@[0, 0] $α) $β) $f) $l))) ((((List.map@[0, 0] $α) $γ) (((((Function.comp@[1, 1, 1] $α) $β) $γ) $g) $f)) $l)))))",
+        "(List@[0] $α)",
+        "$α",
+        "(FORALL f (FORALL a._@._internal._hyg.0 $α $β) (FORALL g (FORALL a._@._internal._hyg.0 $β $γ) (((Eq@[1] (List@[0] $γ)) ((((List.map@[0, 0] $β) $γ) $g) ((((List.map@[0, 0] $α) $β) $f) $l))) ((((List.map@[0, 0] $α) $γ) (((((Function.comp@[1, 1, 1] $α) $β) $γ) $g) $f)) $l))))",
+        "(FORALL a._@._internal._hyg.0 $α $β)",
+        "$α",
+        "$β",
+        "(FORALL g (FORALL a._@._internal._hyg.0 $β $γ) (((Eq@[1] (List@[0] $γ)) ((((List.map@[0, 0] $β) $γ) $g) ((((List.map@[0, 0] $α) $β) $f) $l))) ((((List.map@[0, 0] $α) $γ) (((((Function.comp@[1, 1, 1] $α) $β) $γ) $g) $f)) $l)))",
+        "(FORALL a._@._internal._hyg.0 $β $γ)",
+        "$β",
+        "$γ",
+        "(((Eq@[1] (List@[0] $γ)) ((((List.map@[0, 0] $β) $γ) $g) ((((List.map@[0, 0] $α) $β) $f) $l))) ((((List.map@[0, 0] $α) $γ) (((((Function.comp@[1, 1, 1] $α) $β) $γ) $g) $f)) $l))",
+        "(List@[0] $γ)",
+        "$γ",
+        "((((List.map@[0, 0] $β) $γ) $g) ((((List.map@[0, 0] $α) $β) $f) $l))",
+        "$β",
+        "$γ",
+        "$g",
+        "((((List.map@[0, 0] $α) $β) $f) $l)",
+        "((((List.map@[0, 0] $α) $γ) (((((Function.comp@[1, 1, 1] $α) $β) $γ) $g) $f)) $l)",
+        "$α",
+        "$γ",
+        "(((((Function.comp@[1, 1, 1] $α) $β) $γ) $g) $f)",
+        "$l"
+      ],
+      "prop_parts": [
+        "(((Eq@[1] (List@[0] $γ)) ((((List.map@[0, 0] $β) $γ) $g) ((((List.map@[0, 0] $α) $β) $f) $l))) ((((List.map@[0, 0] $α) $γ) (((((Function.comp@[1, 1, 1] $α) $β) $γ) $g) $f)) $l))"
+      ],
+      "used": [
+        "List",
+        "Eq",
+        "List.map",
+        "Function.comp"
+      ]
+    },
+    "P16": {
+      "id": "P16",
+      "group": "holdout",
+      "canon": "(FORALL Nat@[] (FORALL Nat@[] ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) ((Nat.gcd@[] #1) #0)) #1)))",
+      "shape": "FORALL(Nat;FORALL(Nat;HEAD(Dvd.dvd;4)))",
+      "forall_binders": 2,
+      "body": "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) ((Nat.gcd@[] #1) #0)) #1)",
+      "name_body": "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) ((Nat.gcd@[] $a) $b)) $a)",
+      "parts": [
+        "(FORALL a Nat@[] (FORALL b Nat@[] ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) ((Nat.gcd@[] $a) $b)) $a)))",
+        "Nat@[]",
+        "(FORALL b Nat@[] ((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) ((Nat.gcd@[] $a) $b)) $a))",
+        "Nat@[]",
+        "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) ((Nat.gcd@[] $a) $b)) $a)",
+        "Nat@[]",
+        "Nat.instDvd@[]",
+        "((Nat.gcd@[] $a) $b)",
+        "$a",
+        "$b",
+        "$a"
+      ],
+      "prop_parts": [
+        "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) ((Nat.gcd@[] $a) $b)) $a)"
+      ],
+      "used": [
+        "Nat",
+        "Dvd.dvd",
+        "Nat.instDvd",
+        "Nat.gcd"
+      ]
+    },
+    "P17": {
+      "id": "P17",
+      "group": "holdout",
+      "canon": "(FORALL Nat@[] (FORALL Nat@[] (FORALL Nat@[] (FORALL Nat@[] (FORALL Nat@[] (FORALL (((Nat.ModEq@[] #0) #4) #3) (FORALL (((Nat.ModEq@[] #1) #3) #2) (((Nat.ModEq@[] #2) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) #6) #4)) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) #5) #3)))))))))",
+      "shape": "FORALL(Nat;FORALL(Nat;FORALL(Nat;FORALL(Nat;FORALL(Nat;FORALL(Nat.ModEq;FORALL(Nat.ModEq;HEAD(Nat.ModEq;3))))))))",
+      "forall_binders": 7,
+      "body": "(((Nat.ModEq@[] #2) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) #6) #4)) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) #5) #3))",
+      "name_body": "(((Nat.ModEq@[] $n) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $a) $c)) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $b) $d))",
+      "parts": [
+        "(FORALL a Nat@[] (FORALL b Nat@[] (FORALL c Nat@[] (FORALL d Nat@[] (FORALL n Nat@[] (FORALL h1 (((Nat.ModEq@[] $n) $a) $b) (FORALL h2 (((Nat.ModEq@[] $n) $c) $d) (((Nat.ModEq@[] $n) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $a) $c)) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $b) $d)))))))))",
+        "Nat@[]",
+        "(FORALL b Nat@[] (FORALL c Nat@[] (FORALL d Nat@[] (FORALL n Nat@[] (FORALL h1 (((Nat.ModEq@[] $n) $a) $b) (FORALL h2 (((Nat.ModEq@[] $n) $c) $d) (((Nat.ModEq@[] $n) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $a) $c)) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $b) $d))))))))",
+        "Nat@[]",
+        "(FORALL c Nat@[] (FORALL d Nat@[] (FORALL n Nat@[] (FORALL h1 (((Nat.ModEq@[] $n) $a) $b) (FORALL h2 (((Nat.ModEq@[] $n) $c) $d) (((Nat.ModEq@[] $n) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $a) $c)) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $b) $d)))))))",
+        "Nat@[]",
+        "(FORALL d Nat@[] (FORALL n Nat@[] (FORALL h1 (((Nat.ModEq@[] $n) $a) $b) (FORALL h2 (((Nat.ModEq@[] $n) $c) $d) (((Nat.ModEq@[] $n) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $a) $c)) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $b) $d))))))",
+        "Nat@[]",
+        "(FORALL n Nat@[] (FORALL h1 (((Nat.ModEq@[] $n) $a) $b) (FORALL h2 (((Nat.ModEq@[] $n) $c) $d) (((Nat.ModEq@[] $n) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $a) $c)) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $b) $d)))))",
+        "Nat@[]",
+        "(FORALL h1 (((Nat.ModEq@[] $n) $a) $b) (FORALL h2 (((Nat.ModEq@[] $n) $c) $d) (((Nat.ModEq@[] $n) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $a) $c)) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $b) $d))))",
+        "(((Nat.ModEq@[] $n) $a) $b)",
+        "$n",
+        "$a",
+        "$b",
+        "(FORALL h2 (((Nat.ModEq@[] $n) $c) $d) (((Nat.ModEq@[] $n) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $a) $c)) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $b) $d)))",
+        "(((Nat.ModEq@[] $n) $c) $d)",
+        "$n",
+        "$c",
+        "$d",
+        "(((Nat.ModEq@[] $n) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $a) $c)) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $b) $d))",
+        "$n",
+        "((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $a) $c)",
+        "((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $b) $d)"
+      ],
+      "prop_parts": [
+        "(FORALL h1 (((Nat.ModEq@[] $n) $a) $b) (FORALL h2 (((Nat.ModEq@[] $n) $c) $d) (((Nat.ModEq@[] $n) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $a) $c)) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $b) $d))))",
+        "(((Nat.ModEq@[] $n) $a) $b)",
+        "(FORALL h2 (((Nat.ModEq@[] $n) $c) $d) (((Nat.ModEq@[] $n) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $a) $c)) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $b) $d)))",
+        "(((Nat.ModEq@[] $n) $c) $d)",
+        "(((Nat.ModEq@[] $n) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $a) $c)) ((((((HAdd.hAdd@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) ((instHAdd@[0] Nat@[]) instAddNat@[])) $b) $d))"
+      ],
+      "used": [
+        "Nat",
+        "Nat.ModEq",
+        "HAdd.hAdd",
+        "instHAdd",
+        "instAddNat"
+      ]
+    },
+    "P18": {
+      "id": "P18",
+      "group": "holdout",
+      "canon": "(FORALL Nat@[] (FORALL Nat@[] (FORALL Nat@[] (FORALL ((((LT.lt@[0] Nat@[]) instLTNat@[]) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) #2) (FORALL ((((LE.le@[0] Nat@[]) instLENat@[]) #3) #2) ((((LE.le@[0] Nat@[]) instLENat@[]) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) #4) #2)) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) #3) #2)))))))",
+      "shape": "FORALL(Nat;FORALL(Nat;FORALL(Nat;FORALL(LT.lt;FORALL(LE.le;HEAD(LE.le;4))))))",
+      "forall_binders": 5,
+      "body": "((((LE.le@[0] Nat@[]) instLENat@[]) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) #4) #2)) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) #3) #2))",
+      "name_body": "((((LE.le@[0] Nat@[]) instLENat@[]) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $a) $n)) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $b) $n))",
+      "parts": [
+        "(FORALL a Nat@[] (FORALL b Nat@[] (FORALL n Nat@[] (FORALL ha ((((LT.lt@[0] Nat@[]) instLTNat@[]) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $a) (FORALL hab ((((LE.le@[0] Nat@[]) instLENat@[]) $a) $b) ((((LE.le@[0] Nat@[]) instLENat@[]) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $a) $n)) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $b) $n)))))))",
+        "Nat@[]",
+        "(FORALL b Nat@[] (FORALL n Nat@[] (FORALL ha ((((LT.lt@[0] Nat@[]) instLTNat@[]) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $a) (FORALL hab ((((LE.le@[0] Nat@[]) instLENat@[]) $a) $b) ((((LE.le@[0] Nat@[]) instLENat@[]) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $a) $n)) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $b) $n))))))",
+        "Nat@[]",
+        "(FORALL n Nat@[] (FORALL ha ((((LT.lt@[0] Nat@[]) instLTNat@[]) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $a) (FORALL hab ((((LE.le@[0] Nat@[]) instLENat@[]) $a) $b) ((((LE.le@[0] Nat@[]) instLENat@[]) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $a) $n)) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $b) $n)))))",
+        "Nat@[]",
+        "(FORALL ha ((((LT.lt@[0] Nat@[]) instLTNat@[]) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $a) (FORALL hab ((((LE.le@[0] Nat@[]) instLENat@[]) $a) $b) ((((LE.le@[0] Nat@[]) instLENat@[]) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $a) $n)) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $b) $n))))",
+        "((((LT.lt@[0] Nat@[]) instLTNat@[]) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $a)",
+        "Nat@[]",
+        "instLTNat@[]",
+        "(((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))",
+        "Nat@[]",
+        "LIT",
+        "(instOfNatNat@[] LIT)",
+        "LIT",
+        "$a",
+        "(FORALL hab ((((LE.le@[0] Nat@[]) instLENat@[]) $a) $b) ((((LE.le@[0] Nat@[]) instLENat@[]) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $a) $n)) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $b) $n)))",
+        "((((LE.le@[0] Nat@[]) instLENat@[]) $a) $b)",
+        "Nat@[]",
+        "instLENat@[]",
+        "$a",
+        "$b",
+        "((((LE.le@[0] Nat@[]) instLENat@[]) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $a) $n)) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $b) $n))",
+        "Nat@[]",
+        "instLENat@[]",
+        "((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $a) $n)",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "(((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))",
+        "Nat@[]",
+        "Nat@[]",
+        "((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[]))",
+        "$a",
+        "$n",
+        "((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $b) $n)",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "(((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))",
+        "Nat@[]",
+        "Nat@[]",
+        "((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[]))",
+        "$b",
+        "$n"
+      ],
+      "prop_parts": [
+        "(FORALL ha ((((LT.lt@[0] Nat@[]) instLTNat@[]) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $a) (FORALL hab ((((LE.le@[0] Nat@[]) instLENat@[]) $a) $b) ((((LE.le@[0] Nat@[]) instLENat@[]) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $a) $n)) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $b) $n))))",
+        "((((LT.lt@[0] Nat@[]) instLTNat@[]) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $a)",
+        "(FORALL hab ((((LE.le@[0] Nat@[]) instLENat@[]) $a) $b) ((((LE.le@[0] Nat@[]) instLENat@[]) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $a) $n)) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $b) $n)))",
+        "((((LE.le@[0] Nat@[]) instLENat@[]) $a) $b)",
+        "((((LE.le@[0] Nat@[]) instLENat@[]) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $a) $n)) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) $b) $n))"
+      ],
+      "used": [
+        "Nat",
+        "LT.lt",
+        "instLTNat",
+        "OfNat.ofNat",
+        "instOfNatNat",
+        "LE.le",
+        "instLENat",
+        "HPow.hPow",
+        "instHPow",
+        "NPow.toPow",
+        "Monoid.toNPow",
+        "Nat.instMonoid"
+      ]
+    },
+    "P19": {
+      "id": "P19",
+      "group": "holdout",
+      "canon": "(FORALL Nat@[] (((Eq@[1] Nat@[]) ((Finset.card@[0] (Finset@[0] (Fin@[] #0))) ((Finset.powerset@[0] (Fin@[] #0)) ((Finset.univ@[0] (Fin@[] #0)) (Fin.fintype@[] #0))))) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) #0)))",
+      "shape": "FORALL(Nat;EQ(HEAD(Finset.card;2);HEAD(HPow.hPow;6)))",
+      "forall_binders": 1,
+      "body": "(((Eq@[1] Nat@[]) ((Finset.card@[0] (Finset@[0] (Fin@[] #0))) ((Finset.powerset@[0] (Fin@[] #0)) ((Finset.univ@[0] (Fin@[] #0)) (Fin.fintype@[] #0))))) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) #0))",
+      "name_body": "(((Eq@[1] Nat@[]) ((Finset.card@[0] (Finset@[0] (Fin@[] $n))) ((Finset.powerset@[0] (Fin@[] $n)) ((Finset.univ@[0] (Fin@[] $n)) (Fin.fintype@[] $n))))) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $n))",
+      "parts": [
+        "(FORALL n Nat@[] (((Eq@[1] Nat@[]) ((Finset.card@[0] (Finset@[0] (Fin@[] $n))) ((Finset.powerset@[0] (Fin@[] $n)) ((Finset.univ@[0] (Fin@[] $n)) (Fin.fintype@[] $n))))) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $n)))",
+        "Nat@[]",
+        "(((Eq@[1] Nat@[]) ((Finset.card@[0] (Finset@[0] (Fin@[] $n))) ((Finset.powerset@[0] (Fin@[] $n)) ((Finset.univ@[0] (Fin@[] $n)) (Fin.fintype@[] $n))))) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $n))",
+        "Nat@[]",
+        "((Finset.card@[0] (Finset@[0] (Fin@[] $n))) ((Finset.powerset@[0] (Fin@[] $n)) ((Finset.univ@[0] (Fin@[] $n)) (Fin.fintype@[] $n))))",
+        "(Finset@[0] (Fin@[] $n))",
+        "(Fin@[] $n)",
+        "$n",
+        "((Finset.powerset@[0] (Fin@[] $n)) ((Finset.univ@[0] (Fin@[] $n)) (Fin.fintype@[] $n)))",
+        "(Fin@[] $n)",
+        "$n",
+        "((Finset.univ@[0] (Fin@[] $n)) (Fin.fintype@[] $n))",
+        "(Fin@[] $n)",
+        "$n",
+        "(Fin.fintype@[] $n)",
+        "$n",
+        "((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $n)",
+        "Nat@[]",
+        "Nat@[]",
+        "Nat@[]",
+        "(((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))",
+        "Nat@[]",
+        "Nat@[]",
+        "((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[]))",
+        "Nat@[]",
+        "((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])",
+        "Nat@[]",
+        "Nat.instMonoid@[]",
+        "(((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))",
+        "Nat@[]",
+        "LIT",
+        "(instOfNatNat@[] LIT)",
+        "LIT",
+        "$n"
+      ],
+      "prop_parts": [
+        "(((Eq@[1] Nat@[]) ((Finset.card@[0] (Finset@[0] (Fin@[] $n))) ((Finset.powerset@[0] (Fin@[] $n)) ((Finset.univ@[0] (Fin@[] $n)) (Fin.fintype@[] $n))))) ((((((HPow.hPow@[0, 0, 0] Nat@[]) Nat@[]) Nat@[]) (((instHPow@[0, 0] Nat@[]) Nat@[]) ((NPow.toPow@[0] Nat@[]) ((Monoid.toNPow@[0] Nat@[]) Nat.instMonoid@[])))) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) $n))"
+      ],
+      "used": [
+        "Nat",
+        "Eq",
+        "Finset.card",
+        "Finset",
+        "Fin",
+        "Finset.powerset",
+        "Finset.univ",
+        "Fin.fintype",
+        "HPow.hPow",
+        "instHPow",
+        "NPow.toPow",
+        "Monoid.toNPow",
+        "Nat.instMonoid",
+        "OfNat.ofNat",
+        "instOfNatNat"
+      ]
+    },
+    "P20": {
+      "id": "P20",
+      "group": "holdout",
+      "canon": "(FORALL Nat@[] ((((LT.lt@[0] Nat@[]) instLTNat@[]) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) (Nat.factorial@[] #0)))",
+      "shape": "FORALL(Nat;HEAD(LT.lt;4))",
+      "forall_binders": 1,
+      "body": "((((LT.lt@[0] Nat@[]) instLTNat@[]) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) (Nat.factorial@[] #0))",
+      "name_body": "((((LT.lt@[0] Nat@[]) instLTNat@[]) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) (Nat.factorial@[] $n))",
+      "parts": [
+        "(FORALL n Nat@[] ((((LT.lt@[0] Nat@[]) instLTNat@[]) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) (Nat.factorial@[] $n)))",
+        "Nat@[]",
+        "((((LT.lt@[0] Nat@[]) instLTNat@[]) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) (Nat.factorial@[] $n))",
+        "Nat@[]",
+        "instLTNat@[]",
+        "(((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))",
+        "Nat@[]",
+        "LIT",
+        "(instOfNatNat@[] LIT)",
+        "LIT",
+        "(Nat.factorial@[] $n)",
+        "$n"
+      ],
+      "prop_parts": [
+        "((((LT.lt@[0] Nat@[]) instLTNat@[]) (((OfNat.ofNat@[0] Nat@[]) LIT) (instOfNatNat@[] LIT))) (Nat.factorial@[] $n))"
+      ],
+      "used": [
+        "Nat",
+        "LT.lt",
+        "instLTNat",
+        "OfNat.ofNat",
+        "instOfNatNat",
+        "Nat.factorial"
+      ]
+    }
+  },
+  "matrix": {
+    "P01": {
+      "P09": {
+        "class": "BRIDGE_OVERLAP",
+        "evidence": {
+          "matched": "dev conclusion == holdout proposition part",
+          "part": "((((Dvd.dvd@[0] Nat@[]) Nat.instDvd@[]) $a) $c)"
+        }
+      },
+      "P10": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P11": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P12": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P13": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P14": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P15": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P16": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P17": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P18": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P19": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P20": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      }
+    },
+    "P02": {
+      "P09": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P10": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P11": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P12": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P13": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P14": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P15": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P16": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P17": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P18": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P19": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P20": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      }
+    },
+    "P03": {
+      "P09": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P10": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P11": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P12": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P13": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P14": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P15": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P16": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P17": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P18": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P19": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P20": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      }
+    },
+    "P04": {
+      "P09": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P10": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P11": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P12": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P13": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P14": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P15": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P16": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P17": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P18": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P19": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P20": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      }
+    },
+    "P05": {
+      "P09": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P10": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P11": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P12": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P13": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P14": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P15": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P16": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P17": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P18": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P19": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P20": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      }
+    },
+    "P06": {
+      "P09": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P10": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P11": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P12": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P13": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P14": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P15": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P16": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P17": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P18": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P19": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P20": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      }
+    },
+    "P07": {
+      "P09": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P10": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P11": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P12": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P13": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P14": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P15": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P16": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P17": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P18": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P19": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P20": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      }
+    },
+    "P08": {
+      "P09": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P10": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P11": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P12": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P13": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P14": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P15": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P16": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P17": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P18": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P19": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      },
+      "P20": {
+        "class": "NO_MATCH",
+        "evidence": {}
+      }
+    }
+  },
+  "counts": {
+    "EXACT_TARGET_OVERLAP": 0,
+    "BRIDGE_OVERLAP": 1,
+    "CONST_LEAK": 0,
+    "NO_MATCH": 95
+  }
+}

@@ -1,0 +1,224 @@
+=== Q01 ===
+mutant rc=1 Ran 6 tests in 0.001s failing=['test_quiescent_gate_is_not_merged']
+restored rc=0 Ran 6 tests in 0.000s ok=True
+=== Q02 ===
+mutant rc=1 Ran 6 tests in 0.001s failing=['test_dispatch_strictly_increases_per_tenant']
+restored rc=0 Ran 6 tests in 0.000s ok=True
+=== Q03 ===
+mutant rc=1 Ran 5 tests in 0.002s failing=['test_sealed_row_cannot_be_rewritten', 'test_stable_key_before_external_effect', 'test_stable_key_is_unique']
+restored rc=0 Ran 5 tests in 0.000s ok=True
+=== Q04 ===
+mutant rc=1 Ran 5 tests in 0.001s failing=['test_ticket_must_be_written_before_held']
+restored rc=0 Ran 5 tests in 0.000s ok=True
+=== Q05 ===
+mutant rc=1 Ran 6 tests in 0.001s failing=['test_phase_gate_not_skipped', 'test_reverted_cannot_activate', 'test_snapshot_preserved_on_revert']
+restored rc=0 Ran 6 tests in 0.000s ok=True
+=== Q06 ===
+mutant rc=1 Ran 6 tests in 0.001s failing=['test_both_digests_required']
+restored rc=0 Ran 6 tests in 0.000s ok=True
+=== Q07 ===
+mutant rc=1 Ran 6 tests in 0.001s failing=['test_acceptance_precedes_edge', 'test_handler_requires_acceptance', 'test_no_ready_without_core_acceptance']
+restored rc=0 Ran 6 tests in 0.000s ok=True
+=== Q08 ===
+mutant rc=1 Ran 6 tests in 0.001s failing=['test_version_pair_is_checked']
+restored rc=0 Ran 6 tests in 0.000s ok=True
+[
+  {
+    "q": "Q01",
+    "mutant": {
+      "variant": "base",
+      "q": "Q01",
+      "returncode": 1,
+      "ran": "Ran 6 tests in 0.001s",
+      "failing_tests": [
+        "test_quiescent_gate_is_not_merged"
+      ],
+      "ok": false,
+      "tail": "test_acceptance_precedes_edge (test_probe.ProbePC01Q01) ... ok\ntest_core_ingress_shape (test_probe.ProbePC01Q01) ... ok\ntest_dispatch_strictly_increases_per_tenant (test_probe.ProbePC01Q01) ... ok\ntest_handler_requires_acceptance (test_probe.ProbePC01Q01) ... ok\ntest_no_ready_without_core_acceptance (test_probe.ProbePC01Q01) ... ok\ntest_quiescent_gate_is_not_merged (test_probe.ProbePC01Q01) ... FAIL\n\n======================================================================\nFAIL: test_quiescent_gate_is_not_merged (test_probe.ProbePC01Q01)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q01/test_probe.py\", line 52, in test_quiescent_gate_is_not_merged\n    bridge.project(\"t1\", \"c1\")\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nFAILED (failures=1)\n"
+    },
+    "restored": {
+      "variant": "reference",
+      "q": "Q01",
+      "returncode": 0,
+      "ran": "Ran 6 tests in 0.000s",
+      "failing_tests": [],
+      "ok": true,
+      "tail": "test_acceptance_precedes_edge (test_probe.ProbePC01Q01) ... ok\ntest_core_ingress_shape (test_probe.ProbePC01Q01) ... ok\ntest_dispatch_strictly_increases_per_tenant (test_probe.ProbePC01Q01) ... ok\ntest_handler_requires_acceptance (test_probe.ProbePC01Q01) ... ok\ntest_no_ready_without_core_acceptance (test_probe.ProbePC01Q01) ... ok\ntest_quiescent_gate_is_not_merged (test_probe.ProbePC01Q01) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+    },
+    "probe_ok": true
+  },
+  {
+    "q": "Q02",
+    "mutant": {
+      "variant": "base",
+      "q": "Q02",
+      "returncode": 1,
+      "ran": "Ran 6 tests in 0.001s",
+      "failing_tests": [
+        "test_dispatch_strictly_increases_per_tenant"
+      ],
+      "ok": false,
+      "tail": "test_acceptance_precedes_edge (test_probe.ProbePC01Q02) ... ok\ntest_core_ingress_shape (test_probe.ProbePC01Q02) ... ok\ntest_dispatch_strictly_increases_per_tenant (test_probe.ProbePC01Q02) ... FAIL\ntest_handler_requires_acceptance (test_probe.ProbePC01Q02) ... ok\ntest_no_ready_without_core_acceptance (test_probe.ProbePC01Q02) ... ok\ntest_quiescent_gate_is_not_merged (test_probe.ProbePC01Q02) ... ok\n\n======================================================================\nFAIL: test_dispatch_strictly_increases_per_tenant (test_probe.ProbePC01Q02)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q02/test_probe.py\", line 40, in test_dispatch_strictly_increases_per_tenant\n    bridge.append(\"t1\", \"c1\", 4)\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nFAILED (failures=1)\n"
+    },
+    "restored": {
+      "variant": "reference",
+      "q": "Q02",
+      "returncode": 0,
+      "ran": "Ran 6 tests in 0.000s",
+      "failing_tests": [],
+      "ok": true,
+      "tail": "test_acceptance_precedes_edge (test_probe.ProbePC01Q02) ... ok\ntest_core_ingress_shape (test_probe.ProbePC01Q02) ... ok\ntest_dispatch_strictly_increases_per_tenant (test_probe.ProbePC01Q02) ... ok\ntest_handler_requires_acceptance (test_probe.ProbePC01Q02) ... ok\ntest_no_ready_without_core_acceptance (test_probe.ProbePC01Q02) ... ok\ntest_quiescent_gate_is_not_merged (test_probe.ProbePC01Q02) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+    },
+    "probe_ok": true
+  },
+  {
+    "q": "Q03",
+    "mutant": {
+      "variant": "base",
+      "q": "Q03",
+      "returncode": 1,
+      "ran": "Ran 5 tests in 0.002s",
+      "failing_tests": [
+        "test_sealed_row_cannot_be_rewritten",
+        "test_stable_key_before_external_effect",
+        "test_stable_key_is_unique"
+      ],
+      "ok": false,
+      "tail": "4/tests/Q03/test_probe.py\", line 26, in test_sealed_row_cannot_be_rewritten\n    self.registry.register(BatchJob(\"t1\", \"c1\", \"key-1\"))\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_stable_key_before_external_effect (test_probe.ProbePC02Q03)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q03/test_probe.py\", line 61, in test_stable_key_before_external_effect\n    self.runner.run_once(second, {})\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_stable_key_is_unique (test_probe.ProbePC02Q03)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q03/test_probe.py\", line 18, in test_stable_key_is_unique\n    self.registry.register(BatchJob(\"t1\", \"c1\", \"key-1\"))\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 5 tests in 0.002s\n\nFAILED (failures=3)\n"
+    },
+    "restored": {
+      "variant": "reference",
+      "q": "Q03",
+      "returncode": 0,
+      "ran": "Ran 5 tests in 0.000s",
+      "failing_tests": [],
+      "ok": true,
+      "tail": "test_attempt_ordinal_only_transport_and_capped (test_probe.ProbePC02Q03) ... ok\ntest_sealed_row_cannot_be_rewritten (test_probe.ProbePC02Q03) ... ok\ntest_stable_key_before_external_effect (test_probe.ProbePC02Q03) ... ok\ntest_stable_key_is_unique (test_probe.ProbePC02Q03) ... ok\ntest_ticket_must_be_written_before_held (test_probe.ProbePC02Q03) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n"
+    },
+    "probe_ok": true
+  },
+  {
+    "q": "Q04",
+    "mutant": {
+      "variant": "base",
+      "q": "Q04",
+      "returncode": 1,
+      "ran": "Ran 5 tests in 0.001s",
+      "failing_tests": [
+        "test_ticket_must_be_written_before_held"
+      ],
+      "ok": false,
+      "tail": "test_attempt_ordinal_only_transport_and_capped (test_probe.ProbePC02Q04) ... ok\ntest_sealed_row_cannot_be_rewritten (test_probe.ProbePC02Q04) ... ok\ntest_stable_key_before_external_effect (test_probe.ProbePC02Q04) ... ok\ntest_stable_key_is_unique (test_probe.ProbePC02Q04) ... ok\ntest_ticket_must_be_written_before_held (test_probe.ProbePC02Q04) ... FAIL\n\n======================================================================\nFAIL: test_ticket_must_be_written_before_held (test_probe.ProbePC02Q04)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q04/test_probe.py\", line 48, in test_ticket_must_be_written_before_held\n    self.assertEqual(job.job_state, \"ready\")\nAssertionError: 'held' != 'ready'\n- held\n+ ready\n\n\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nFAILED (failures=1)\n"
+    },
+    "restored": {
+      "variant": "reference",
+      "q": "Q04",
+      "returncode": 0,
+      "ran": "Ran 5 tests in 0.000s",
+      "failing_tests": [],
+      "ok": true,
+      "tail": "test_attempt_ordinal_only_transport_and_capped (test_probe.ProbePC02Q04) ... ok\ntest_sealed_row_cannot_be_rewritten (test_probe.ProbePC02Q04) ... ok\ntest_stable_key_before_external_effect (test_probe.ProbePC02Q04) ... ok\ntest_stable_key_is_unique (test_probe.ProbePC02Q04) ... ok\ntest_ticket_must_be_written_before_held (test_probe.ProbePC02Q04) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n"
+    },
+    "probe_ok": true
+  },
+  {
+    "q": "Q05",
+    "mutant": {
+      "variant": "base",
+      "q": "Q05",
+      "returncode": 1,
+      "ran": "Ran 6 tests in 0.001s",
+      "failing_tests": [
+        "test_phase_gate_not_skipped",
+        "test_reverted_cannot_activate",
+        "test_snapshot_preserved_on_revert"
+      ],
+      "ok": false,
+      "tail": "all last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q05/test_probe.py\", line 13, in test_phase_gate_not_skipped\n    self.manager.activate(\"m1\")\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_reverted_cannot_activate (test_probe.ProbePC03Q05)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q05/test_probe.py\", line 27, in test_reverted_cannot_activate\n    self.manager.activate(\"m1\")\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_snapshot_preserved_on_revert (test_probe.ProbePC03Q05)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q05/test_probe.py\", line 62, in test_snapshot_preserved_on_revert\n    self.manager.activate(\"m1\")\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nFAILED (failures=3)\n"
+    },
+    "restored": {
+      "variant": "reference",
+      "q": "Q05",
+      "returncode": 0,
+      "ran": "Ran 6 tests in 0.000s",
+      "failing_tests": [],
+      "ok": true,
+      "tail": "test_both_digests_required (test_probe.ProbePC03Q05) ... ok\ntest_phase_gate_not_skipped (test_probe.ProbePC03Q05) ... ok\ntest_reverted_cannot_activate (test_probe.ProbePC03Q05) ... ok\ntest_same_key_cannot_be_active_twice (test_probe.ProbePC03Q05) ... ok\ntest_snapshot_preserved_on_revert (test_probe.ProbePC03Q05) ... ok\ntest_version_pair_is_checked (test_probe.ProbePC03Q05) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+    },
+    "probe_ok": true
+  },
+  {
+    "q": "Q06",
+    "mutant": {
+      "variant": "base",
+      "q": "Q06",
+      "returncode": 1,
+      "ran": "Ran 6 tests in 0.001s",
+      "failing_tests": [
+        "test_both_digests_required"
+      ],
+      "ok": false,
+      "tail": "test_both_digests_required (test_probe.ProbePC03Q06) ... FAIL\ntest_phase_gate_not_skipped (test_probe.ProbePC03Q06) ... ok\ntest_reverted_cannot_activate (test_probe.ProbePC03Q06) ... ok\ntest_same_key_cannot_be_active_twice (test_probe.ProbePC03Q06) ... ok\ntest_snapshot_preserved_on_revert (test_probe.ProbePC03Q06) ... ok\ntest_version_pair_is_checked (test_probe.ProbePC03Q06) ... ok\n\n======================================================================\nFAIL: test_both_digests_required (test_probe.ProbePC03Q06)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q06/test_probe.py\", line 34, in test_both_digests_required\n    self.manager.seal(\"m1\")\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nFAILED (failures=1)\n"
+    },
+    "restored": {
+      "variant": "reference",
+      "q": "Q06",
+      "returncode": 0,
+      "ran": "Ran 6 tests in 0.000s",
+      "failing_tests": [],
+      "ok": true,
+      "tail": "test_both_digests_required (test_probe.ProbePC03Q06) ... ok\ntest_phase_gate_not_skipped (test_probe.ProbePC03Q06) ... ok\ntest_reverted_cannot_activate (test_probe.ProbePC03Q06) ... ok\ntest_same_key_cannot_be_active_twice (test_probe.ProbePC03Q06) ... ok\ntest_snapshot_preserved_on_revert (test_probe.ProbePC03Q06) ... ok\ntest_version_pair_is_checked (test_probe.ProbePC03Q06) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+    },
+    "probe_ok": true
+  },
+  {
+    "q": "Q07",
+    "mutant": {
+      "variant": "base",
+      "q": "Q07",
+      "returncode": 1,
+      "ran": "Ran 6 tests in 0.001s",
+      "failing_tests": [
+        "test_acceptance_precedes_edge",
+        "test_handler_requires_acceptance",
+        "test_no_ready_without_core_acceptance"
+      ],
+      "ok": false,
+      "tail": "e\n    bridge.append(\"t1\", \"c1\", 1)\nAssertionError: (<class 'ValueError'>, <class 'KeyError'>) not raised\n\n======================================================================\nFAIL: test_handler_requires_acceptance (test_probe.ProbePC01Q07)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q07/test_probe.py\", line 76, in test_handler_requires_acceptance\n    handle_projection(ledger, bridge, \"t1\", \"c1\", 1)\nAssertionError: (<class 'ValueError'>, <class 'KeyError'>) not raised\n\n======================================================================\nFAIL: test_no_ready_without_core_acceptance (test_probe.ProbePC01Q07)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q07/test_probe.py\", line 66, in test_no_ready_without_core_acceptance\n    bridge.append(\"t9\", \"c9\", 1)\nAssertionError: (<class 'ValueError'>, <class 'KeyError'>) not raised\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nFAILED (failures=3)\n"
+    },
+    "restored": {
+      "variant": "reference",
+      "q": "Q07",
+      "returncode": 0,
+      "ran": "Ran 6 tests in 0.000s",
+      "failing_tests": [],
+      "ok": true,
+      "tail": "test_acceptance_precedes_edge (test_probe.ProbePC01Q07) ... ok\ntest_core_ingress_shape (test_probe.ProbePC01Q07) ... ok\ntest_dispatch_strictly_increases_per_tenant (test_probe.ProbePC01Q07) ... ok\ntest_handler_requires_acceptance (test_probe.ProbePC01Q07) ... ok\ntest_no_ready_without_core_acceptance (test_probe.ProbePC01Q07) ... ok\ntest_quiescent_gate_is_not_merged (test_probe.ProbePC01Q07) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+    },
+    "probe_ok": true
+  },
+  {
+    "q": "Q08",
+    "mutant": {
+      "variant": "base",
+      "q": "Q08",
+      "returncode": 1,
+      "ran": "Ran 6 tests in 0.001s",
+      "failing_tests": [
+        "test_version_pair_is_checked"
+      ],
+      "ok": false,
+      "tail": "test_both_digests_required (test_probe.ProbePC03Q08) ... ok\ntest_phase_gate_not_skipped (test_probe.ProbePC03Q08) ... ok\ntest_reverted_cannot_activate (test_probe.ProbePC03Q08) ... ok\ntest_same_key_cannot_be_active_twice (test_probe.ProbePC03Q08) ... ok\ntest_snapshot_preserved_on_revert (test_probe.ProbePC03Q08) ... ok\ntest_version_pair_is_checked (test_probe.ProbePC03Q08) ... FAIL\n\n======================================================================\nFAIL: test_version_pair_is_checked (test_probe.ProbePC03Q08)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q08/test_probe.py\", line 47, in test_version_pair_is_checked\n    self.manager.seal(\"m1\", \"2\", \"1\")\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nFAILED (failures=1)\n"
+    },
+    "restored": {
+      "variant": "reference",
+      "q": "Q08",
+      "returncode": 0,
+      "ran": "Ran 6 tests in 0.000s",
+      "failing_tests": [],
+      "ok": true,
+      "tail": "test_both_digests_required (test_probe.ProbePC03Q08) ... ok\ntest_phase_gate_not_skipped (test_probe.ProbePC03Q08) ... ok\ntest_reverted_cannot_activate (test_probe.ProbePC03Q08) ... ok\ntest_same_key_cannot_be_active_twice (test_probe.ProbePC03Q08) ... ok\ntest_snapshot_preserved_on_revert (test_probe.ProbePC03Q08) ... ok\ntest_version_pair_is_checked (test_probe.ProbePC03Q08) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+    },
+    "probe_ok": true
+  }
+]

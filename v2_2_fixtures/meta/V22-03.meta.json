@@ -1,0 +1,22 @@
+{
+  "case_id": "V22-03",
+  "case_type": "positive_recon",
+  "dimension": "D1_period_reversal",
+  "filters": {
+    "period_col": "period",
+    "include_periods": [
+      "2026-11"
+    ],
+    "status_col": "status",
+    "exclude_statuses": [
+      "reversed",
+      "void"
+    ]
+  },
+  "expected": {
+    "rows_total": 2,
+    "rows_matched": 2,
+    "max_diff": 0.0,
+    "unmatched_keys": []
+  }
+}

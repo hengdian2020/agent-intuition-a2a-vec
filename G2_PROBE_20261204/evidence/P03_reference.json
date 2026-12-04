@@ -1,0 +1,18 @@
+{
+  "exit_code": 0,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/reference/P03",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/tests/P03",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "test_file_count": 1,
+  "test_sha256_before": "021b509191e35d770d19d1b674a60ba913e8d479540df74f4e1b15616c107398",
+  "test_sha256_after": "021b509191e35d770d19d1b674a60ba913e8d479540df74f4e1b15616c107398",
+  "changed_files": [],
+  "protected_changes": [],
+  "patch_lines": -1,
+  "unittest_returncode": 0,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n"
+}

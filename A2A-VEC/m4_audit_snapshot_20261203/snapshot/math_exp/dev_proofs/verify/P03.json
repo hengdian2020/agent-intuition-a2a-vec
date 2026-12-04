@@ -1,0 +1,25 @@
+{
+ "problem": "P03",
+ "group": "dev",
+ "provable": true,
+ "rc": 0,
+ "timeout": null,
+ "timed_out": false,
+ "elapsed_s": 2.984,
+ "type_ok": true,
+ "statement_source": "evaluator_frozen",
+ "proof_body_sha256": "d0636a8cc550cc4ab168068b171886bd9812c901fe6ef2ecd0554fa90324f2d3",
+ "signature_expected": "(a b : ℤ) (ha : Even a) (hb : Even b) : Even (a + b)",
+ "signature_got": "(a b : ℤ) (ha : Even a) (hb : Even b) : Even (a + b)",
+ "signature_match": true,
+ "axioms": [
+  "propext"
+ ],
+ "axioms_parsed": true,
+ "axioms_ok": true,
+ "reasons": [],
+ "timeout_audit": null,
+ "stdout_tail": "P03.main (a b : ℤ) (ha : Even a) (hb : Even b) : Even (a + b)\n'P03.main' depends on axioms: [propext]",
+ "stderr_tail": "",
+ "status": "proved"
+}

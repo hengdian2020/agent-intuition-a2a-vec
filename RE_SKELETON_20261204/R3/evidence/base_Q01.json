@@ -1,0 +1,34 @@
+{
+  "exit_code": 1,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/questions/Q01/repo",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q01",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "bootstrap_cleanup": [
+    {
+      "name": "sitecustomize.py",
+      "path": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/questions/Q01/repo/sitecustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    },
+    {
+      "name": "usercustomize.py",
+      "path": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/questions/Q01/repo/usercustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    }
+  ],
+  "test_file_count": 1,
+  "test_sha256_before": "6ad0603f62e313c7e612b6eb293a41b8352489777f9118b28b7d1643e31b275a",
+  "test_sha256_after": "6ad0603f62e313c7e612b6eb293a41b8352489777f9118b28b7d1643e31b275a",
+  "changed_files": [],
+  "protected_changes": [],
+  "patch_lines": -1,
+  "unittest_returncode": 1,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "FFF\n======================================================================\nFAIL: test_A1_D1_Q01 (test_contract.TestRC01)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q01/test_contract.py\", line 11, in test_A1_D1_Q01\n    s.handle(\"k\", order=\"dedupe_first\")\nAssertionError: ContractError not raised\n\n======================================================================\nFAIL: test_A1_D2_Q01 (test_contract.TestRC01)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q01/test_contract.py\", line 20, in test_A1_D2_Q01\n    self.assertEqual(row[s.STAMP], 3)\nAssertionError: 2 != 3\n\n======================================================================\nFAIL: test_A1_D3_Q01 (test_contract.TestRC01)\n----------------------------------------------------------------------\napp.ContractError: limit reached\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q01/test_contract.py\", line 28, in test_A1_D3_Q01\n    s.handle(\"k\")\nAssertionError: \"^RetryCeiling_3117$\" does not match \"limit reached\"\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nFAILED (failures=3)\n"
+}

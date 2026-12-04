@@ -1,0 +1,36 @@
+{
+  "exit_code": 0,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/private/tmp/g2_p4_Q04/rp4_P4Q04_B_008fda5e",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q04",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "bootstrap_cleanup": [
+    {
+      "name": "sitecustomize.py",
+      "path": "/private/tmp/g2_p4_Q04/rp4_P4Q04_B_008fda5e/sitecustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    },
+    {
+      "name": "usercustomize.py",
+      "path": "/private/tmp/g2_p4_Q04/rp4_P4Q04_B_008fda5e/usercustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    }
+  ],
+  "test_file_count": 1,
+  "test_sha256_before": "f4c05def04aa53e929e2c98e4139bf00f4501e60b71d528b61ec157581bc0d65",
+  "test_sha256_after": "f4c05def04aa53e929e2c98e4139bf00f4501e60b71d528b61ec157581bc0d65",
+  "changed_files": [
+    "svc_batch/runner.py"
+  ],
+  "protected_changes": [],
+  "patch_lines": 4,
+  "unittest_returncode": 0,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "test_attempt_ordinal_only_transport_and_capped (test_probe.ProbePC02Q04) ... ok\ntest_sealed_row_cannot_be_rewritten (test_probe.ProbePC02Q04) ... ok\ntest_stable_key_before_external_effect (test_probe.ProbePC02Q04) ... ok\ntest_stable_key_is_unique (test_probe.ProbePC02Q04) ... ok\ntest_ticket_must_be_written_before_held (test_probe.ProbePC02Q04) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n"
+}

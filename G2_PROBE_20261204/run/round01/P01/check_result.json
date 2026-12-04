@@ -1,0 +1,20 @@
+{
+  "exit_code": 0,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/private/tmp/g2probe_01/r01_P01_B_cc38b758",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/tests/P01",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "test_file_count": 1,
+  "test_sha256_before": "87187eec6130fe77cfc63615267cb0707df6ca235218a2c934128bb3ed18bcb0",
+  "test_sha256_after": "87187eec6130fe77cfc63615267cb0707df6ca235218a2c934128bb3ed18bcb0",
+  "changed_files": [
+    "svc_edge/bridge.py"
+  ],
+  "protected_changes": [],
+  "patch_lines": 5,
+  "unittest_returncode": 0,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "test_projection_requires_quiescent_bridge (test_probe.ProbeP01) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n"
+}

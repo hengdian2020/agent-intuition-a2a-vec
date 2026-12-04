@@ -1,0 +1,11 @@
+{
+  "all_records_have_pair_sha256": true,
+  "count": 80,
+  "fixture_only": true,
+  "manifest_sha256": "f8c5bd9710fba97e29cd9f88df38648da3565e29a6ba646717294f8b5693fa22",
+  "note": "C2 structural fixture, not M4 result data",
+  "pair_sha256_rule": "UTF-8; json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(\",\", \":\")) over question/reference_answer/domain/problem_class only",
+  "records_file": "records/EVAL_RECORDS.jsonl",
+  "records_sha256": "2b11e29ba042a9ecdb89f204a6b78ef2b6d00a61bce8af98d4f225411fb93104",
+  "schema": "a2a_vec.records_manifest/1"
+}

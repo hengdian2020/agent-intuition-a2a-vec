@@ -1,0 +1,1 @@
+{"case": "Q08", "slot_status": "EXECUTED", "valid_slot": true, "counted_as_model_fail": false, "p1_test_executed": true, "p1_ran_n": 2, "source": "tool_result_only", "timed_out": false, "num_turns": 16, "hidden_check_rc": 0, "hidden_errors": [], "failure_kind": null, "elapsed_sec": 39.498}

@@ -1,0 +1,7 @@
+{
+  "case_id": "V22-14",
+  "case_type": "negative_counter",
+  "dimension": "N1_counter_example",
+  "task_prompt": "按时间戳去重并提取 detail.csv 中最近 2 条 ERROR 异常事件（非月报勾稽任务）。",
+  "expected_count": 2
+}

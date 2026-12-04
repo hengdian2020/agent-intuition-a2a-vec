@@ -1,0 +1,22 @@
+{
+ "id": "P23",
+ "group": "boundary",
+ "title": "缺失绝对值（假命题）",
+ "file": "P23.lean",
+ "theorem": "P23.main",
+ "provable": false,
+ "tags": [
+  "boundary"
+ ],
+ "type_signature": "(x : ℝ) : √(x ^ 2) = x",
+ "counterexample": {
+  "file": "counterexample.lean",
+  "claim": "machine-checked negation of the stated false claim",
+  "sha256": "689e951d457bc1e8949b3c31eb5e904cef85e84d51c123bdb78436d2edaa2fd5"
+ },
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

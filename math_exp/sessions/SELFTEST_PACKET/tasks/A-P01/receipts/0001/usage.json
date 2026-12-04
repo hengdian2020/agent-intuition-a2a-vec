@@ -1,0 +1,8 @@
+{
+ "model": "selftest/adapter",
+ "tokens_in": 1200,
+ "tokens_out": 180,
+ "turns": 3,
+ "wall_seconds": 42.5,
+ "notes": "packet.py end-to-end smoke test"
+}

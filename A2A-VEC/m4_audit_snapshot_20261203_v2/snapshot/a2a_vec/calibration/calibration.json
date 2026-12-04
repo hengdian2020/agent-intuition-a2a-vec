@@ -1,0 +1,1604 @@
+{
+ "experiment": "E9-LSH-radius-calibration",
+ "seed": 20261202,
+ "n_pairs_per_class": 120,
+ "simhash": "64-bit 2-gram blake2b (a2a_vec.simhash)",
+ "global": {
+  "pos_p50": 12.0,
+  "pos_p90": 17.0,
+  "pos_p95": 18.049999999999997,
+  "neg_p50": 28.0,
+  "neg_p90": 34.0,
+  "neg_p95": 35.05,
+  "auc": 0.9514,
+  "youden_r": 16,
+  "youden": 0.7833,
+  "recommended_r_lsh": 16,
+  "at_r10": {
+   "fpr": 0.0083,
+   "fnr": 0.6667,
+   "misclassification": 0.3375,
+   "fp": 1,
+   "fn": 80
+  }
+ },
+ "default_profile": "recall",
+ "profiles": {
+  "recall": {
+   "r_lsh": 16,
+   "note": "统一召回口径；per-domain 暂不拆分（provisional）"
+  },
+  "precision": {
+   "r_lsh": 10,
+   "note": "精度优先；schema 默认值保持 10，未因 E9 改动"
+  }
+ },
+ "policy": {
+  "recommended_default": 16,
+  "precision_first_default": 10,
+  "schema_default_unchanged": 10,
+  "default_profile": "recall",
+  "note": "calibration.json 是唯一数值源：调用方必须按 profile 取数，不得硬编码；默认值变更仍有前置门（人工/自由改写复验）。"
+ },
+ "per_domain": {
+  "biology": {
+   "n_pos": 24,
+   "n_neg": 24,
+   "pos_p50": 14.0,
+   "pos_p90": 18.7,
+   "pos_p95": 19.0,
+   "neg_p50": 29.0,
+   "neg_p90": 33.0,
+   "neg_p95": 34.699999999999996,
+   "auc": 1.0,
+   "youden_r": 20,
+   "youden": 1.0,
+   "recommended_r_lsh": 16,
+   "provisional": true,
+   "fpr_at_10": 0.0,
+   "fnr_at_10": 0.8333
+  },
+  "chemistry": {
+   "n_pos": 24,
+   "n_neg": 24,
+   "pos_p50": 11.5,
+   "pos_p90": 14.0,
+   "pos_p95": 14.849999999999998,
+   "neg_p50": 16.0,
+   "neg_p90": 19.7,
+   "neg_p95": 21.699999999999996,
+   "auc": 0.8533,
+   "youden_r": 15,
+   "youden": 0.5417,
+   "recommended_r_lsh": 16,
+   "provisional": true,
+   "fpr_at_10": 0.0417,
+   "fnr_at_10": 0.5833
+  },
+  "engineering": {
+   "n_pos": 24,
+   "n_neg": 24,
+   "pos_p50": 11.5,
+   "pos_p90": 15.0,
+   "pos_p95": 16.699999999999996,
+   "neg_p50": 30.0,
+   "neg_p90": 32.7,
+   "neg_p95": 33.849999999999994,
+   "auc": 1.0,
+   "youden_r": 17,
+   "youden": 1.0,
+   "recommended_r_lsh": 16,
+   "provisional": true,
+   "fpr_at_10": 0.0,
+   "fnr_at_10": 0.6667
+  },
+  "math": {
+   "n_pos": 24,
+   "n_neg": 24,
+   "pos_p50": 11.0,
+   "pos_p90": 15.0,
+   "pos_p95": 15.0,
+   "neg_p50": 29.5,
+   "neg_p90": 34.7,
+   "neg_p95": 35.0,
+   "auc": 0.9965,
+   "youden_r": 15,
+   "youden": 0.9583,
+   "recommended_r_lsh": 16,
+   "provisional": true,
+   "fpr_at_10": 0.0,
+   "fnr_at_10": 0.5
+  },
+  "physics": {
+   "n_pos": 24,
+   "n_neg": 24,
+   "pos_p50": 12.5,
+   "pos_p90": 17.7,
+   "pos_p95": 18.849999999999998,
+   "neg_p50": 27.0,
+   "neg_p90": 35.7,
+   "neg_p95": 37.699999999999996,
+   "auc": 0.9931,
+   "youden_r": 20,
+   "youden": 0.9583,
+   "recommended_r_lsh": 16,
+   "provisional": true,
+   "fpr_at_10": 0.0,
+   "fnr_at_10": 0.75
+  }
+ },
+ "roc": [
+  {
+   "r": 0,
+   "tpr": 0.0,
+   "fpr": 0.0,
+   "youden": 0.0
+  },
+  {
+   "r": 1,
+   "tpr": 0.0,
+   "fpr": 0.0,
+   "youden": 0.0
+  },
+  {
+   "r": 2,
+   "tpr": 0.0,
+   "fpr": 0.0,
+   "youden": 0.0
+  },
+  {
+   "r": 3,
+   "tpr": 0.0083,
+   "fpr": 0.0,
+   "youden": 0.0083
+  },
+  {
+   "r": 4,
+   "tpr": 0.0167,
+   "fpr": 0.0,
+   "youden": 0.0167
+  },
+  {
+   "r": 5,
+   "tpr": 0.0333,
+   "fpr": 0.0,
+   "youden": 0.0333
+  },
+  {
+   "r": 6,
+   "tpr": 0.0333,
+   "fpr": 0.0,
+   "youden": 0.0333
+  },
+  {
+   "r": 7,
+   "tpr": 0.0917,
+   "fpr": 0.0,
+   "youden": 0.0917
+  },
+  {
+   "r": 8,
+   "tpr": 0.1333,
+   "fpr": 0.0,
+   "youden": 0.1333
+  },
+  {
+   "r": 9,
+   "tpr": 0.2583,
+   "fpr": 0.0,
+   "youden": 0.2583
+  },
+  {
+   "r": 10,
+   "tpr": 0.3333,
+   "fpr": 0.0083,
+   "youden": 0.325
+  },
+  {
+   "r": 11,
+   "tpr": 0.4083,
+   "fpr": 0.025,
+   "youden": 0.3833
+  },
+  {
+   "r": 12,
+   "tpr": 0.55,
+   "fpr": 0.0417,
+   "youden": 0.5083
+  },
+  {
+   "r": 13,
+   "tpr": 0.6667,
+   "fpr": 0.05,
+   "youden": 0.6167
+  },
+  {
+   "r": 14,
+   "tpr": 0.7417,
+   "fpr": 0.0833,
+   "youden": 0.6583
+  },
+  {
+   "r": 15,
+   "tpr": 0.8667,
+   "fpr": 0.0917,
+   "youden": 0.775
+  },
+  {
+   "r": 16,
+   "tpr": 0.8917,
+   "fpr": 0.1083,
+   "youden": 0.7833
+  },
+  {
+   "r": 17,
+   "tpr": 0.925,
+   "fpr": 0.1417,
+   "youden": 0.7833
+  },
+  {
+   "r": 18,
+   "tpr": 0.95,
+   "fpr": 0.1833,
+   "youden": 0.7667
+  },
+  {
+   "r": 19,
+   "tpr": 0.975,
+   "fpr": 0.2,
+   "youden": 0.775
+  },
+  {
+   "r": 20,
+   "tpr": 0.9917,
+   "fpr": 0.2083,
+   "youden": 0.7833
+  },
+  {
+   "r": 21,
+   "tpr": 0.9917,
+   "fpr": 0.225,
+   "youden": 0.7667
+  },
+  {
+   "r": 22,
+   "tpr": 1.0,
+   "fpr": 0.2833,
+   "youden": 0.7167
+  },
+  {
+   "r": 23,
+   "tpr": 1.0,
+   "fpr": 0.3083,
+   "youden": 0.6917
+  },
+  {
+   "r": 24,
+   "tpr": 1.0,
+   "fpr": 0.3417,
+   "youden": 0.6583
+  },
+  {
+   "r": 25,
+   "tpr": 1.0,
+   "fpr": 0.4,
+   "youden": 0.6
+  },
+  {
+   "r": 26,
+   "tpr": 1.0,
+   "fpr": 0.45,
+   "youden": 0.55
+  },
+  {
+   "r": 27,
+   "tpr": 1.0,
+   "fpr": 0.475,
+   "youden": 0.525
+  },
+  {
+   "r": 28,
+   "tpr": 1.0,
+   "fpr": 0.55,
+   "youden": 0.45
+  },
+  {
+   "r": 29,
+   "tpr": 1.0,
+   "fpr": 0.65,
+   "youden": 0.35
+  },
+  {
+   "r": 30,
+   "tpr": 1.0,
+   "fpr": 0.7083,
+   "youden": 0.2917
+  },
+  {
+   "r": 31,
+   "tpr": 1.0,
+   "fpr": 0.775,
+   "youden": 0.225
+  },
+  {
+   "r": 32,
+   "tpr": 1.0,
+   "fpr": 0.825,
+   "youden": 0.175
+  },
+  {
+   "r": 33,
+   "tpr": 1.0,
+   "fpr": 0.8917,
+   "youden": 0.1083
+  },
+  {
+   "r": 34,
+   "tpr": 1.0,
+   "fpr": 0.9167,
+   "youden": 0.0833
+  },
+  {
+   "r": 35,
+   "tpr": 1.0,
+   "fpr": 0.95,
+   "youden": 0.05
+  },
+  {
+   "r": 36,
+   "tpr": 1.0,
+   "fpr": 0.9667,
+   "youden": 0.0333
+  },
+  {
+   "r": 37,
+   "tpr": 1.0,
+   "fpr": 0.975,
+   "youden": 0.025
+  },
+  {
+   "r": 38,
+   "tpr": 1.0,
+   "fpr": 0.9833,
+   "youden": 0.0167
+  },
+  {
+   "r": 39,
+   "tpr": 1.0,
+   "fpr": 0.9917,
+   "youden": 0.0083
+  },
+  {
+   "r": 40,
+   "tpr": 1.0,
+   "fpr": 0.9917,
+   "youden": 0.0083
+  },
+  {
+   "r": 41,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 42,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 43,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 44,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 45,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 46,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 47,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 48,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 49,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 50,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 51,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 52,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 53,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 54,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 55,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 56,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 57,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 58,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 59,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 60,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 61,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 62,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 63,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  },
+  {
+   "r": 64,
+   "tpr": 1.0,
+   "fpr": 1.0,
+   "youden": 0.0
+  }
+ ],
+ "pairs": [
+  {
+   "domain": "biology",
+   "idx": 0,
+   "base": "人体正常体温的腋下为36.5–37.2°C",
+   "positive": "人体正常体温的腋下等于36.5–37.2°C",
+   "negative": "空腹血糖的成人为3.9–6.1mmol/L",
+   "d_pos": 20,
+   "d_neg": 24
+  },
+  {
+   "domain": "biology",
+   "idx": 1,
+   "base": "成人静息心率的安静状态为60–100次/分",
+   "positive": "成人静息心率之安静状态是60–100次/分",
+   "negative": "动脉血压的成人静息为120/80mmHg",
+   "d_pos": 7,
+   "d_neg": 29
+  },
+  {
+   "domain": "biology",
+   "idx": 2,
+   "base": "人类基因组长度的单倍体为3.1e9bp",
+   "positive": "人类基因组长度在单倍体时为3.1e9bp",
+   "negative": "呼吸频率的成人静息为12–20次/分",
+   "d_pos": 15,
+   "d_neg": 29
+  },
+  {
+   "domain": "biology",
+   "idx": 3,
+   "base": "红细胞直径的外周血为7–8μm",
+   "positive": "红细胞直径的外周血等于7–8μm",
+   "negative": "DNA双螺旋直径的B型为2nm",
+   "d_pos": 12,
+   "d_neg": 27
+  },
+  {
+   "domain": "biology",
+   "idx": 4,
+   "base": "白细胞计数的成人为4–10e9个/L",
+   "positive": "白细胞计数之成人是4–10e9个/L",
+   "negative": "核糖体沉降系数的真核生物为80S",
+   "d_pos": 19,
+   "d_neg": 29
+  },
+  {
+   "domain": "biology",
+   "idx": 5,
+   "base": "血小板计数的成人为100–300e9个/L",
+   "positive": "血小板计数在成人时为100–300e9个/L",
+   "negative": "线粒体直径的典型细胞为0.5–1μm",
+   "d_pos": 14,
+   "d_neg": 33
+  },
+  {
+   "domain": "biology",
+   "idx": 6,
+   "base": "血红蛋白的成年男性为120–160g/L",
+   "positive": "血红蛋白的成年男性等于120–160g/L",
+   "negative": "神经元静息电位的典型值为-70mV",
+   "d_pos": 15,
+   "d_neg": 37
+  },
+  {
+   "domain": "biology",
+   "idx": 7,
+   "base": "空腹血糖的成人为3.9–6.1mmol/L",
+   "positive": "空腹血糖之成人是3.9–6.1mmol/L",
+   "negative": "动作电位峰值的典型值为30mV",
+   "d_pos": 11,
+   "d_neg": 33
+  },
+  {
+   "domain": "biology",
+   "idx": 8,
+   "base": "动脉血压的成人静息为120/80mmHg",
+   "positive": "动脉血压在成人静息时为120/80mmHg",
+   "negative": "肌纤维长度的成人为1–40mm",
+   "d_pos": 14,
+   "d_neg": 27
+  },
+  {
+   "domain": "biology",
+   "idx": 9,
+   "base": "呼吸频率的成人静息为12–20次/分",
+   "positive": "呼吸频率的成人静息等于12–20次/分",
+   "negative": "肾小球滤过率的成人为125mL/min",
+   "d_pos": 3,
+   "d_neg": 22
+  },
+  {
+   "domain": "biology",
+   "idx": 10,
+   "base": "DNA双螺旋直径的B型为2nm",
+   "positive": "DNA双螺旋直径之B型是2nm",
+   "negative": "胃液pH的空腹为1.5–3.5",
+   "d_pos": 16,
+   "d_neg": 29
+  },
+  {
+   "domain": "biology",
+   "idx": 11,
+   "base": "核糖体沉降系数的真核生物为80S",
+   "positive": "核糖体沉降系数在真核生物时为80S",
+   "negative": "血液pH的动脉血为7.35–7.45",
+   "d_pos": 13,
+   "d_neg": 31
+  },
+  {
+   "domain": "biology",
+   "idx": 12,
+   "base": "线粒体直径的典型细胞为0.5–1μm",
+   "positive": "线粒体直径的典型细胞等于0.5–1μm",
+   "negative": "淋巴细胞比例的成人为20–40%",
+   "d_pos": 13,
+   "d_neg": 35
+  },
+  {
+   "domain": "biology",
+   "idx": 13,
+   "base": "神经元静息电位的典型值为-70mV",
+   "positive": "神经元静息电位之典型值是-70mV",
+   "negative": "中性粒细胞比例的成人为40–75%",
+   "d_pos": 9,
+   "d_neg": 31
+  },
+  {
+   "domain": "biology",
+   "idx": 14,
+   "base": "动作电位峰值的典型值为30mV",
+   "positive": "动作电位峰值在典型值时为30mV",
+   "negative": "单核细胞比例的成人为3–8%",
+   "d_pos": 13,
+   "d_neg": 31
+  },
+  {
+   "domain": "biology",
+   "idx": 15,
+   "base": "肌纤维长度的成人为1–40mm",
+   "positive": "肌纤维长度的成人等于1–40mm",
+   "negative": "嗜酸性粒细胞比例的成人为0.4–8%",
+   "d_pos": 13,
+   "d_neg": 26
+  },
+  {
+   "domain": "biology",
+   "idx": 16,
+   "base": "肾小球滤过率的成人为125mL/min",
+   "positive": "肾小球滤过率之成人是125mL/min",
+   "negative": "网织红细胞比例的成人为0.5–1.5%",
+   "d_pos": 14,
+   "d_neg": 22
+  },
+  {
+   "domain": "biology",
+   "idx": 17,
+   "base": "胃液pH的空腹为1.5–3.5",
+   "positive": "胃液pH在空腹时为1.5–3.5",
+   "negative": "人体正常体温的腋下为36.5–37.2°C",
+   "d_pos": 10,
+   "d_neg": 28
+  },
+  {
+   "domain": "biology",
+   "idx": 18,
+   "base": "血液pH的动脉血为7.35–7.45",
+   "positive": "血液pH的动脉血等于7.35–7.45",
+   "negative": "成人静息心率的安静状态为60–100次/分",
+   "d_pos": 11,
+   "d_neg": 29
+  },
+  {
+   "domain": "biology",
+   "idx": 19,
+   "base": "淋巴细胞比例的成人为20–40%",
+   "positive": "淋巴细胞比例之成人是20–40%",
+   "negative": "人类基因组长度的单倍体为3.1e9bp",
+   "d_pos": 18,
+   "d_neg": 33
+  },
+  {
+   "domain": "biology",
+   "idx": 20,
+   "base": "中性粒细胞比例的成人为40–75%",
+   "positive": "中性粒细胞比例在成人时为40–75%",
+   "negative": "红细胞直径的外周血为7–8μm",
+   "d_pos": 15,
+   "d_neg": 30
+  },
+  {
+   "domain": "biology",
+   "idx": 21,
+   "base": "单核细胞比例的成人为3–8%",
+   "positive": "单核细胞比例的成人等于3–8%",
+   "negative": "白细胞计数的成人为4–10e9个/L",
+   "d_pos": 18,
+   "d_neg": 26
+  },
+  {
+   "domain": "biology",
+   "idx": 22,
+   "base": "嗜酸性粒细胞比例的成人为0.4–8%",
+   "positive": "嗜酸性粒细胞比例之成人是0.4–8%",
+   "negative": "血小板计数的成人为100–300e9个/L",
+   "d_pos": 15,
+   "d_neg": 28
+  },
+  {
+   "domain": "biology",
+   "idx": 23,
+   "base": "网织红细胞比例的成人为0.5–1.5%",
+   "positive": "网织红细胞比例在成人时为0.5–1.5%",
+   "negative": "血红蛋白的成年男性为120–160g/L",
+   "d_pos": 19,
+   "d_neg": 29
+  },
+  {
+   "domain": "chemistry",
+   "idx": 0,
+   "base": "水的摩尔质量的纯水为18.015g/mol",
+   "positive": "水的摩尔质量的纯水等于18.015g/mol",
+   "negative": "硫酸的摩尔质量的标准状态为98.079g/mol",
+   "d_pos": 10,
+   "d_neg": 22
+  },
+  {
+   "domain": "chemistry",
+   "idx": 1,
+   "base": "二氧化碳的摩尔质量的标准状态为44.01g/mol",
+   "positive": "二氧化碳之摩尔质量的标准状态是44.01g/mol",
+   "negative": "盐酸的摩尔质量的标准状态为36.46g/mol",
+   "d_pos": 8,
+   "d_neg": 14
+  },
+  {
+   "domain": "chemistry",
+   "idx": 2,
+   "base": "氧气的摩尔质量的标准状态为31.998g/mol",
+   "positive": "氧气在摩尔质量的标准状态时为31.998g/mol",
+   "negative": "氢氧化钠的摩尔质量的标准状态为39.997g/mol",
+   "d_pos": 12,
+   "d_neg": 13
+  },
+  {
+   "domain": "chemistry",
+   "idx": 3,
+   "base": "氮气的摩尔质量的标准状态为28.014g/mol",
+   "positive": "氮气的摩尔质量的标准状态等于28.014g/mol",
+   "negative": "葡萄糖的摩尔质量的标准状态为180.156g/mol",
+   "d_pos": 12,
+   "d_neg": 18
+  },
+  {
+   "domain": "chemistry",
+   "idx": 4,
+   "base": "氯化钠的摩尔质量的标准状态为58.44g/mol",
+   "positive": "氯化钠之摩尔质量的标准状态是58.44g/mol",
+   "negative": "蔗糖的摩尔质量的标准状态为342.30g/mol",
+   "d_pos": 14,
+   "d_neg": 15
+  },
+  {
+   "domain": "chemistry",
+   "idx": 5,
+   "base": "甲烷的摩尔质量的标准状态为16.04g/mol",
+   "positive": "甲烷在摩尔质量的标准状态时为16.04g/mol",
+   "negative": "乙醇的摩尔质量的标准状态为46.07g/mol",
+   "d_pos": 14,
+   "d_neg": 17
+  },
+  {
+   "domain": "chemistry",
+   "idx": 6,
+   "base": "氨的摩尔质量的标准状态为17.03g/mol",
+   "positive": "氨的摩尔质量的标准状态等于17.03g/mol",
+   "negative": "苯的摩尔质量的标准状态为78.11g/mol",
+   "d_pos": 13,
+   "d_neg": 10
+  },
+  {
+   "domain": "chemistry",
+   "idx": 7,
+   "base": "硫酸的摩尔质量的标准状态为98.079g/mol",
+   "positive": "硫酸之摩尔质量的标准状态是98.079g/mol",
+   "negative": "丙酮的摩尔质量的标准状态为58.08g/mol",
+   "d_pos": 8,
+   "d_neg": 16
+  },
+  {
+   "domain": "chemistry",
+   "idx": 8,
+   "base": "盐酸的摩尔质量的标准状态为36.46g/mol",
+   "positive": "盐酸在摩尔质量的标准状态时为36.46g/mol",
+   "negative": "乙酸的摩尔质量的标准状态为60.052g/mol",
+   "d_pos": 14,
+   "d_neg": 11
+  },
+  {
+   "domain": "chemistry",
+   "idx": 9,
+   "base": "氢氧化钠的摩尔质量的标准状态为39.997g/mol",
+   "positive": "氢氧化钠的摩尔质量的标准状态等于39.997g/mol",
+   "negative": "碳酸钙的摩尔质量的标准状态为100.09g/mol",
+   "d_pos": 9,
+   "d_neg": 18
+  },
+  {
+   "domain": "chemistry",
+   "idx": 10,
+   "base": "葡萄糖的摩尔质量的标准状态为180.156g/mol",
+   "positive": "葡萄糖之摩尔质量的标准状态是180.156g/mol",
+   "negative": "氧化铁的摩尔质量的标准状态为159.69g/mol",
+   "d_pos": 9,
+   "d_neg": 12
+  },
+  {
+   "domain": "chemistry",
+   "idx": 11,
+   "base": "蔗糖的摩尔质量的标准状态为342.30g/mol",
+   "positive": "蔗糖在摩尔质量的标准状态时为342.30g/mol",
+   "negative": "硫酸铜的摩尔质量的标准状态为159.609g/mol",
+   "d_pos": 11,
+   "d_neg": 17
+  },
+  {
+   "domain": "chemistry",
+   "idx": 12,
+   "base": "乙醇的摩尔质量的标准状态为46.07g/mol",
+   "positive": "乙醇的摩尔质量的标准状态等于46.07g/mol",
+   "negative": "硝酸的摩尔质量的标准状态为63.01g/mol",
+   "d_pos": 13,
+   "d_neg": 17
+  },
+  {
+   "domain": "chemistry",
+   "idx": 13,
+   "base": "苯的摩尔质量的标准状态为78.11g/mol",
+   "positive": "苯之摩尔质量的标准状态是78.11g/mol",
+   "negative": "氯化钾的摩尔质量的标准状态为74.551g/mol",
+   "d_pos": 8,
+   "d_neg": 14
+  },
+  {
+   "domain": "chemistry",
+   "idx": 14,
+   "base": "丙酮的摩尔质量的标准状态为58.08g/mol",
+   "positive": "丙酮在摩尔质量的标准状态时为58.08g/mol",
+   "negative": "碳酸钠的摩尔质量的标准状态为105.99g/mol",
+   "d_pos": 9,
+   "d_neg": 19
+  },
+  {
+   "domain": "chemistry",
+   "idx": 15,
+   "base": "乙酸的摩尔质量的标准状态为60.052g/mol",
+   "positive": "乙酸的摩尔质量的标准状态等于60.052g/mol",
+   "negative": "氢氧化钙的摩尔质量的标准状态为74.093g/mol",
+   "d_pos": 9,
+   "d_neg": 14
+  },
+  {
+   "domain": "chemistry",
+   "idx": 16,
+   "base": "碳酸钙的摩尔质量的标准状态为100.09g/mol",
+   "positive": "碳酸钙之摩尔质量的标准状态是100.09g/mol",
+   "negative": "硫酸钠的摩尔质量的标准状态为142.04g/mol",
+   "d_pos": 12,
+   "d_neg": 14
+  },
+  {
+   "domain": "chemistry",
+   "idx": 17,
+   "base": "氧化铁的摩尔质量的标准状态为159.69g/mol",
+   "positive": "氧化铁在摩尔质量的标准状态时为159.69g/mol",
+   "negative": "水的摩尔质量的纯水为18.015g/mol",
+   "d_pos": 15,
+   "d_neg": 20
+  },
+  {
+   "domain": "chemistry",
+   "idx": 18,
+   "base": "硫酸铜的摩尔质量的标准状态为159.609g/mol",
+   "positive": "硫酸铜的摩尔质量的标准状态等于159.609g/mol",
+   "negative": "二氧化碳的摩尔质量的标准状态为44.01g/mol",
+   "d_pos": 7,
+   "d_neg": 18
+  },
+  {
+   "domain": "chemistry",
+   "idx": 19,
+   "base": "硝酸的摩尔质量的标准状态为63.01g/mol",
+   "positive": "硝酸之摩尔质量的标准状态是63.01g/mol",
+   "negative": "氧气的摩尔质量的标准状态为31.998g/mol",
+   "d_pos": 15,
+   "d_neg": 18
+  },
+  {
+   "domain": "chemistry",
+   "idx": 20,
+   "base": "氯化钾的摩尔质量的标准状态为74.551g/mol",
+   "positive": "氯化钾在摩尔质量的标准状态时为74.551g/mol",
+   "negative": "氮气的摩尔质量的标准状态为28.014g/mol",
+   "d_pos": 12,
+   "d_neg": 11
+  },
+  {
+   "domain": "chemistry",
+   "idx": 21,
+   "base": "碳酸钠的摩尔质量的标准状态为105.99g/mol",
+   "positive": "碳酸钠的摩尔质量的标准状态等于105.99g/mol",
+   "negative": "氯化钠的摩尔质量的标准状态为58.44g/mol",
+   "d_pos": 14,
+   "d_neg": 12
+  },
+  {
+   "domain": "chemistry",
+   "idx": 22,
+   "base": "氢氧化钙的摩尔质量的标准状态为74.093g/mol",
+   "positive": "氢氧化钙之摩尔质量的标准状态是74.093g/mol",
+   "negative": "甲烷的摩尔质量的标准状态为16.04g/mol",
+   "d_pos": 11,
+   "d_neg": 24
+  },
+  {
+   "domain": "chemistry",
+   "idx": 23,
+   "base": "硫酸钠的摩尔质量的标准状态为142.04g/mol",
+   "positive": "硫酸钠在摩尔质量的标准状态时为142.04g/mol",
+   "negative": "氨的摩尔质量的标准状态为17.03g/mol",
+   "d_pos": 4,
+   "d_neg": 16
+  },
+  {
+   "domain": "engineering",
+   "idx": 0,
+   "base": "45号钢屈服强度的常温为355MPa",
+   "positive": "45号钢屈服强度的常温等于355MPa",
+   "negative": "铝导电率的20°C为37MS/m",
+   "d_pos": 11,
+   "d_neg": 31
+  },
+  {
+   "domain": "engineering",
+   "idx": 1,
+   "base": "Q235钢屈服强度的常温为235MPa",
+   "positive": "Q235钢屈服强度之常温是235MPa",
+   "negative": "碳纤维抗拉强度的T300为3500MPa",
+   "d_pos": 11,
+   "d_neg": 29
+  },
+  {
+   "domain": "engineering",
+   "idx": 2,
+   "base": "6061铝抗拉强度的T6态为310MPa",
+   "positive": "6061铝抗拉强度在T6态时为310MPa",
+   "negative": "玻璃弹性模量的普通钠钙玻璃为70GPa",
+   "d_pos": 10,
+   "d_neg": 36
+  },
+  {
+   "domain": "engineering",
+   "idx": 3,
+   "base": "304不锈钢抗拉强度的常温为515MPa",
+   "positive": "304不锈钢抗拉强度的常温等于515MPa",
+   "negative": "橡胶弹性模量的丁腈橡胶为0.01GPa",
+   "d_pos": 15,
+   "d_neg": 30
+  },
+  {
+   "domain": "engineering",
+   "idx": 4,
+   "base": "C30混凝土抗压强度的28天为30MPa",
+   "positive": "C30混凝土抗压强度之28天是30MPa",
+   "negative": "水的导热系数的20°C为0.6W/(m·K)",
+   "d_pos": 10,
+   "d_neg": 30
+  },
+  {
+   "domain": "engineering",
+   "idx": 5,
+   "base": "HRB400钢筋屈服强度的常温为400MPa",
+   "positive": "HRB400钢筋屈服强度在常温时为400MPa",
+   "negative": "铜的导热系数的20°C为401W/(m·K)",
+   "d_pos": 7,
+   "d_neg": 25
+  },
+  {
+   "domain": "engineering",
+   "idx": 6,
+   "base": "铜导电率的20°C为58MS/m",
+   "positive": "铜导电率的20°C等于58MS/m",
+   "negative": "铝的导热系数的20°C为237W/(m·K)",
+   "d_pos": 17,
+   "d_neg": 19
+  },
+  {
+   "domain": "engineering",
+   "idx": 7,
+   "base": "铝导电率的20°C为37MS/m",
+   "positive": "铝导电率之20°C是37MS/m",
+   "negative": "钢的导热系数的碳钢为45W/(m·K)",
+   "d_pos": 12,
+   "d_neg": 26
+  },
+  {
+   "domain": "engineering",
+   "idx": 8,
+   "base": "碳纤维抗拉强度的T300为3500MPa",
+   "positive": "碳纤维抗拉强度在T300时为3500MPa",
+   "negative": "空气导热系数的20°C为0.026W/(m·K)",
+   "d_pos": 13,
+   "d_neg": 34
+  },
+  {
+   "domain": "engineering",
+   "idx": 9,
+   "base": "玻璃弹性模量的普通钠钙玻璃为70GPa",
+   "positive": "玻璃弹性模量的普通钠钙玻璃等于70GPa",
+   "negative": "砖的导热系数的普通粘土砖为0.6W/(m·K)",
+   "d_pos": 9,
+   "d_neg": 28
+  },
+  {
+   "domain": "engineering",
+   "idx": 10,
+   "base": "橡胶弹性模量的丁腈橡胶为0.01GPa",
+   "positive": "橡胶弹性模量之丁腈橡胶是0.01GPa",
+   "negative": "木材导热系数的松木为0.15W/(m·K)",
+   "d_pos": 13,
+   "d_neg": 31
+  },
+  {
+   "domain": "engineering",
+   "idx": 11,
+   "base": "水的导热系数的20°C为0.6W/(m·K)",
+   "positive": "水在导热系数的20°C时为0.6W/(m·K)",
+   "negative": "泡沫塑料导热系数的聚苯板为0.03W/(m·K)",
+   "d_pos": 9,
+   "d_neg": 22
+  },
+  {
+   "domain": "engineering",
+   "idx": 12,
+   "base": "铜的导热系数的20°C为401W/(m·K)",
+   "positive": "铜的导热系数的20°C等于401W/(m·K)",
+   "negative": "钛合金密度的TC4为4.43g/cm³",
+   "d_pos": 13,
+   "d_neg": 32
+  },
+  {
+   "domain": "engineering",
+   "idx": 13,
+   "base": "铝的导热系数的20°C为237W/(m·K)",
+   "positive": "铝之导热系数的20°C是237W/(m·K)",
+   "negative": "镁合金密度的AZ91为1.81g/cm³",
+   "d_pos": 12,
+   "d_neg": 31
+  },
+  {
+   "domain": "engineering",
+   "idx": 14,
+   "base": "钢的导热系数的碳钢为45W/(m·K)",
+   "positive": "钢在导热系数的碳钢时为45W/(m·K)",
+   "negative": "ABS塑料密度的注塑级为1.05g/cm³",
+   "d_pos": 11,
+   "d_neg": 28
+  },
+  {
+   "domain": "engineering",
+   "idx": 15,
+   "base": "空气导热系数的20°C为0.026W/(m·K)",
+   "positive": "空气导热系数的20°C等于0.026W/(m·K)",
+   "negative": "环氧树脂密度的固化后为1.2g/cm³",
+   "d_pos": 9,
+   "d_neg": 33
+  },
+  {
+   "domain": "engineering",
+   "idx": 16,
+   "base": "砖的导热系数的普通粘土砖为0.6W/(m·K)",
+   "positive": "砖之导热系数的普通粘土砖是0.6W/(m·K)",
+   "negative": "混凝土密度的普通为2400kg/m³",
+   "d_pos": 15,
+   "d_neg": 25
+  },
+  {
+   "domain": "engineering",
+   "idx": 17,
+   "base": "木材导热系数的松木为0.15W/(m·K)",
+   "positive": "木材导热系数在松木时为0.15W/(m·K)",
+   "negative": "45号钢屈服强度的常温为355MPa",
+   "d_pos": 11,
+   "d_neg": 29
+  },
+  {
+   "domain": "engineering",
+   "idx": 18,
+   "base": "泡沫塑料导热系数的聚苯板为0.03W/(m·K)",
+   "positive": "泡沫塑料导热系数的聚苯板等于0.03W/(m·K)",
+   "negative": "Q235钢屈服强度的常温为235MPa",
+   "d_pos": 9,
+   "d_neg": 31
+  },
+  {
+   "domain": "engineering",
+   "idx": 19,
+   "base": "钛合金密度的TC4为4.43g/cm³",
+   "positive": "钛合金密度之TC4是4.43g/cm³",
+   "negative": "6061铝抗拉强度的T6态为310MPa",
+   "d_pos": 15,
+   "d_neg": 25
+  },
+  {
+   "domain": "engineering",
+   "idx": 20,
+   "base": "镁合金密度的AZ91为1.81g/cm³",
+   "positive": "镁合金密度在AZ91时为1.81g/cm³",
+   "negative": "304不锈钢抗拉强度的常温为515MPa",
+   "d_pos": 14,
+   "d_neg": 32
+  },
+  {
+   "domain": "engineering",
+   "idx": 21,
+   "base": "ABS塑料密度的注塑级为1.05g/cm³",
+   "positive": "ABS塑料密度的注塑级等于1.05g/cm³",
+   "negative": "C30混凝土抗压强度的28天为30MPa",
+   "d_pos": 15,
+   "d_neg": 32
+  },
+  {
+   "domain": "engineering",
+   "idx": 22,
+   "base": "环氧树脂密度的固化后为1.2g/cm³",
+   "positive": "环氧树脂密度之固化后是1.2g/cm³",
+   "negative": "HRB400钢筋屈服强度的常温为400MPa",
+   "d_pos": 17,
+   "d_neg": 29
+  },
+  {
+   "domain": "engineering",
+   "idx": 23,
+   "base": "混凝土密度的普通为2400kg/m³",
+   "positive": "混凝土密度在普通时为2400kg/m³",
+   "negative": "铜导电率的20°C为58MS/m",
+   "d_pos": 9,
+   "d_neg": 30
+  },
+  {
+   "domain": "math",
+   "idx": 0,
+   "base": "圆周率π的精确到五位小数为3.14159",
+   "positive": "圆周率π的精确到五位小数等于3.14159",
+   "negative": "分数1/3的小数表示为0.333333",
+   "d_pos": 10,
+   "d_neg": 25
+  },
+  {
+   "domain": "math",
+   "idx": 1,
+   "base": "自然常数e的精确到五位小数为2.71828",
+   "positive": "自然常数e之精确到五位小数是2.71828",
+   "negative": "分数1/7的小数表示为0.142857",
+   "d_pos": 12,
+   "d_neg": 28
+  },
+  {
+   "domain": "math",
+   "idx": 2,
+   "base": "根号2的精确到五位小数为1.41421",
+   "positive": "根号2在精确到五位小数时为1.41421",
+   "negative": "2的10次方的十进制为1024",
+   "d_pos": 15,
+   "d_neg": 33
+  },
+  {
+   "domain": "math",
+   "idx": 3,
+   "base": "根号3的精确到五位小数为1.73205",
+   "positive": "根号3的精确到五位小数等于1.73205",
+   "negative": "2的20次方的十进制为1048576",
+   "d_pos": 7,
+   "d_neg": 23
+  },
+  {
+   "domain": "math",
+   "idx": 4,
+   "base": "黄金比例φ的精确到五位小数为1.61803",
+   "positive": "黄金比例φ之精确到五位小数是1.61803",
+   "negative": "10的阶乘的十进制为3628800",
+   "d_pos": 15,
+   "d_neg": 23
+  },
+  {
+   "domain": "math",
+   "idx": 5,
+   "base": "自然对数ln2的精确到六位小数为0.693147",
+   "positive": "自然对数ln2在精确到六位小数时为0.693147",
+   "negative": "100以内的素数个数的含100以内为25个",
+   "d_pos": 12,
+   "d_neg": 32
+  },
+  {
+   "domain": "math",
+   "idx": 6,
+   "base": "自然对数ln10的精确到六位小数为2.302585",
+   "positive": "自然对数ln10的精确到六位小数等于2.302585",
+   "negative": "1到100的和的闭区间为5050",
+   "d_pos": 5,
+   "d_neg": 27
+  },
+  {
+   "domain": "math",
+   "idx": 7,
+   "base": "分数1/3的小数表示为0.333333",
+   "positive": "分数1/3之小数表示是0.333333",
+   "negative": "12的正约数个数的包含1和12为6个",
+   "d_pos": 7,
+   "d_neg": 35
+  },
+  {
+   "domain": "math",
+   "idx": 8,
+   "base": "分数1/7的小数表示为0.142857",
+   "positive": "分数1/7在小数表示时为0.142857",
+   "negative": "28的真约数和的完全数为28",
+   "d_pos": 22,
+   "d_neg": 32
+  },
+  {
+   "domain": "math",
+   "idx": 9,
+   "base": "2的10次方的十进制为1024",
+   "positive": "2的10次方的十进制等于1024",
+   "negative": "1729的表示的最小的士数为2^3+12^3",
+   "d_pos": 9,
+   "d_neg": 34
+  },
+  {
+   "domain": "math",
+   "idx": 10,
+   "base": "2的20次方的十进制为1048576",
+   "positive": "2之20次方的十进制是1048576",
+   "negative": "三角形内角和的欧氏几何为180°",
+   "d_pos": 14,
+   "d_neg": 30
+  },
+  {
+   "domain": "math",
+   "idx": 11,
+   "base": "10的阶乘的十进制为3628800",
+   "positive": "10在阶乘的十进制时为3628800",
+   "negative": "正方形对角线长度的边长为1为1.41421",
+   "d_pos": 10,
+   "d_neg": 30
+  },
+  {
+   "domain": "math",
+   "idx": 12,
+   "base": "100以内的素数个数的含100以内为25个",
+   "positive": "100以内的素数个数的含100以内等于25个",
+   "negative": "半径为1的圆面积的精确到五位小数为3.14159",
+   "d_pos": 8,
+   "d_neg": 28
+  },
+  {
+   "domain": "math",
+   "idx": 13,
+   "base": "1到100的和的闭区间为5050",
+   "positive": "1到100之和的闭区间是5050",
+   "negative": "半径为1的球体积的精确到五位小数为4.18879",
+   "d_pos": 13,
+   "d_neg": 41
+  },
+  {
+   "domain": "math",
+   "idx": 14,
+   "base": "12的正约数个数的包含1和12为6个",
+   "positive": "12在正约数个数的包含1和12时为6个",
+   "negative": "正六边形内角的每个内角为120°",
+   "d_pos": 12,
+   "d_neg": 26
+  },
+  {
+   "domain": "math",
+   "idx": 15,
+   "base": "28的真约数和的完全数为28",
+   "positive": "28的真约数和的完全数等于28",
+   "negative": "正十二面体面数的柏拉图立体为12个",
+   "d_pos": 7,
+   "d_neg": 35
+  },
+  {
+   "domain": "math",
+   "idx": 16,
+   "base": "1729的表示的最小的士数为2^3+12^3",
+   "positive": "1729之表示的最小的士数是2^3+12^3",
+   "negative": "正二十面体顶点数的柏拉图立体为12个",
+   "d_pos": 15,
+   "d_neg": 31
+  },
+  {
+   "domain": "math",
+   "idx": 17,
+   "base": "三角形内角和的欧氏几何为180°",
+   "positive": "三角形内角和在欧氏几何时为180°",
+   "negative": "圆周率π的精确到五位小数为3.14159",
+   "d_pos": 12,
+   "d_neg": 21
+  },
+  {
+   "domain": "math",
+   "idx": 18,
+   "base": "正方形对角线长度的边长为1为1.41421",
+   "positive": "正方形对角线长度的边长等于1为1.41421",
+   "negative": "自然常数e的精确到五位小数为2.71828",
+   "d_pos": 10,
+   "d_neg": 33
+  },
+  {
+   "domain": "math",
+   "idx": 19,
+   "base": "半径为1的圆面积的精确到五位小数为3.14159",
+   "positive": "半径是1之圆面积的精确到五位小数为3.14159",
+   "negative": "根号2的精确到五位小数为1.41421",
+   "d_pos": 12,
+   "d_neg": 18
+  },
+  {
+   "domain": "math",
+   "idx": 20,
+   "base": "半径为1的球体积的精确到五位小数为4.18879",
+   "positive": "半径为1在球体积的精确到五位小数时为4.18879",
+   "negative": "根号3的精确到五位小数为1.73205",
+   "d_pos": 5,
+   "d_neg": 29
+  },
+  {
+   "domain": "math",
+   "idx": 21,
+   "base": "正六边形内角的每个内角为120°",
+   "positive": "正六边形内角的每个内角等于120°",
+   "negative": "黄金比例φ的精确到五位小数为1.61803",
+   "d_pos": 9,
+   "d_neg": 25
+  },
+  {
+   "domain": "math",
+   "idx": 22,
+   "base": "正十二面体面数的柏拉图立体为12个",
+   "positive": "正十二面体面数之柏拉图立体是12个",
+   "negative": "自然对数ln2的精确到六位小数为0.693147",
+   "d_pos": 15,
+   "d_neg": 28
+  },
+  {
+   "domain": "math",
+   "idx": 23,
+   "base": "正二十面体顶点数的柏拉图立体为12个",
+   "positive": "正二十面体顶点数在柏拉图立体时为12个",
+   "negative": "自然对数ln10的精确到六位小数为2.302585",
+   "d_pos": 8,
+   "d_neg": 33
+  },
+  {
+   "domain": "physics",
+   "idx": 0,
+   "base": "光速的真空中的值为299792458m/s",
+   "positive": "光速的真空中的值等于299792458m/s",
+   "negative": "金的熔点的标准大气压下为1064°C",
+   "d_pos": 15,
+   "d_neg": 25
+  },
+  {
+   "domain": "physics",
+   "idx": 1,
+   "base": "水的沸点的标准大气压下为100°C",
+   "positive": "水之沸点的标准大气压下是100°C",
+   "negative": "冰的密度的0°C为0.917g/cm³",
+   "d_pos": 13,
+   "d_neg": 24
+  },
+  {
+   "domain": "physics",
+   "idx": 2,
+   "base": "水的凝固点的标准大气压下为0°C",
+   "positive": "水在凝固点的标准大气压下时为0°C",
+   "negative": "声速的空气中20°C为343m/s",
+   "d_pos": 20,
+   "d_neg": 22
+  },
+  {
+   "domain": "physics",
+   "idx": 3,
+   "base": "标准大气压的海平面为101.325kPa",
+   "positive": "标准大气压的海平面等于101.325kPa",
+   "negative": "重力加速度的海平面为9.80665m/s²",
+   "d_pos": 10,
+   "d_neg": 24
+  },
+  {
+   "domain": "physics",
+   "idx": 4,
+   "base": "铁的密度的常温下为7.874g/cm³",
+   "positive": "铁之密度的常温下是7.874g/cm³",
+   "negative": "氢的沸点的标准大气压下为-252.87°C",
+   "d_pos": 12,
+   "d_neg": 32
+  },
+  {
+   "domain": "physics",
+   "idx": 5,
+   "base": "铝的密度的常温下为2.70g/cm³",
+   "positive": "铝在密度的常温下时为2.70g/cm³",
+   "negative": "氧的沸点的标准大气压下为-182.96°C",
+   "d_pos": 12,
+   "d_neg": 33
+  },
+  {
+   "domain": "physics",
+   "idx": 6,
+   "base": "铜的熔点的标准大气压下为1085°C",
+   "positive": "铜的熔点的标准大气压下等于1085°C",
+   "negative": "氮的沸点的标准大气压下为-195.79°C",
+   "d_pos": 11,
+   "d_neg": 23
+  },
+  {
+   "domain": "physics",
+   "idx": 7,
+   "base": "金的熔点的标准大气压下为1064°C",
+   "positive": "金之熔点的标准大气压下是1064°C",
+   "negative": "水的比热容的液态为4.186J/(g·K)",
+   "d_pos": 13,
+   "d_neg": 38
+  },
+  {
+   "domain": "physics",
+   "idx": 8,
+   "base": "冰的密度的0°C为0.917g/cm³",
+   "positive": "冰在密度的0°C时为0.917g/cm³",
+   "negative": "铁的比热容的常温下为0.449J/(g·K)",
+   "d_pos": 17,
+   "d_neg": 29
+  },
+  {
+   "domain": "physics",
+   "idx": 9,
+   "base": "声速的空气中20°C为343m/s",
+   "positive": "声速的空气中20°C等于343m/s",
+   "negative": "铜的电阻率的20°C为1.68e-8Ω·m",
+   "d_pos": 16,
+   "d_neg": 29
+  },
+  {
+   "domain": "physics",
+   "idx": 10,
+   "base": "重力加速度的海平面为9.80665m/s²",
+   "positive": "重力加速度之海平面是9.80665m/s²",
+   "negative": "铝的电阻率的20°C为2.82e-8Ω·m",
+   "d_pos": 17,
+   "d_neg": 17
+  },
+  {
+   "domain": "physics",
+   "idx": 11,
+   "base": "氢的沸点的标准大气压下为-252.87°C",
+   "positive": "氢在沸点的标准大气压下时为-252.87°C",
+   "negative": "汞的密度的常温下为13.534g/cm³",
+   "d_pos": 10,
+   "d_neg": 30
+  },
+  {
+   "domain": "physics",
+   "idx": 12,
+   "base": "氧的沸点的标准大气压下为-182.96°C",
+   "positive": "氧的沸点的标准大气压下等于-182.96°C",
+   "negative": "乙醇的密度的20°C为0.789g/cm³",
+   "d_pos": 13,
+   "d_neg": 25
+  },
+  {
+   "domain": "physics",
+   "idx": 13,
+   "base": "氮的沸点的标准大气压下为-195.79°C",
+   "positive": "氮之沸点的标准大气压下是-195.79°C",
+   "negative": "钛的密度的常温下为4.51g/cm³",
+   "d_pos": 12,
+   "d_neg": 35
+  },
+  {
+   "domain": "physics",
+   "idx": 14,
+   "base": "水的比热容的液态为4.186J/(g·K)",
+   "positive": "水在比热容的液态时为4.186J/(g·K)",
+   "negative": "钨的熔点的标准大气压下为3422°C",
+   "d_pos": 18,
+   "d_neg": 34
+  },
+  {
+   "domain": "physics",
+   "idx": 15,
+   "base": "铁的比热容的常温下为0.449J/(g·K)",
+   "positive": "铁的比热容的常温下等于0.449J/(g·K)",
+   "negative": "铅的熔点的标准大气压下为327.5°C",
+   "d_pos": 9,
+   "d_neg": 36
+  },
+  {
+   "domain": "physics",
+   "idx": 16,
+   "base": "铜的电阻率的20°C为1.68e-8Ω·m",
+   "positive": "铜之电阻率的20°C是1.68e-8Ω·m",
+   "negative": "锡的熔点的标准大气压下为231.9°C",
+   "d_pos": 12,
+   "d_neg": 28
+  },
+  {
+   "domain": "physics",
+   "idx": 17,
+   "base": "铝的电阻率的20°C为2.82e-8Ω·m",
+   "positive": "铝在电阻率的20°C时为2.82e-8Ω·m",
+   "negative": "光速的真空中的值为299792458m/s",
+   "d_pos": 19,
+   "d_neg": 26
+  },
+  {
+   "domain": "physics",
+   "idx": 18,
+   "base": "汞的密度的常温下为13.534g/cm³",
+   "positive": "汞的密度的常温下等于13.534g/cm³",
+   "negative": "水的沸点的标准大气压下为100°C",
+   "d_pos": 13,
+   "d_neg": 28
+  },
+  {
+   "domain": "physics",
+   "idx": 19,
+   "base": "乙醇的密度的20°C为0.789g/cm³",
+   "positive": "乙醇之密度的20°C是0.789g/cm³",
+   "negative": "水的凝固点的标准大气压下为0°C",
+   "d_pos": 16,
+   "d_neg": 21
+  },
+  {
+   "domain": "physics",
+   "idx": 20,
+   "base": "钛的密度的常温下为4.51g/cm³",
+   "positive": "钛在密度的常温下时为4.51g/cm³",
+   "negative": "标准大气压的海平面为101.325kPa",
+   "d_pos": 9,
+   "d_neg": 22
+  },
+  {
+   "domain": "physics",
+   "idx": 21,
+   "base": "钨的熔点的标准大气压下为3422°C",
+   "positive": "钨的熔点的标准大气压下等于3422°C",
+   "negative": "铁的密度的常温下为7.874g/cm³",
+   "d_pos": 7,
+   "d_neg": 26
+  },
+  {
+   "domain": "physics",
+   "idx": 22,
+   "base": "铅的熔点的标准大气压下为327.5°C",
+   "positive": "铅之熔点的标准大气压下是327.5°C",
+   "negative": "铝的密度的常温下为2.70g/cm³",
+   "d_pos": 9,
+   "d_neg": 39
+  },
+  {
+   "domain": "physics",
+   "idx": 23,
+   "base": "锡的熔点的标准大气压下为231.9°C",
+   "positive": "锡在熔点的标准大气压下时为231.9°C",
+   "negative": "铜的熔点的标准大气压下为1085°C",
+   "d_pos": 12,
+   "d_neg": 22
+  }
+ ]
+}

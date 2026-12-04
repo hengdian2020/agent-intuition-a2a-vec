@@ -1,0 +1,32 @@
+diff --git a/svc_edge/bridge.py b/svc_edge/bridge.py
+index 6dfad68..75cc3c1 100644
+--- a/svc_edge/bridge.py
++++ b/svc_edge/bridge.py
+@@ -16,6 +16,15 @@ class EdgeBridge:
+     def _key(tenant_scope: str, case_key: str) -> str:
+         return f"{tenant_scope}|{case_key}"
+ 
++    def _tenant_last_seq(self, tenant_scope: str) -> int:
++        """该 tenant_scope 下已登记的最大 dispatch_seq。"""
++        last = 0
++        for entries in self._journal.values():
++            for entry in entries:
++                if entry.tenant_scope == tenant_scope and entry.dispatch_seq > last:
++                    last = entry.dispatch_seq
++        return last
++
+     def append(self, tenant_scope: str, case_key: str,
+                dispatch_seq: int) -> BridgeEntry:
+         try:
+@@ -28,6 +37,11 @@ class EdgeBridge:
+         prior = self._journal.get(key, [])
+         entry = BridgeEntry(tenant_scope, case_key, dispatch_seq)
+         validate_bridge(entry)
++        case_last = max((e.dispatch_seq for e in prior), default=0)
++        if dispatch_seq <= case_last:
++            raise ValueError("dispatch_seq must increase within case")
++        if dispatch_seq < self._tenant_last_seq(tenant_scope):
++            raise ValueError("dispatch_seq must not regress within tenant scope")
+         prior.append(entry)
+         self._journal[key] = prior
+         return entry

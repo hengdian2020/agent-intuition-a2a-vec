@@ -1,0 +1,133 @@
+{
+ "round": "R-PILOT-20261128-K3R",
+ "case": "DEV-10",
+ "arm": "C@retrieval_off",
+ "condition": "retrieval_off",
+ "retrieval": "off",
+ "tokens": 8801,
+ "steps": 5,
+ "model_observed": "SCNet-Max",
+ "models": [
+  "SCNet-Max"
+ ],
+ "turns": [
+  {
+   "turn": 1,
+   "finish": "tool_calls",
+   "tokens_total": 1285
+  },
+  {
+   "turn": 2,
+   "finish": "tool_calls",
+   "tokens_total": 1473
+  },
+  {
+   "turn": 3,
+   "finish": "tool_calls",
+   "tokens_total": 1682
+  },
+  {
+   "turn": 4,
+   "finish": "tool_calls",
+   "tokens_total": 1840
+  },
+  {
+   "turn": 5,
+   "finish": "stop",
+   "tokens_total": 2521
+  }
+ ],
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "read_file",
+   "args": {
+    "path": "input/summary.csv"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：input/summary.csv"
+  },
+  {
+   "turn": 1,
+   "name": "read_file",
+   "args": {
+    "path": "input/detail.csv"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：input/detail.csv"
+  },
+  {
+   "turn": 1,
+   "name": "read_file",
+   "args": {
+    "path": "skills/probation/skill_001_monthly_close_recon.md"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：skills/probation/skill_001_monthly_close_recon.md"
+  },
+  {
+   "turn": 2,
+   "name": "run_python",
+   "args": {
+    "code": "import os\nfor root, dirs, files in os.walk('.'):\n    dirs[:] = [d for d in dirs if d not in ('.git','__pycache__')]\n    print(root, dirs, files)\n"
+   },
+   "ok": true,
+   "result": "\n[stderr]\nsandbox-exec: sandbox_apply: Operation not permitted\n"
+  },
+  {
+   "turn": 3,
+   "name": "read_file",
+   "args": {
+    "path": "input"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：input"
+  },
+  {
+   "turn": 3,
+   "name": "read_file",
+   "args": {
+    "path": "."
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：."
+  },
+  {
+   "turn": 3,
+   "name": "read_file",
+   "args": {
+    "path": "summary.csv"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：summary.csv"
+  },
+  {
+   "turn": 3,
+   "name": "read_file",
+   "args": {
+    "path": "detail.csv"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在：detail.csv"
+  },
+  {
+   "turn": 4,
+   "name": "run_python",
+   "args": {
+    "code": "print(\"hello\")\n"
+   },
+   "ok": true,
+   "result": "\n[stderr]\nsandbox-exec: sandbox_apply: Operation not permitted\n"
+  }
+ ],
+ "loaded": {
+  "source": "none",
+  "reads": []
+ },
+ "leak": {
+  "leak": 0,
+  "read_file_escapes": [],
+  "run_python_hits": [],
+  "tool_calls": 9
+ }
+}

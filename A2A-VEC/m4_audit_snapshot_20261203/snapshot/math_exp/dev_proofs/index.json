@@ -1,0 +1,182 @@
+{
+ "schema": "math_exp.dev_proofs/1",
+ "created_at": "2026-12-03T01:43:40.623780+00:00",
+ "solver": {
+  "provider": "deepseek",
+  "model": "deepseek/deepseek-v4-flash",
+  "harness": "dsh --profile headless",
+  "model_relation": "heterogeneous channel vs WorkBuddy current tested model (other-side model id not visible locally)",
+  "shared_context": false,
+  "per_problem_fresh_session": true
+ },
+ "proofs": [
+  {
+   "id": "P01",
+   "file": "P01.lean",
+   "solver": "dsh-headless",
+   "provider": "deepseek",
+   "model": "deepseek/deepseek-v4-flash",
+   "session_id": "dsh-headless-20261203-P01",
+   "session_id_source": "local one-shot invocation id; dsh headless exposes no provider session id",
+   "isolation": "fresh process per problem; prompt contains only statement + Mathlib; no shared context",
+   "sha256": "3b857b965d098c94566450b7b5a849b83b80470834bf333ad4cc80eb1b37df2d",
+   "axioms": [
+    "propext"
+   ],
+   "type_ok": true,
+   "status": "proved",
+   "verified_at": "2026-12-03T01:43:40.621640+00:00",
+   "verify_rc": 0,
+   "elapsed_s": 2.849,
+   "verify_json": "verify/P01.json"
+  },
+  {
+   "id": "P02",
+   "file": "P02.lean",
+   "solver": "dsh-headless",
+   "provider": "deepseek",
+   "model": "deepseek/deepseek-v4-flash",
+   "session_id": "dsh-headless-20261203-P02",
+   "session_id_source": "local one-shot invocation id; dsh headless exposes no provider session id",
+   "isolation": "fresh process per problem; prompt contains only statement + Mathlib; no shared context",
+   "sha256": "272e5fe31762df86c4a48a907cdfe72b72e8fd3c10acb7c4365239d2180a4981",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "type_ok": true,
+   "status": "proved",
+   "verified_at": "2026-12-03T01:43:40.622188+00:00",
+   "verify_rc": 0,
+   "elapsed_s": 28.984,
+   "verify_json": "verify/P02.json"
+  },
+  {
+   "id": "P03",
+   "file": "P03.lean",
+   "solver": "dsh-headless",
+   "provider": "deepseek",
+   "model": "deepseek/deepseek-v4-flash",
+   "session_id": "dsh-headless-20261203-P03",
+   "session_id_source": "local one-shot invocation id; dsh headless exposes no provider session id",
+   "isolation": "fresh process per problem; prompt contains only statement + Mathlib; no shared context",
+   "sha256": "a990868601a89a5e83909ce78ff449013a96d9ca8b43ad038270988887876949",
+   "axioms": [
+    "propext"
+   ],
+   "type_ok": true,
+   "status": "proved",
+   "verified_at": "2026-12-03T01:43:40.622561+00:00",
+   "verify_rc": 0,
+   "elapsed_s": 2.984,
+   "verify_json": "verify/P03.json"
+  },
+  {
+   "id": "P04",
+   "file": "P04.lean",
+   "solver": "dsh-headless",
+   "provider": "deepseek",
+   "model": "deepseek/deepseek-v4-flash",
+   "session_id": "dsh-headless-20261203-P04",
+   "session_id_source": "local one-shot invocation id; dsh headless exposes no provider session id",
+   "isolation": "fresh process per problem; prompt contains only statement + Mathlib; no shared context",
+   "sha256": "ffa35d8e076fdf72e86a0621bb0612645984ec88c83db694fca919f7edaef214",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "type_ok": true,
+   "status": "proved",
+   "verified_at": "2026-12-03T01:43:40.622914+00:00",
+   "verify_rc": 0,
+   "elapsed_s": 2.87,
+   "verify_json": "verify/P04.json"
+  },
+  {
+   "id": "P05",
+   "file": "P05.lean",
+   "solver": "dsh-headless",
+   "provider": "deepseek",
+   "model": "deepseek/deepseek-v4-flash",
+   "session_id": "dsh-headless-20261203-P05",
+   "session_id_source": "local one-shot invocation id; dsh headless exposes no provider session id",
+   "isolation": "fresh process per problem; prompt contains only statement + Mathlib; no shared context",
+   "sha256": "e80f56c0d1acff580aa5662c7c611b82eace3a353c42e10b35ff2199c26e0399",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "type_ok": true,
+   "status": "proved",
+   "verified_at": "2026-12-03T01:43:40.623195+00:00",
+   "verify_rc": 0,
+   "elapsed_s": 2.793,
+   "verify_json": "verify/P05.json"
+  },
+  {
+   "id": "P06",
+   "file": "P06.lean",
+   "solver": "dsh-headless",
+   "provider": "deepseek",
+   "model": "deepseek/deepseek-v4-flash",
+   "session_id": "dsh-headless-20261203-P06",
+   "session_id_source": "local one-shot invocation id; dsh headless exposes no provider session id",
+   "isolation": "fresh process per problem; prompt contains only statement + Mathlib; no shared context",
+   "sha256": "6a369fa7664fa832c8643575c33d32dc781479b60a08da36d995738eff67238f",
+   "axioms": [],
+   "type_ok": true,
+   "status": "proved",
+   "verified_at": "2026-12-03T01:43:40.623390+00:00",
+   "verify_rc": 0,
+   "elapsed_s": 2.726,
+   "verify_json": "verify/P06.json"
+  },
+  {
+   "id": "P07",
+   "file": "P07.lean",
+   "solver": "dsh-headless",
+   "provider": "deepseek",
+   "model": "deepseek/deepseek-v4-flash",
+   "session_id": "dsh-headless-20261203-P07",
+   "session_id_source": "local one-shot invocation id; dsh headless exposes no provider session id",
+   "isolation": "fresh process per problem; prompt contains only statement + Mathlib; no shared context",
+   "sha256": "519730621fe594005c0083372290d4c7303ef2928f689701ab7d98b7f1db4889",
+   "axioms": [
+    "propext"
+   ],
+   "type_ok": true,
+   "status": "proved",
+   "verified_at": "2026-12-03T01:43:40.623586+00:00",
+   "verify_rc": 0,
+   "elapsed_s": 2.588,
+   "verify_json": "verify/P07.json"
+  },
+  {
+   "id": "P08",
+   "file": "P08.lean",
+   "solver": "dsh-headless",
+   "provider": "deepseek",
+   "model": "deepseek/deepseek-v4-flash",
+   "session_id": "dsh-headless-20261203-P08",
+   "session_id_source": "local one-shot invocation id; dsh headless exposes no provider session id",
+   "isolation": "fresh process per problem; prompt contains only statement + Mathlib; no shared context",
+   "sha256": "84da1a49c6fdc935d9cf89369c132dd35d76659eb3e7670e88cf308e3adf9f2b",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "type_ok": true,
+   "status": "proved",
+   "verified_at": "2026-12-03T01:43:40.623774+00:00",
+   "verify_rc": 0,
+   "elapsed_s": 2.726,
+   "verify_json": "verify/P08.json"
+  }
+ ],
+ "unsolved": [],
+ "degraded": []
+}

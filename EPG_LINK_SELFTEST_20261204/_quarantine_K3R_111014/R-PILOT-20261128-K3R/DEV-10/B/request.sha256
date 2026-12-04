@@ -1,0 +1,6 @@
+request_sha256=dc33a23ebb98e4ce378293af1d3563a32668415f17bbd007a12cdd1ece59a9ef
+template_sha256=cb9e7c4d57ccfed28d178a7548273cfd7fdd512160503bbb1c7e9b50c48c1ed6
+inject_sha256=91a8a2eaf0a87acd5c3d07bc24514e433952d9d16ac0c1c9e0f23edf8cebc743
+case_id=DEV-10
+arm=B
+inject_mode=B

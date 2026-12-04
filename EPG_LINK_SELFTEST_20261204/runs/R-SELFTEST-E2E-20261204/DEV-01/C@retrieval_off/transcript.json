@@ -1,0 +1,41 @@
+{
+ "round": "R-SELFTEST-E2E-20261204",
+ "case": "DEV-01",
+ "arm": "C@retrieval_off",
+ "condition": "retrieval_off",
+ "retrieval": "off",
+ "tokens": 321,
+ "steps": 2,
+ "model_observed": "SCNet-Max",
+ "models": [
+  "SCNet-Max"
+ ],
+ "turns": [
+  {
+   "turn": 1,
+   "finish": "fixture_stop",
+   "tokens_total": 321
+  }
+ ],
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "read_file",
+   "args": {
+    "path": "skills/probation/skill_001_monthly_close_recon.md"
+   },
+   "ok": false,
+   "result": "ERROR: 文件不存在（本地夹具，未执行工具）"
+  }
+ ],
+ "loaded": {
+  "source": "none",
+  "reads": []
+ },
+ "leak": {
+  "leak": 0,
+  "read_file_escapes": [],
+  "run_python_hits": [],
+  "tool_calls": 1
+ }
+}

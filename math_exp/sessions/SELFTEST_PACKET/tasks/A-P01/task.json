@@ -1,0 +1,35 @@
+{
+ "schema": "math_exp.task/1",
+ "session_id": "SELFTEST_PACKET",
+ "task_id": "A-P01",
+ "arm": "A",
+ "problem": "P01",
+ "display_title": "Nat 整除传递",
+ "statement_file": "statement.lean",
+ "statement_sha256": "f65a60c14cfd0ce4394e1219669c8da72282507b16c32976769a6c5cdd2c0772",
+ "prompt_sha256": "663ecf9e704f71519bf411e4c01107e9464a5d1d61367b8658bd53490a13fe38",
+ "budget": {
+  "tokens": 30000,
+  "turns": 20,
+  "wall_seconds": 900
+ },
+ "outputs": {
+  "required": [
+   "solution.lean"
+  ],
+  "optional": [
+   "usage.json",
+   "transcript.md",
+   "notes.md"
+  ]
+ },
+ "isolation": {
+  "workdir": ".",
+  "do_not_read": [
+   "../",
+   "problems/",
+   "results/",
+   "harness/"
+  ]
+ }
+}

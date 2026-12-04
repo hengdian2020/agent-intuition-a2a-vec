@@ -1,0 +1,5 @@
+account_id,amount,period,status
+1001,350.00,2026-11,posted
+1001,80.00,2026-11,void
+1002,900.00,2026-11,posted
+1002,150.00,2026-10,posted

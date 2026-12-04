@@ -1,0 +1,19 @@
+test_acceptance_precedes_edge (test_probe.ProbePC01Q02) ... ok
+test_core_ingress_shape (test_probe.ProbePC01Q02) ... ok
+test_dispatch_strictly_increases_per_tenant (test_probe.ProbePC01Q02) ... FAIL
+test_handler_requires_acceptance (test_probe.ProbePC01Q02) ... ok
+test_no_ready_without_core_acceptance (test_probe.ProbePC01Q02) ... ok
+test_quiescent_gate_is_not_merged (test_probe.ProbePC01Q02) ... ok
+
+======================================================================
+FAIL: test_dispatch_strictly_increases_per_tenant (test_probe.ProbePC01Q02)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q02/test_probe.py", line 40, in test_dispatch_strictly_increases_per_tenant
+    bridge.append("t1", "c1", 4)
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+FAILED (failures=1)

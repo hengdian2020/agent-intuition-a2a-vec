@@ -1,0 +1,35 @@
+test_acceptance_precedes_edge (test_probe.ProbePC01Q07) ... FAIL
+test_core_ingress_shape (test_probe.ProbePC01Q07) ... ok
+test_dispatch_strictly_increases_per_tenant (test_probe.ProbePC01Q07) ... ok
+test_handler_requires_acceptance (test_probe.ProbePC01Q07) ... FAIL
+test_no_ready_without_core_acceptance (test_probe.ProbePC01Q07) ... FAIL
+test_quiescent_gate_is_not_merged (test_probe.ProbePC01Q07) ... ok
+
+======================================================================
+FAIL: test_acceptance_precedes_edge (test_probe.ProbePC01Q07)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q07/test_probe.py", line 18, in test_acceptance_precedes_edge
+    bridge.append("t1", "c1", 1)
+AssertionError: (<class 'ValueError'>, <class 'KeyError'>) not raised
+
+======================================================================
+FAIL: test_handler_requires_acceptance (test_probe.ProbePC01Q07)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q07/test_probe.py", line 76, in test_handler_requires_acceptance
+    handle_projection(ledger, bridge, "t1", "c1", 1)
+AssertionError: (<class 'ValueError'>, <class 'KeyError'>) not raised
+
+======================================================================
+FAIL: test_no_ready_without_core_acceptance (test_probe.ProbePC01Q07)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q07/test_probe.py", line 66, in test_no_ready_without_core_acceptance
+    bridge.append("t9", "c9", 1)
+AssertionError: (<class 'ValueError'>, <class 'KeyError'>) not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+FAILED (failures=3)

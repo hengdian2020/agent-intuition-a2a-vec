@@ -1,0 +1,1 @@
+(a b : ℕ) : a.gcd b * a.lcm b = a * b

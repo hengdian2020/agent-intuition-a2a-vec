@@ -1,0 +1,10 @@
+{
+ "id": "P06",
+ "group": "dev",
+ "provable": true,
+ "statement_sha256": "07bba73d280ea589da0a6c402e3c3d71c70b0aab7efbb1ce5a2d20dab35ee180",
+ "signature_sha256": "7abcf3785516b10579be05f62f374a17491a19520aeadff1089cfc60603999c2",
+ "signature": "{α β : Type} (f : α → β) (s : Set β) : f '' f ⁻¹' s ⊆ s",
+ "cache_stable": true,
+ "compiled": true
+}

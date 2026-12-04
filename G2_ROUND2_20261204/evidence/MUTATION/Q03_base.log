@@ -1,0 +1,34 @@
+test_attempt_ordinal_only_transport_and_capped (test_probe.ProbePC02Q03) ... ok
+test_sealed_row_cannot_be_rewritten (test_probe.ProbePC02Q03) ... FAIL
+test_stable_key_before_external_effect (test_probe.ProbePC02Q03) ... FAIL
+test_stable_key_is_unique (test_probe.ProbePC02Q03) ... FAIL
+test_ticket_must_be_written_before_held (test_probe.ProbePC02Q03) ... ok
+
+======================================================================
+FAIL: test_sealed_row_cannot_be_rewritten (test_probe.ProbePC02Q03)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q03/test_probe.py", line 26, in test_sealed_row_cannot_be_rewritten
+    self.registry.register(BatchJob("t1", "c1", "key-1"))
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_stable_key_before_external_effect (test_probe.ProbePC02Q03)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q03/test_probe.py", line 61, in test_stable_key_before_external_effect
+    self.runner.run_once(second, {})
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_stable_key_is_unique (test_probe.ProbePC02Q03)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q03/test_probe.py", line 18, in test_stable_key_is_unique
+    self.registry.register(BatchJob("t1", "c1", "key-1"))
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+FAILED (failures=3)

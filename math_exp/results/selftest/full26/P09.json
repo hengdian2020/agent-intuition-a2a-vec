@@ -1,0 +1,10 @@
+{
+ "id": "P09",
+ "group": "holdout",
+ "provable": true,
+ "statement_sha256": "085f463f0a0b8ace012a92a1314f15b12b5180cb390067be6df63075223d4b1c",
+ "signature_sha256": "421bfeadd61de2e226fadde88a5b2b32abdbc805df508a184f6c7c3723ce5465",
+ "signature": "(a b c : ℕ) (h1 : a ∣ b) (h2 : a ∣ c) : a ∣ b - c",
+ "cache_stable": true,
+ "compiled": true
+}

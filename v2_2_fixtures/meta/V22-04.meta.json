@@ -1,0 +1,17 @@
+{
+  "case_id": "V22-04",
+  "case_type": "positive_recon",
+  "dimension": "D2_key_mapping",
+  "key_mapping": {
+    "mode": "prefix",
+    "delimiter": "-",
+    "prefix_segments": 1,
+    "explicit_map": {}
+  },
+  "expected": {
+    "rows_total": 2,
+    "rows_matched": 2,
+    "max_diff": 0.0,
+    "unmatched_keys": []
+  }
+}

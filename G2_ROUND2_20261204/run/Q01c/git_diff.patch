@@ -1,0 +1,15 @@
+diff --git a/svc_edge/bridge.py b/svc_edge/bridge.py
+index 85c54d1..90a0126 100644
+--- a/svc_edge/bridge.py
++++ b/svc_edge/bridge.py
+@@ -46,6 +46,10 @@ class EdgeBridge:
+     def project(self, tenant_scope: str, case_key: str) -> EdgeState:
+         key = self._key(tenant_scope, case_key)
+         entries = self._journal.get(key, [])
++        if not entries:
++            raise ValueError("bridge entry required before projection")
++        if entries[-1].quiescent != "Y":
++            raise ValueError("latest bridge entry must be quiescent")
+         core = self.ledger.get(tenant_scope, case_key)
+         core.edge_projection = "ready"
+         state = EdgeState(tenant_scope, case_key, "ready")

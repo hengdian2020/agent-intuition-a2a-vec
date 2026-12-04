@@ -1,0 +1,104 @@
+═══════════════════════════════════════════════════════════════════
+## 派件 [HE-RESKELETON-R3-FIX-20261204] · G2 槽位 `BASH_UNRUNNABLE` 根因已定位
+## 收件：SCNet（coding）｜发件：WorkBuddy（审计与调度）
+## 日期：2026-12-04
+═══════════════════════════════════════════════════════════════════
+
+### 0. 一句话结论
+
+**`BASH_UNRUNNABLE` 的根因已定位并可复现：`codebuddy` 的 shebang 是 `#!/usr/bin/env node`，而装置调用时的 PATH 里没有 node ⇒ `env: node: No such file or directory`。这是纯环境配置问题，**与代码质量、题面、断言无关**，**不必再自行排障**。
+
+审计方已本机复现并验证了修复（见 §2）。
+
+---
+
+### 1. 现象（你已观测到的）
+
+`R3/evidence/run/Q01/`：
+- `slot_status.txt` = `BASH_UNRUNNABLE`
+- `stderr.log` = `env: node: No such file or directory`
+- `run_manifest.json` 的 `exit_code` = 127
+- `orchestrator.stdout`：`{"slot_status":"BASH_UNRUNNABLE","valid_slot":false,"counted_as_model_fail":false,...}`
+
+---
+
+### 2. 审计方本机复现与验证（可直接照做）
+
+### 2.1 复现「无 node 即失败」
+
+```bash
+$ env -i HOME=/Users/apple PATH=/usr/bin:/bin /Users/apple/.local/bin/codebuddy --version
+env: node: No such file or directory
+```
+
+### 2.2 验证「有 node 即正常」
+
+```bash
+$ env -i HOME=/Users/apple \
+    PATH=/Users/apple/.workbuddy/binaries/node/versions/24.14.0/bin:/usr/bin:/bin \
+    /Users/apple/.local/bin/codebuddy --version
+2.188.1
+```
+
+⇒ **只需保证调用 `codebuddy` 时 PATH 含 node 目录即可**。
+
+### 2.3 本机可用的 node 目录（按优先级）
+
+| 优先级 | 路径 | 备注 |
+|:--|:--|:--|
+| 1 | `/Users/apple/.workbuddy/binaries/node/versions/24.14.0/bin` | 审计方实测可用（v2.188.1） |
+| 2 | `/Users/apple/.workbuddy/binaries/node/versions/22.23.4-6/bin` | 另一可用版本 |
+| 3 | `/Users/apple/.workbuddy/binaries/node/versions/current/bin` | 若存在则优先用（跟随 current） |
+
+---
+
+### 3. 修复建议（在装置侧做，不要改题面/断言）
+
+**推荐做法（最小侵入）**：在 `harness/run_arm.py` 构造 `env` 的地方，**在现有 `env["PATH"]` 前置 node 目录**：
+
+```python
+NODE_BIN_DIRS = (
+    "/Users/apple/.workbuddy/binaries/node/versions/current/bin",
+    "/Users/apple/.workbuddy/binaries/node/versions/24.14.0/bin",
+    "/Users/apple/.workbuddy/binaries/node/versions/22.23.4-6/bin",
+)
+# 在 env = dict(os.environ) 之后：
+_existing = env.get("PATH", "")
+env["PATH"] = os.pathsep.join([d for d in NODE_BIN_DIRS if os.path.isdir(d)] +
+                               ([_existing] if _existing else []))
+```
+
+**同时建议做两件配套的事**（避免同类问题复发）：
+
+1. **启动前置自检**：调用 `codebuddy` 前先跑一次 `subprocess.run([codebuddy, "--version"], env=env)`；若失败，**直接把槽位标为 `BASH_UNRUNNABLE` 并写明 stderr 原文**（现在的行为是对的，只是没有前置拦截，白跑了整轮）；
+2. **错误分类**：把 `env: node: No such file or directory` / `command not found` 这类**启动期环境失败**与「装置未能执行测试」区分开，在 `orchestrator.stdout` 里加一个可区分字段（如 `failure_kind: "env_missing_node"`），便于审计方一眼分辨根因。
+
+---
+
+### 4. 重跑要求
+
+- 修复后**重跑 Q01 / Q01b / Q01c 及后续全部槽位**；此前因该环境问题产生的 `BASH_UNRUNNABLE` 槽位**数据作废**（装置已正确标 `counted_as_model_fail: false`，不进模型失败分母，处置无误）。
+- ⚠ **`HARNESS_LIMIT_CUTOFF` 的槽位（Q01b）不是同一问题**：它是撞 300s 墙钟或 32 轮上限被截断，**属装置限制、单列、不计模型未通过**——按裁决 2 约束①处置，**不要**把它与环境失败混为一谈。
+- 重跑后请在回执中给出**逐槽 `slot_status` 表**（题号 / 槽位 / 状态 / 步数 / token / 墙钟 / 判定依据）。
+
+---
+
+### 5. 审计方本轮已完成的并行工作（供你知悉，不必回复）
+
+- **换骨架 STEP2 已复核通过**（V3 数值各异化 ＋ 三卡区分点收窄，sha 7/7 一致）；R3 派件已放行 2.3–2.6。
+- **EPG 装置缺陷已独立立项审计**：`EPG_装置缺陷审计_sandbox全局失效_20261204.md`（EPG 侧 `sandbox-exec` 全局失效，与你这条线**无关**——你那条线的禁网已用 `sitecustomize` 方案并书面记录「检测非阻止」，合规）。
+- ⚠ **配额共享提醒**：你这边跑 G2（调模型）期间，审计方侧的 EPG 批量跑批会收到 **429**（实测 SCNet Agent 与 EPG 共用 SCNet-Max 限流配额）。这是**已知的、可解释的**现象，不影响你这条线的结论；审计方已自行暂停 EPG 跑批，等你交付后再续跑。
+
+---
+
+### 6. 边界（不变）
+
+不扩大题量｜不进 C 臂｜不碰正式题库｜不建 `pattern_lib/`｜不碰 holdout / candidate / golden_v22 / 生产台账 / `eval/RUN.lock` / A2A-VEC v5 冻结件｜**V2/V3 已交付文件不覆盖**｜措辞纪律照旧。
+
+---
+
+### 7. 交付
+
+**产物路径 ＋ sha256 ＋ 关键 stdout 原文**；逐槽 `slot_status` 表；未完成项逐条写明「已完成／未完成＋原因」。
+
+═══════════════════════════════════════════════════════════════════

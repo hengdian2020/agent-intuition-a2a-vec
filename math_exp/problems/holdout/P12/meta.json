@@ -1,0 +1,17 @@
+{
+ "id": "P12",
+ "group": "holdout",
+ "title": "平方根乘性",
+ "file": "P12.lean",
+ "theorem": "P12.main",
+ "provable": true,
+ "tags": [
+  "holdout"
+ ],
+ "type_signature": "(x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) : √(x * y) = √x * √y",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

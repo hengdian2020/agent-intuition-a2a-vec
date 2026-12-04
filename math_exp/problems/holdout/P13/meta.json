@@ -1,0 +1,17 @@
+{
+ "id": "P13",
+ "group": "holdout",
+ "title": "和的次数上界",
+ "file": "P13.lean",
+ "theorem": "P13.main",
+ "provable": true,
+ "tags": [
+  "holdout"
+ ],
+ "type_signature": "(p q : Polynomial ℤ) : (p + q).degree ≤ max p.degree q.degree",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "id": "P17",
+ "group": "holdout",
+ "title": "同余的可加性",
+ "file": "P17.lean",
+ "theorem": "P17.main",
+ "provable": true,
+ "tags": [
+  "holdout"
+ ],
+ "type_signature": "main (a b c d n : ℕ) (h1 : a ≡ b [MOD n]) (h2 : c ≡ d [MOD n]) : a + c ≡ b + d [MOD n]",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

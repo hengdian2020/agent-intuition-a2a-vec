@@ -1,0 +1,1 @@
+(p q : Polynomial ℤ) : (p + q).degree ≤ max p.degree q.degree

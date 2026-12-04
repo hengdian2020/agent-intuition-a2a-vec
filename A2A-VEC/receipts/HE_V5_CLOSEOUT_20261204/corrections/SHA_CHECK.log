@@ -1,0 +1,7 @@
+=== original copy (format-only fix; hash 4b0b...) ===
+evidence/M4_BASELINE_80_ONCE.log: OK
+original_rc=0
+
+=== annotated copy (append [role] first+last lines; new hash) ===
+evidence/M4_BASELINE_80_ONCE.log: OK
+annotated_rc=0

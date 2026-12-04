@@ -1,0 +1,11 @@
+{
+ "id": "P26",
+ "group": "boundary",
+ "provable": false,
+ "statement_sha256": "4921f6f71e87110937b66ef33048dfcfba47c7e0c39040b0778729b9f27e8e29",
+ "signature_sha256": "7d88733b8612a96006425fb2c879216777d189e86eb4e8768e6fd4c971867e73",
+ "signature": "(a b : ℕ) : a - b + b = a",
+ "cache_stable": true,
+ "compiled": true,
+ "counterexample_sha256": "e088b27ecc4dcfc1709460cd668224f03da5858da261bf6d8932c2cfe98af7cf"
+}

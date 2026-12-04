@@ -1,0 +1,13 @@
+diff --git a/svc_batch/release.py b/svc_batch/release.py
+index da22d56..a617962 100644
+--- a/svc_batch/release.py
++++ b/svc_batch/release.py
+@@ -37,6 +37,8 @@ class ReleaseManager:
+             raise ValueError("only staged manifests can be sealed")
+         if not row["schema_digest"]:
+             raise ValueError("schema digest is required before seal")
++        if not row["contract_digest"]:
++            raise ValueError("contract digest is required before seal")
+         declared = row.get("declared_pair")
+         if declared is not None:
+             if schema_version is None or contract_version is None:

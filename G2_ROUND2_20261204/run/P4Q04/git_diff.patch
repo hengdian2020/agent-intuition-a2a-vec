@@ -1,0 +1,17 @@
+diff --git a/svc_batch/runner.py b/svc_batch/runner.py
+index a7e3448..18b037c 100644
+--- a/svc_batch/runner.py
++++ b/svc_batch/runner.py
+@@ -17,10 +17,10 @@ class BatchRunner:
+     def hold_with_ticket(self, job: BatchJob, ticket: QuarantineTicket) -> None:
+         if job.job_state != "ready":
+             raise ValueError("only ready jobs can be held")
+-        self.tickets[ticket.ticket_key] = ticket
+-        job.job_state = "held"
+         if not ticket.freeze_reason or not ticket.evidence_ref:
+             raise ValueError("ticket requires reason and evidence")
++        self.tickets[ticket.ticket_key] = ticket
++        job.job_state = "held"
+ 
+     def record_failure(self, job: BatchJob, failure_class: str) -> None:
+         if failure_class == "transport":

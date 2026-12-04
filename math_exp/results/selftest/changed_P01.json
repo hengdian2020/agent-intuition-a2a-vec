@@ -1,0 +1,23 @@
+{
+ "problem": "P01",
+ "group": "dev",
+ "provable": true,
+ "rc": 1,
+ "timeout": null,
+ "timed_out": false,
+ "elapsed_s": 2.568,
+ "signature_expected": "(a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c",
+ "signature_got": "(a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c",
+ "signature_match": true,
+ "axioms": [
+  "sorryAx"
+ ],
+ "axioms_parsed": true,
+ "axioms_ok": false,
+ "reasons": [
+  "lean rc=1"
+ ],
+ "stdout_tail": "/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/sub_P01_tx_wltmu.lean:6:4: error: Type mismatch\n  h1\nhas type\n  a ∣ b\nbut is expected to have type\n  a ∣ c\nP01.main (a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c\n'P01.main' depends on axioms: [sorryAx]",
+ "stderr_tail": "",
+ "status": "failed"
+}

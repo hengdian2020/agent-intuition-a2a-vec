@@ -1,0 +1,17 @@
+{
+ "id": "P07",
+ "group": "dev",
+ "title": "列表反转对合",
+ "file": "P07.lean",
+ "theorem": "P07.main",
+ "provable": true,
+ "tags": [
+  "dev"
+ ],
+ "type_signature": "{α : Type} (l : List α) : l.reverse.reverse = l",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

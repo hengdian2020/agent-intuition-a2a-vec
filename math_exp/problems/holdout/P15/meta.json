@@ -1,0 +1,17 @@
+{
+ "id": "P15",
+ "group": "holdout",
+ "title": "map 的复合律",
+ "file": "P15.lean",
+ "theorem": "P15.main",
+ "provable": true,
+ "tags": [
+  "holdout"
+ ],
+ "type_signature": "{α β γ : Type} (l : List α) (f : α → β) (g : β → γ) : List.map g (List.map f l) = List.map (g ∘ f) l",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

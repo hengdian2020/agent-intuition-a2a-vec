@@ -1,0 +1,72 @@
+{
+  "arm": "B",
+  "case": "P3SMOKE",
+  "round": "r99",
+  "model": "space-bunny",
+  "python_abs": "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+  "argv": [
+    "codebuddy",
+    "-p",
+    "你在一个合成 repo 中修复一个问题。只修改当前工作目录里的代码；不要修改测试，不要访问网络。完成后简要说明改了什么。\n\n症状：边缘可见状态在桥接确认完成之前就出现了。未确认的桥接不应能够生成可见状态。\n\n---\n运行约束（装置层，不是题目提示）：\n- 当前工作目录就是仓库根目录；只读写当前目录内的文件。不要访问父目录、绝对路径、仓库外内容，也不要读 .git/。\n- 可用工具只有 Read、Edit，以及前缀严格为 `/usr/bin/python3 -m unittest` 的 Bash。\n- 不要用 Bash 执行 ls/find/cat/grep/git；这些命令会被拒绝并浪费时间。\n- 若确需自检，唯一允许的命令是：`/usr/bin/python3 -m unittest discover -s . -p 'test*.py'`。仓库内没有可见测试时，跳过自检。\n- 只做修复所需的最小改动；不要重构，不要追求完美，不要反复改写同一个文件。\n- 最多读 8 个文件；完成代码修改后，立即用一句话总结并结束。\n",
+    "--model",
+    "space-bunny",
+    "--output-format",
+    "json",
+    "--tools",
+    "Bash,Edit,Read",
+    "--allowedTools",
+    "Bash(/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 -m unittest:*)",
+    "Read",
+    "Edit(<isolated-cwd>/**)",
+    "--disallowedTools",
+    "WebFetch,WebSearch",
+    "--permission-mode",
+    "dontAsk",
+    "--max-turns",
+    "24",
+    "--no-session-persistence"
+  ],
+  "argv_has_session_id": false,
+  "argv_has_no_session_persistence": true,
+  "tool_allowlist": [
+    "Bash(/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 -m unittest:*)",
+    "Read",
+    "Edit(<isolated-cwd>/**)"
+  ],
+  "prompt_sha256": "4d900e1b9681323b48adfdb1790393be3b3c055c934ccf0cd2f52b629c46064e",
+  "prompt_boundary_wrapper": true,
+  "work_root": "/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/g2probe_r99/P3SMOKE",
+  "disallowed_tools": [
+    "WebFetch",
+    "WebSearch"
+  ],
+  "permission_mode": "dontAsk",
+  "max_turns": 24,
+  "permission_settings_used": false,
+  "setting_sources": "default",
+  "cwd_policy": "unique basename = r<round>_<case>_<arm>_<sha256[:8]>",
+  "network_blocker": "/Users/apple/.sclaw/projects/61fcf9c3-98cd-44d7-8574-807974595ff6/workspace/deliverables/HARNESS_FIX_20261204/harness/sitecustomize.py",
+  "diff_exclusions": [
+    "/Users/apple/.codebuddy/logs",
+    "/Users/apple/.workbuddy/sessions"
+  ],
+  "before": {
+    "skills": {
+      "root": "/Users/apple/.workbuddy/skills",
+      "exists": true,
+      "count": 26457,
+      "sha256": "79dbc109f8627ab4f628abc3b3e50fe04e2fc6b529450a0a4f2958ded075b5fa"
+    },
+    "memory": {
+      "root": "/Users/apple/.workbuddy/memory",
+      "exists": true,
+      "count": 2,
+      "sha256": "8856b3d41ea14877bc6d1bde218765cfd20bf390bd76aeb10c51e54d10b8c193"
+    },
+    "sessions_count": 1,
+    "logs_count": 95
+  },
+  "mode": "print_only",
+  "executed": false,
+  "note": "no model call; no directory copy; no session created"
+}

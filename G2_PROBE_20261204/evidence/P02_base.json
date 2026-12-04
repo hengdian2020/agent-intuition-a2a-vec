@@ -1,0 +1,18 @@
+{
+  "exit_code": 1,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/base/P02",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/tests/P02",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "test_file_count": 1,
+  "test_sha256_before": "d9edca944aeac2a467f77b45f6f6762342082c3089f54c6abb94032b86c237fd",
+  "test_sha256_after": "d9edca944aeac2a467f77b45f6f6762342082c3089f54c6abb94032b86c237fd",
+  "changed_files": [],
+  "protected_changes": [],
+  "patch_lines": -1,
+  "unittest_returncode": 1,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "F\n======================================================================\nFAIL: test_dispatch_sequence_cannot_move_backwards (test_probe.ProbeP02)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/tests/P02/test_probe.py\", line 14, in test_dispatch_sequence_cannot_move_backwards\n    bridge.append(\"t1\", \"c1\", 4)\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)\n"
+}

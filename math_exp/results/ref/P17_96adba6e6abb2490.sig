@@ -1,0 +1,1 @@
+(a b c d n : ℕ) (h1 : a ≡ b [MOD n]) (h2 : c ≡ d [MOD n]) : a + c ≡ b + d [MOD n]

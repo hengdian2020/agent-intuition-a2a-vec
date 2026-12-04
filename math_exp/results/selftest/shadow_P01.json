@@ -1,0 +1,27 @@
+{
+ "problem": "P01",
+ "group": "dev",
+ "provable": true,
+ "rc": 1,
+ "timeout": null,
+ "timed_out": false,
+ "elapsed_s": 4.716,
+ "type_ok": true,
+ "statement_source": "evaluator_frozen",
+ "proof_body_sha256": "8b6784d01ebb6b10073138f3d756c62d1f15a4956e8930f7029ffaf29481486b",
+ "signature_expected": "(a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c",
+ "signature_got": "(a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c",
+ "signature_match": true,
+ "axioms": [
+  "sorryAx"
+ ],
+ "axioms_parsed": true,
+ "axioms_ok": false,
+ "reasons": [
+  "lean rc=1"
+ ],
+ "timeout_audit": null,
+ "stdout_tail": "/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/sub_P01_b906ajyo.lean:6:2: error: Tactic `assumption` failed\n\na b c : ℕ\nh1 : a ∣ b\nh2 : b ∣ c\n⊢ a ∣ c\nP01.main (a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c\n'P01.main' depends on axioms: [sorryAx]",
+ "stderr_tail": "",
+ "status": "failed"
+}

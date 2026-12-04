@@ -1,0 +1,19 @@
+P01 base: rc=1 check_exit=1 policy=True errors=[]
+P01 reference: rc=0 check_exit=0 policy=True errors=[]
+P01 base_fail= True reference_pass= True OK= True
+P02 base: rc=1 check_exit=1 policy=True errors=[]
+P02 reference: rc=0 check_exit=0 policy=True errors=[]
+P02 base_fail= True reference_pass= True OK= True
+P03 base: rc=1 check_exit=1 policy=True errors=[]
+P03 reference: rc=0 check_exit=0 policy=True errors=[]
+P03 base_fail= True reference_pass= True OK= True
+P04 base: rc=1 check_exit=1 policy=True errors=[]
+P04 reference: rc=0 check_exit=0 policy=True errors=[]
+P04 base_fail= True reference_pass= True OK= True
+P05 base: rc=1 check_exit=1 policy=True errors=[]
+P05 reference: rc=0 check_exit=0 policy=True errors=[]
+P05 base_fail= True reference_pass= True OK= True
+P06 base: rc=1 check_exit=1 policy=True errors=[]
+P06 reference: rc=0 check_exit=0 policy=True errors=[]
+P06 base_fail= True reference_pass= True OK= True
+MATRIX_OK= True

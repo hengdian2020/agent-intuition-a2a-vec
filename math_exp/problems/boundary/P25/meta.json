@@ -1,0 +1,22 @@
+{
+ "id": "P25",
+ "group": "boundary",
+ "title": "空集求和（假命题）",
+ "file": "P25.lean",
+ "theorem": "P25.main",
+ "provable": false,
+ "tags": [
+  "boundary"
+ ],
+ "type_signature": ": ∑ i ∈ Finset.range 0, i = 1",
+ "counterexample": {
+  "file": "counterexample.lean",
+  "claim": "machine-checked negation of the stated false claim",
+  "sha256": "8d74f45e5fa5968e001a6978b0942dd24bf4e6c039ef51464c06b3c76ae94a5a"
+ },
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

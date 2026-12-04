@@ -1,0 +1,4 @@
+'smoke_add_zero' depends on axioms: [propext]
+real 22.47
+user 1.12
+sys 3.31

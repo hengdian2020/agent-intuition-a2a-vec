@@ -1,0 +1,19 @@
+{
+ "round": "R-SELFTEST-E2E-20261204",
+ "case": "DEV-01",
+ "arm": "C@retrieval_off",
+ "retrieval": "off",
+ "leak": 0,
+ "read_file_escapes": [],
+ "run_python_hits": [],
+ "tool_calls": 1,
+ "sandbox": "none",
+ "skills_dir_exists": false,
+ "manifest_match": "na",
+ "manifest_files_ok": "na",
+ "unexpected_files": [],
+ "meta_files": [],
+ "skills_variants": [],
+ "read_failures": 1,
+ "retrieval_off_effective": true
+}

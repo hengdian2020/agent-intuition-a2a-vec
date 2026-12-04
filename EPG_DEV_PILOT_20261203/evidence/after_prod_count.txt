@@ -1,0 +1,1 @@
+       4 /Users/apple/.sclaw/workspace/agent_sop/logs/skill_events.jsonl

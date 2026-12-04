@@ -1,0 +1,27 @@
+{
+ "problem": "P08",
+ "group": "dev",
+ "provable": true,
+ "rc": 0,
+ "timeout": null,
+ "timed_out": false,
+ "elapsed_s": 2.726,
+ "type_ok": true,
+ "statement_source": "evaluator_frozen",
+ "proof_body_sha256": "ec93dd1dd9da0ac7db88619e985b22fbc41125f37cb3d8b02d18e6c2d99408d1",
+ "signature_expected": "(a b : ℕ) : a.gcd b * a.lcm b = a * b",
+ "signature_got": "(a b : ℕ) : a.gcd b * a.lcm b = a * b",
+ "signature_match": true,
+ "axioms": [
+  "propext",
+  "Classical.choice",
+  "Quot.sound"
+ ],
+ "axioms_parsed": true,
+ "axioms_ok": true,
+ "reasons": [],
+ "timeout_audit": null,
+ "stdout_tail": "P08.main (a b : ℕ) : a.gcd b * a.lcm b = a * b\n'P08.main' depends on axioms: [propext, Classical.choice, Quot.sound]",
+ "stderr_tail": "",
+ "status": "proved"
+}

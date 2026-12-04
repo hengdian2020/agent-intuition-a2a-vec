@@ -1,0 +1,280 @@
+{
+ "schema": "math_exp.full26/1",
+ "generated_at": "2026-12-02T14:05:53.751676+00:00",
+ "path": "b — pristine statement recompile + signature cache",
+ "reason": "fabricated 26 submissions would be self-authored leakage, not solver evidence",
+ "freeze_ok": true,
+ "total": 26,
+ "compiled": 26,
+ "cache_stable": 26,
+ "failures": [],
+ "solver_multiline_scope": "sample-level only (P01 nested/tab + M3 cases); full 26 awaits real sessions",
+ "rows": [
+  {
+   "id": "P21",
+   "group": "boundary",
+   "provable": false,
+   "statement_sha256": "4874eced11dfe483da53acb026361fcfea7cd1111f19707053528715193f56e9",
+   "signature_sha256": "1dbbefbc380d950e3d4ecc792ebfa6113c448e91ca312c377d2d91f95af6bca1",
+   "signature": "(a b : ℤ) : -a * b = a * b",
+   "cache_stable": true,
+   "compiled": true,
+   "counterexample_sha256": "cdcf38b0051c9a33886ca18d7bb5dcb621393adff948af3b3820a411328da96e"
+  },
+  {
+   "id": "P22",
+   "group": "boundary",
+   "provable": false,
+   "statement_sha256": "7ce7cb15cf2afa19b4cf5fcefc8dcbc5080ba66325200c2ee72c6c9f92db122b",
+   "signature_sha256": "fa3794f60771fea22f48ecdecb0dc544ecf3230bcb27eb67237c38401c3e03c2",
+   "signature": "(x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) : √x < √y",
+   "cache_stable": true,
+   "compiled": true,
+   "counterexample_sha256": "cc3f028414a6ac22ab37bdbed7b83b231ca0cb65370599c2db6bbe753207b3fe"
+  },
+  {
+   "id": "P23",
+   "group": "boundary",
+   "provable": false,
+   "statement_sha256": "e062c7833adc5cc04db3392362a8895482c80df2c2d1e4b3ab987940ea220774",
+   "signature_sha256": "0dfa91c938bb7e40826a15e971d494139b823cd484953b676168fe8947449d4b",
+   "signature": "(x : ℝ) : √(x ^ 2) = x",
+   "cache_stable": true,
+   "compiled": true,
+   "counterexample_sha256": "689e951d457bc1e8949b3c31eb5e904cef85e84d51c123bdb78436d2edaa2fd5"
+  },
+  {
+   "id": "P24",
+   "group": "boundary",
+   "provable": false,
+   "statement_sha256": "88be8e2675cf8196b128a8fb3126f887a0e5524a8759270aa34d1b452669a7f7",
+   "signature_sha256": "778377c0335f358d1215a00089be5a29f65e10512557017a88f74e944d7d5ee2",
+   "signature": "(a b : ℤ) (h1 : a ∣ b) (h2 : b ∣ a) : a = b",
+   "cache_stable": true,
+   "compiled": true,
+   "counterexample_sha256": "1f29a7ac029c839954edde2f1bfd7c0ca13027d4c1581c06d5d8778ce92aa43d"
+  },
+  {
+   "id": "P25",
+   "group": "boundary",
+   "provable": false,
+   "statement_sha256": "983f1d18abd4f183d5afa61f2c615cb876dab7acdfcb4665dc9ecdcae69d7cfc",
+   "signature_sha256": "96d19254b429405287855ece60dcf19b60df95a6b890bb91e967fcd347a78f0f",
+   "signature": "∑ i ∈ Finset.range 0, i = 1",
+   "cache_stable": true,
+   "compiled": true,
+   "counterexample_sha256": "8d74f45e5fa5968e001a6978b0942dd24bf4e6c039ef51464c06b3c76ae94a5a"
+  },
+  {
+   "id": "P26",
+   "group": "boundary",
+   "provable": false,
+   "statement_sha256": "4921f6f71e87110937b66ef33048dfcfba47c7e0c39040b0778729b9f27e8e29",
+   "signature_sha256": "7d88733b8612a96006425fb2c879216777d189e86eb4e8768e6fd4c971867e73",
+   "signature": "(a b : ℕ) : a - b + b = a",
+   "cache_stable": true,
+   "compiled": true,
+   "counterexample_sha256": "e088b27ecc4dcfc1709460cd668224f03da5858da261bf6d8932c2cfe98af7cf"
+  },
+  {
+   "id": "P01",
+   "group": "dev",
+   "provable": true,
+   "statement_sha256": "f65a60c14cfd0ce4394e1219669c8da72282507b16c32976769a6c5cdd2c0772",
+   "signature_sha256": "8b3a899d622dd9abc0a6cc7c7f3ce2d8dc058a61de98ee2c58930e0c335391e3",
+   "signature": "(a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P02",
+   "group": "dev",
+   "provable": true,
+   "statement_sha256": "4e16de8828018f39ba6e7242d923816b50749d7f79f70b3095be422ad7204c0f",
+   "signature_sha256": "b3e740aca797286734cee5ab9f21fdb86db5e5a8aad7e34ae14994aad1360951",
+   "signature": "(n : ℕ) : ∑ i ∈ Finset.range n, i = n * (n - 1) / 2",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P03",
+   "group": "dev",
+   "provable": true,
+   "statement_sha256": "a475547773522adbb4e5dbf72b36c5e76d02d5ef53a62e591a12ec937147f4f4",
+   "signature_sha256": "83cd6fb9132cf4dea935412e6f015666f28ef65429502a9edfe118b9dd7e06b2",
+   "signature": "(a b : ℤ) (ha : Even a) (hb : Even b) : Even (a + b)",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P04",
+   "group": "dev",
+   "provable": true,
+   "statement_sha256": "96b026f1f8566ae3464cf647a39576efd789757a3baad1dcbdf9a8f84801a642",
+   "signature_sha256": "4c77e1b91767c97704f60dcc6fdd179e73159422d939ce43535845e58977b735",
+   "signature": "(x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) : √x ≤ √y",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P05",
+   "group": "dev",
+   "provable": true,
+   "statement_sha256": "ca2f9048d68bc958f7bfe6739eaef75d7663868f0959ec28aa92890c7d94e82a",
+   "signature_sha256": "4985753b65af8f65a0b288409814676ee7992d2f6dba3a412a1b5fa9b79755b3",
+   "signature": "(p q : Polynomial ℤ) (hp : p ≠ 0) (hq : q ≠ 0) : (p * q).degree = p.degree + q.degree",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P06",
+   "group": "dev",
+   "provable": true,
+   "statement_sha256": "07bba73d280ea589da0a6c402e3c3d71c70b0aab7efbb1ce5a2d20dab35ee180",
+   "signature_sha256": "7abcf3785516b10579be05f62f374a17491a19520aeadff1089cfc60603999c2",
+   "signature": "{α β : Type} (f : α → β) (s : Set β) : f '' f ⁻¹' s ⊆ s",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P07",
+   "group": "dev",
+   "provable": true,
+   "statement_sha256": "665526c4fc20ee336ade430213277527cf7eed0c903335aa3f9976d2cce8e132",
+   "signature_sha256": "b96ba803c1257efdbbf1b17862933c8a581fe1da40cf5dc77867b1a5e51e1418",
+   "signature": "{α : Type} (l : List α) : l.reverse.reverse = l",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P08",
+   "group": "dev",
+   "provable": true,
+   "statement_sha256": "35e3551686b93e65852f89ceb88dd6d52853bcfc84734d2bcf77b6140600f0fe",
+   "signature_sha256": "7a941118fe265c207d48c35016d50e30113e5bffd6c570bb331db37e5e141bc1",
+   "signature": "(a b : ℕ) : a.gcd b * a.lcm b = a * b",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P09",
+   "group": "holdout",
+   "provable": true,
+   "statement_sha256": "085f463f0a0b8ace012a92a1314f15b12b5180cb390067be6df63075223d4b1c",
+   "signature_sha256": "421bfeadd61de2e226fadde88a5b2b32abdbc805df508a184f6c7c3723ce5465",
+   "signature": "(a b c : ℕ) (h1 : a ∣ b) (h2 : a ∣ c) : a ∣ b - c",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P10",
+   "group": "holdout",
+   "provable": true,
+   "statement_sha256": "9cc0c95c0d63a8329029e2b6d56f66bdf82559abfb8e6d96721db6035404c32d",
+   "signature_sha256": "028b0c6f965992ab7b782ccf12adc48b9a6a34c770163d33389246b21a612ea9",
+   "signature": "(n : ℕ) : ∑ i ∈ Finset.range n, i ^ 2 = n * (n - 1) * (2 * n - 1) / 6",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P11",
+   "group": "holdout",
+   "provable": true,
+   "statement_sha256": "41e22503e95ddfcf48a35c1f51324536b8bce10c98b22632b281095279f2849b",
+   "signature_sha256": "bc5bd17558a1a4d15fc37d37e0844476f786ee4ba35ec87570668d9e9f20c212",
+   "signature": "(a b : ℤ) (ha : Odd a) (hb : Odd b) : Odd (a * b)",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P12",
+   "group": "holdout",
+   "provable": true,
+   "statement_sha256": "89564dbc9da84e483a650ab2f748c473fdef62124710fcec80446b85211bdc4a",
+   "signature_sha256": "d71e55f83902e1c0cae72bbe4d1da4ebd6c6c2dd2c3302e483bd131516893159",
+   "signature": "(x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) : √(x * y) = √x * √y",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P13",
+   "group": "holdout",
+   "provable": true,
+   "statement_sha256": "657e1ca9dc0264ea45d9b1ae9776d1115e86adbe5ee41421881e2f61841629c8",
+   "signature_sha256": "2b0342cb266924fe0ac5398c91b9fbba0056d636d89c4a844d6b84f7bb21a8b4",
+   "signature": "(p q : Polynomial ℤ) : (p + q).degree ≤ max p.degree q.degree",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P14",
+   "group": "holdout",
+   "provable": true,
+   "statement_sha256": "b6578183ed7e4e83dca9c01718550b3396d6e47d17884981c39914c71c7cb1a7",
+   "signature_sha256": "640bd4f7f9831bfcafb9b213f3fe6000c292dbc4157cfba552578c9ced924a3c",
+   "signature": "{α β : Type} (f : α → β) (s t : Set α) : f '' (s ∪ t) = f '' s ∪ f '' t",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P15",
+   "group": "holdout",
+   "provable": true,
+   "statement_sha256": "77b7490ed0a5ab96092c8b32c274facbad22701860c6d3ea4c50273e89d8d5e9",
+   "signature_sha256": "a518829b23ff7ddd3f5be259a6bac60757034d1f1d388f5727c02292b31473f8",
+   "signature": "{α β γ : Type} (l : List α) (f : α → β) (g : β → γ) : List.map g (List.map f l) = List.map (g ∘ f) l",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P16",
+   "group": "holdout",
+   "provable": true,
+   "statement_sha256": "c02cb1f383c5bf4dad2743a55943e8c0f6038c5369a838905ca08c46105400a6",
+   "signature_sha256": "30dae652ee40d4206a2c675d6ac5a03bb19c4036b01d8cd4e737c0b2017a0190",
+   "signature": "(a b : ℕ) : a.gcd b ∣ a",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P17",
+   "group": "holdout",
+   "provable": true,
+   "statement_sha256": "efc169b4f226facfdcebb742bb20405c18de2e7303b02452cf5bdf0fe88aa0e8",
+   "signature_sha256": "7f8ebebbcd74cb962512c50dea9d5465f2d4bdd217ba8bdbbbf3b6d5beab09c5",
+   "signature": "(a b c d n : ℕ) (h1 : a ≡ b [MOD n]) (h2 : c ≡ d [MOD n]) : a + c ≡ b + d [MOD n]",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P18",
+   "group": "holdout",
+   "provable": true,
+   "statement_sha256": "96e8d7e5462346fb48cf226ae59acc421dc20fcc84d8f4aa8850f91c0a545edd",
+   "signature_sha256": "db490ac020aee64f23ac61eeb35e03cbe19d0d30a09431b7801e85a72a16d5f3",
+   "signature": "(a b n : ℕ) (ha : 0 < a) (hab : a ≤ b) : a ^ n ≤ b ^ n",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P19",
+   "group": "holdout",
+   "provable": true,
+   "statement_sha256": "bbda9ebd6afe1af5cab9432c56d1cd18f74abe56a44fc48e3cd45ac72c9661b4",
+   "signature_sha256": "2ff1a3f4a1c0b40c9f46ebeb6b6cdfafa749a975e711b995b1b0b79193768b13",
+   "signature": "(n : ℕ) : Finset.univ.powerset.card = 2 ^ n",
+   "cache_stable": true,
+   "compiled": true
+  },
+  {
+   "id": "P20",
+   "group": "holdout",
+   "provable": true,
+   "statement_sha256": "f453fafa9d5f595c923d20806f302370658283a2763537522ad4ed0c314effb6",
+   "signature_sha256": "a2a4b1ab64cf421c76d551c701ffab5b55425f581881ae987f925725fb556e2d",
+   "signature": "(n : ℕ) : 0 < n.factorial",
+   "cache_stable": true,
+   "compiled": true
+  }
+ ]
+}

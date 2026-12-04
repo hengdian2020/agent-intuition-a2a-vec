@@ -1,0 +1,17 @@
+{
+ "id": "P20",
+ "group": "holdout",
+ "title": "阶乘正性",
+ "file": "P20.lean",
+ "theorem": "P20.main",
+ "provable": true,
+ "tags": [
+  "holdout"
+ ],
+ "type_signature": "main (n : ℕ) : 0 < n.factorial",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

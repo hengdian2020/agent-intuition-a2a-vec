@@ -1,0 +1,6 @@
+info: downloading https://releases.lean-lang.org/lean4/v4.37.0-rc1/lean-4.37.0-rc1-darwin_aarch64.tar.zst
+info: installing /Users/apple/.elan/toolchains/leanprover--lean4---v4.37.0-rc1
+Lake version 5.0.0-src+0b77e12 (Lean version 4.37.0-rc1)
+real 138.17
+user 4.61
+sys 5.02

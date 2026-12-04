@@ -1,0 +1,19 @@
+test_both_digests_required (test_probe.ProbePC03Q08) ... ok
+test_phase_gate_not_skipped (test_probe.ProbePC03Q08) ... ok
+test_reverted_cannot_activate (test_probe.ProbePC03Q08) ... ok
+test_same_key_cannot_be_active_twice (test_probe.ProbePC03Q08) ... ok
+test_snapshot_preserved_on_revert (test_probe.ProbePC03Q08) ... ok
+test_version_pair_is_checked (test_probe.ProbePC03Q08) ... FAIL
+
+======================================================================
+FAIL: test_version_pair_is_checked (test_probe.ProbePC03Q08)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q08/test_probe.py", line 47, in test_version_pair_is_checked
+    self.manager.seal("m1", "2", "1")
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+FAILED (failures=1)

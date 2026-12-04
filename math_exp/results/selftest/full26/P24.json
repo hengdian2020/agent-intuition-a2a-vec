@@ -1,0 +1,11 @@
+{
+ "id": "P24",
+ "group": "boundary",
+ "provable": false,
+ "statement_sha256": "88be8e2675cf8196b128a8fb3126f887a0e5524a8759270aa34d1b452669a7f7",
+ "signature_sha256": "778377c0335f358d1215a00089be5a29f65e10512557017a88f74e944d7d5ee2",
+ "signature": "(a b : ℤ) (h1 : a ∣ b) (h2 : b ∣ a) : a = b",
+ "cache_stable": true,
+ "compiled": true,
+ "counterexample_sha256": "1f29a7ac029c839954edde2f1bfd7c0ca13027d4c1581c06d5d8778ce92aa43d"
+}

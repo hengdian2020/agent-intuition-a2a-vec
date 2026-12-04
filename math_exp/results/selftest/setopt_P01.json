@@ -1,0 +1,10 @@
+{
+ "problem": "P01",
+ "status": "blocked",
+ "reasons": [
+  "banned token: set_option"
+ ],
+ "provable": true,
+ "elapsed_s": 0.001,
+ "timed_out": false
+}

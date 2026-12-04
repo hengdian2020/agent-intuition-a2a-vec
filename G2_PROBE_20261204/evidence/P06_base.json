@@ -1,0 +1,18 @@
+{
+  "exit_code": 1,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/base/P06",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/tests/P06",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "test_file_count": 1,
+  "test_sha256_before": "c3bd45ee23e5057f9b02e44b2bdeca5fe19689902d05adeafad3023c07415097",
+  "test_sha256_after": "c3bd45ee23e5057f9b02e44b2bdeca5fe19689902d05adeafad3023c07415097",
+  "changed_files": [],
+  "protected_changes": [],
+  "patch_lines": -1,
+  "unittest_returncode": 1,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "F\n======================================================================\nFAIL: test_seal_requires_both_digests (test_probe.ProbeP06)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/tests/P06/test_probe.py\", line 10, in test_seal_requires_both_digests\n    manager.seal(\"m1\")\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)\n"
+}

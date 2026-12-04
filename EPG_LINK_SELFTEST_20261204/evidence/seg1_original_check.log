@@ -1,0 +1,7 @@
+=== original pilot: 48 inputs vs golden_dev ===
+checked 48 bad 0
+order_lines=48
+order_sha=149ae3aa39c501dfe1aa52d7d12f3d183de23def388418ae3b680e14ae02fb28
+instrument_sha=6c480c86a79973d3fbef45d2b03283eeb782b8473fb911fb49b8db9c013394b9
+prompt_sha=f7cf61fcf21ad6eaf0c23674eecfe6ea312ff27849061bc20ef33fc20dab2d19
+pilot_ledger_lines=0

@@ -1,0 +1,14 @@
+diff --git a/svc_batch/release.py b/svc_batch/release.py
+index 9f0db84..ded99bd 100644
+--- a/svc_batch/release.py
++++ b/svc_batch/release.py
+@@ -23,7 +23,8 @@ class ReleaseManager:
+             "contract_version": None,
+         }
+         self._rows[manifest_key] = row
+-        return dict(row)
++        # 返回活行本身，调用方持有的清单句柄才能跟随 sealed/active 等阶段变更
++        return row
+ 
+     def _row(self, manifest_key: str) -> dict:
+         if manifest_key not in self._rows:

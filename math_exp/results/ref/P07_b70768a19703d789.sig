@@ -1,0 +1,1 @@
+{α : Type} (l : List α) : l.reverse.reverse = l

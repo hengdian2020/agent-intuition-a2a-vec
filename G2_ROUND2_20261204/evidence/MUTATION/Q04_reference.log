@@ -1,0 +1,10 @@
+test_attempt_ordinal_only_transport_and_capped (test_probe.ProbePC02Q04) ... ok
+test_sealed_row_cannot_be_rewritten (test_probe.ProbePC02Q04) ... ok
+test_stable_key_before_external_effect (test_probe.ProbePC02Q04) ... ok
+test_stable_key_is_unique (test_probe.ProbePC02Q04) ... ok
+test_ticket_must_be_written_before_held (test_probe.ProbePC02Q04) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK

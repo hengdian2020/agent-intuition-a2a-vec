@@ -1,0 +1,2 @@
+[prepare_inputs] cases=12 arms=4 dirs=48 all_match=True
+[prepare_inputs] manifest=/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/evidence/input_manifest.json

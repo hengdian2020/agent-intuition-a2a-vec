@@ -1,0 +1,10 @@
+{
+ "id": "P01",
+ "group": "dev",
+ "provable": true,
+ "statement_sha256": "f65a60c14cfd0ce4394e1219669c8da72282507b16c32976769a6c5cdd2c0772",
+ "signature_sha256": "8b3a899d622dd9abc0a6cc7c7f3ce2d8dc058a61de98ee2c58930e0c335391e3",
+ "signature": "(a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c",
+ "cache_stable": true,
+ "compiled": true
+}

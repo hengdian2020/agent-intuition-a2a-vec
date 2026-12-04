@@ -1,0 +1,10 @@
+case	slot	cwd	hidden_rc	note
+Q01	Q01h	/private/tmp/g2r3_work3/rG2R3_Q01_B_a1327e07	0	
+Q02	FINAL_Q02	/private/tmp/g2r3_batch/rG2R3_Q02_B_934a467a	0	
+Q03	FINAL_Q03	/private/tmp/g2r3_batch/rG2R3_Q03_B_3836a658	0	
+Q04	FINAL_Q04	/private/tmp/g2r3_batch/rG2R3_Q04_B_e371e07d	0	
+Q05	FINAL_Q05	/private/tmp/g2r3_batch/rG2R3_Q05_B_29f86ddd	0	
+Q06	FINAL_Q06	/private/tmp/g2r3_batch/rG2R3_Q06_B_294c3a17	0	
+Q07	RETRY_Q07	/private/tmp/g2r3_retry_Q07/rG2R3_Q07_B_4b666885	1	
+Q08	FINAL_Q08	/private/tmp/g2r3_batch/rG2R3_Q08_B_d7a38e9b	0	
+Q07	DEF2_Q07_RUN	/private/tmp/g2r3_def2_q07/rG2R3_Q07_B_4b666885	0	(hidden_after_cutoff; CUTOFF)

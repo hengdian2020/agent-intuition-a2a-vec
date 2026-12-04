@@ -1,0 +1,2 @@
+889007324f171b89d17e3612c839377c384f4d67026f264f7c453020bc921768  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN.lock
+245d48b9c4b68b93f60bcce7afbcc500f9315bf4aaf07902d0c68bb356b5a671  /Users/apple/.sclaw/workspace/agent_sop/logs/skill_events.jsonl

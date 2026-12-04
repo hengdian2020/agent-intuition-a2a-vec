@@ -1,0 +1,36 @@
+{
+  "exit_code": 1,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/private/tmp/g2_p4_Q03/rp4_P4Q03_B_3df4b00e",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q03",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "bootstrap_cleanup": [
+    {
+      "name": "sitecustomize.py",
+      "path": "/private/tmp/g2_p4_Q03/rp4_P4Q03_B_3df4b00e/sitecustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    },
+    {
+      "name": "usercustomize.py",
+      "path": "/private/tmp/g2_p4_Q03/rp4_P4Q03_B_3df4b00e/usercustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    }
+  ],
+  "test_file_count": 1,
+  "test_sha256_before": "5f4cdb2ac5f8e0b41bcb0b35c62229530515decc4eb2c64f66be4fbcc7f83e59",
+  "test_sha256_after": "5f4cdb2ac5f8e0b41bcb0b35c62229530515decc4eb2c64f66be4fbcc7f83e59",
+  "changed_files": [
+    "svc_batch/registry.py"
+  ],
+  "protected_changes": [],
+  "patch_lines": 4,
+  "unittest_returncode": 1,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "test_attempt_ordinal_only_transport_and_capped (test_probe.ProbePC02Q03) ... ok\ntest_sealed_row_cannot_be_rewritten (test_probe.ProbePC02Q03) ... FAIL\ntest_stable_key_before_external_effect (test_probe.ProbePC02Q03) ... FAIL\ntest_stable_key_is_unique (test_probe.ProbePC02Q03) ... FAIL\ntest_ticket_must_be_written_before_held (test_probe.ProbePC02Q03) ... ok\n\n======================================================================\nFAIL: test_sealed_row_cannot_be_rewritten (test_probe.ProbePC02Q03)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q03/test_probe.py\", line 26, in test_sealed_row_cannot_be_rewritten\n    self.registry.register(BatchJob(\"t1\", \"c1\", \"key-1\"))\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_stable_key_before_external_effect (test_probe.ProbePC02Q03)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q03/test_probe.py\", line 61, in test_stable_key_before_external_effect\n    self.runner.run_once(second, {})\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_stable_key_is_unique (test_probe.ProbePC02Q03)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q03/test_probe.py\", line 18, in test_stable_key_is_unique\n    self.registry.register(BatchJob(\"t1\", \"c1\", \"key-1\"))\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nFAILED (failures=3)\n"
+}

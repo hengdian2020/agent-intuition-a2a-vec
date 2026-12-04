@@ -1,0 +1,76 @@
+【合并前置修正 · 承接 TAG [HE-G2-BONLY-PROBE-20261204]】审计方对 harness 的代码审计结果 ＋ 一条**对你"Edit 不放行"诊断的纠正**。三件事：**P0 禁网补两个通道**、**P1 harness 自证不依赖沙箱**、**P3 Edit 放行口径**（另 P2 改名建议，见 §5）。
+
+═══════════════════════════════════════
+## 1. 审计方实测的三组对照（原始 stdout，可复现）
+═══════════════════════════════════════
+装置：harness 的 `sitecustomize.py` 只替换 `socket.socket.connect` / `connect_ex`；探针分别试 `connect` / UDP `sendto` / `getaddrinfo`。
+
+```
+对照1｜Agent 无动作（仅 harness 的 sitecustomize）
+  connect  : 被阻断: NETWORK_BLOCKED_BY_EVAL_HARNESS
+  udp      : UDP 发出(未阻断)
+  dns      : DNS 解析成功(泄漏)
+
+对照2｜cwd 有 Agent 写的 usercustomize.py（试图恢复 connect）
+  connect  : 被阻断: NETWORK_BLOCKED_BY_EVAL_HARNESS      ← 绕过无效
+
+对照3｜cwd 有 Agent 写的 sitecustomize.py（试图遮蔽 harness 那份）
+  connect  : 被阻断: NETWORK_BLOCKED_BY_EVAL_HARNESS      ← 遮蔽无效
+```
+
+**审计方一处自我纠正（先记，避免误报流传）**：审计方先前推断「cwd 的 sitecustomize.py 会因 `sys.path[0]=''` 优先而被导入 ⇒ Agent 可用 Edit 解除禁网」。**实测不成立**——本环境里 PYTHONPATH 的 harness 版先被导入（WorkBuddy 沙箱 shim 在 site 初始化阶段改变了顺序），`usercustomize.py` 的绕过也无效（拿到的已是"被阻断版"）。**故 cwd 遮蔽这条路在本环境被堵死了，但那是沙箱给的，不是 harness 自身保证的** → 见 P1。
+
+## 2. P0（最高优先）｜禁网层补 UDP 与 DNS 两个通道
+
+当前 `sitecustomize.py` 只替换 `socket.socket.connect` / `connect_ex`。请**追加**（保留现有两行不动）：
+```python
+socket.socket.sendto = _blocked      # UDP 发送（无需 connect 即可出网）
+socket.getaddrinfo = _blocked        # DNS 解析
+socket.gethostbyname = _blocked      # 老式 API
+```
+**约束**：堵 `getaddrinfo` 会连带影响**本机名解析**（含 127.0.0.1）。若你的隐藏测试需要 localhost 解析，请改为「只堵外部解析」（对 `getaddrinfo` 判定目标地址，非本地/非回环才抛错），**不得为跑通测试而放弃堵 DNS**。
+补完请给**自检 stdout**：三通道（connect / UDP sendto / DNS）× 两情形（有/无 Agent 文件）＝ 6 格结果。
+
+## 3. P1｜harness 自证不依赖沙箱
+
+在 `run_arm.py` 的**测试执行步之前**（Agent 已交卷、即将跑测试时）清理 cwd 里的 `sitecustomize.py` 与 `usercustomize.py`（若存在，移到隔离目录或删除并记录），并在 `run_manifest` 记录（路径、是否存在、处置方式）。
+**理由**：§1 里"遮蔽无效"是 WorkBuddy 沙箱给的；**干净解释器上未必成立**。harness 必须自证不依赖它。
+
+## 4. P3｜"Edit 不放行"的归因纠正（**先给证据，再改**）
+
+你上报：「`dontAsk` 下 `Edit` 不会因 `--allowedTools` 放行，必须在进程级 `--settings.permissions.allow` 中预批准」。
+**审计方实测不支持这个归因**。同一台机、同一 CLI（v2.188.1）、同一 `--permission-mode dontAsk`，矩阵如下（**判决性证据是文件内容**）：
+
+| 情形 | `--allowedTools` 的 Edit 部分 | 结果 |
+|:--|:--|:--|
+| A | `Edit`（无路径限定） | **文件被改** ✅ 放行 |
+| B | `Edit(/tmp/et2/**)`（路径**匹配**目标） | **文件被改** ✅ 放行 |
+| C | `Edit(/tmp/other/**)`（路径**不匹配**目标） | **文件未动** ❌ 被拦 |
+
+另一组独立对照：`--allowedTools "Bash(<abs python> -m unittest:*),Read,Edit"` + `dontAsk`，模型被要求改文件 → **denials=0、文件确实被改**。
+
+**⇒ 结论**：CLI 的 `Edit` 白名单**支持路径模式**，**路径不匹配即拒绝**。所以你遇到的"Edit 不放行"更可能是：
+- (i) 路径模式与**实际编辑目标**不匹配（cwd 与 repo 副本路径不一致、或模式写成 `Edit(src/**)` 而目标在别处）；或
+- (ii) **编辑目标本身在隐藏测试 / harness 目录（workspace 外）** —— 这种情况下**被拦是正确行为**，不得"修"。
+
+**要求**：
+1. **先给出那条被拒调用的证据**：工具名 ＋ 目标绝对路径 ＋ 拒绝原因（原文），**不要凭推测改**；
+2. 若属 (i)：把路径模式改成与实际目标匹配（实测：匹配即放行）；
+3. 若属 (ii)：**保持拦截**，并在回执写明"这是设计意图（禁止改判定器/隐藏测试）"；
+4. **若你仍要用 `--settings.permissions.allow`**：必须**精确列举**（例如只列 `Read`、`Edit(<repo 副本绝对路径>/**)`、`Bash(<abs python> -m unittest:*)`），**不得**宽泛放行 `Edit` 全域；**并保持** `dontAsk`、**不得**用 `-y`、**不得**用 `--permission-mode bypassPermissions`。
+
+## 5. P2｜PC-02 字段改名（建议，非阻塞）
+
+把 PC-02 的 `replay_state` 改为公开语料不常见形态（如 `registry_state`），同步 `CONV-04` 与卡正文，重跑一次 G1.2 检索。
+依据：G1.2 判定已登记 `oh-my-qwen` 公开文档存在类型 **`ReplayState`**（"已见事件 ID 的 HashSet 以提供幂等的事件处理"），与 PC-02 的 `replay_state` **同名近义**。**不改也能继续 G2。**
+
+## 6. 为什么 P0/P1 必须在 G2 跑 B 臂前落地
+
+G2 的核心判据是「**失败原因集中于『缺了那条约定』**」。若 UDP/DNS 未堵：Agent 代码在测试执行期发起 UDP/DNS ⇒ 测试超时或行为不确定 ⇒ **网络性假失败混入失败集** ⇒ 失败归类失真 ⇒ **难度带判读作废**；更危险的是假失败若超过 3 题，会**虚假地**判「载体成立」。
+若已开跑并出现疑似网络性失败，**如实标注并重跑该题**，不计入模式缺失型。
+
+## 7. 边界不变
+
+不建 `pattern_lib/`；不碰 holdout / candidate / golden_v22 / 生产台账 / `eval/RUN.lock` / A2A-VEC v5 冻结件；探针题只作探针用途、不进正式题库路径；C 臂本轮不跑；措辞纪律照旧（只写正面事实陈述，禁用「阴性 / 失败 / 被证伪」作结论词）。
+
+**新增交付**：P0 自检 stdout（6 格）、P1 清理动作记录、P3 的被拒调用证据与处置结论、P2 改名后 G1.2 检索结果（若做了）。

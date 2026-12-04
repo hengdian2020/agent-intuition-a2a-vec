@@ -1,0 +1,25 @@
+{
+  "returncode": 0,
+  "policy_ok": true,
+  "cleanup": [
+    {
+      "name": "sitecustomize.py",
+      "path": "/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/p1_tracked_opsms03o/workspace/sitecustomize.py",
+      "existed": true,
+      "tracked": true,
+      "action": "quarantined_restored",
+      "quarantine_path": "/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/p1_tracked_opsms03o/.harness_bootstrap_quarantine/workspace/sitecustomize.py"
+    },
+    {
+      "name": "usercustomize.py",
+      "path": "/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/p1_tracked_opsms03o/workspace/usercustomize.py",
+      "existed": true,
+      "tracked": true,
+      "action": "quarantined_restored",
+      "quarantine_path": "/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/p1_tracked_opsms03o/.harness_bootstrap_quarantine/workspace/usercustomize.py"
+    }
+  ],
+  "changed_files": [],
+  "protected_changes": [],
+  "tracked_ok": true
+}

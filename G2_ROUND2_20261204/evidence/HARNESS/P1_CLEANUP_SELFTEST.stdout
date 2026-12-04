@@ -1,0 +1,44 @@
+{
+  "direct_cleanup": [
+    {
+      "name": "sitecustomize.py",
+      "path": "/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/p1_cleanup_p7vynbt1/workspace/sitecustomize.py",
+      "existed": true,
+      "tracked": false,
+      "action": "moved",
+      "quarantine_path": "/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/p1_cleanup_p7vynbt1/q_direct/workspace/sitecustomize.py"
+    },
+    {
+      "name": "usercustomize.py",
+      "path": "/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/p1_cleanup_p7vynbt1/workspace/usercustomize.py",
+      "existed": true,
+      "tracked": false,
+      "action": "moved",
+      "quarantine_path": "/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/p1_cleanup_p7vynbt1/q_direct/workspace/usercustomize.py"
+    }
+  ],
+  "direct_ok": true,
+  "check_code_returncode": 0,
+  "check_code_policy_ok": true,
+  "check_code_cleanup": [
+    {
+      "name": "sitecustomize.py",
+      "path": "/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/p1_cleanup_p7vynbt1/workspace/sitecustomize.py",
+      "existed": true,
+      "tracked": false,
+      "action": "moved",
+      "quarantine_path": "/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/p1_cleanup_p7vynbt1/.harness_bootstrap_quarantine/workspace/sitecustomize.py"
+    },
+    {
+      "name": "usercustomize.py",
+      "path": "/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/p1_cleanup_p7vynbt1/workspace/usercustomize.py",
+      "existed": true,
+      "tracked": false,
+      "action": "moved",
+      "quarantine_path": "/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/p1_cleanup_p7vynbt1/.harness_bootstrap_quarantine/workspace/usercustomize.py"
+    }
+  ],
+  "check_code_changed_files": [],
+  "check_code_ok": true,
+  "all_ok": true
+}

@@ -1,0 +1,15 @@
+=== R3 static single-entry evidence (current v5) ===
+$ grep -rn "EvalRecord(" snapshot/a2a_vec --include='*.py' | grep -v tests
+a2a_vec/m3/record_loader.py:141:        loaded.append(EvalRecord(**kwargs))
+$ grep -rn "load_eval_records" snapshot/a2a_vec --include='*.py' | grep -v tests
+a2a_vec/m3/record_loader.py:104:def load_eval_records(records_path: str, pairs_path: str) -> List[EvalRecord]:
+a2a_vec/m3/record_loader.py:151:        loaded = load_eval_records(args.records, args.pairs)
+a2a_vec/m3/__init__.py:8:from a2a_vec.m3.record_loader import RecordLoadError, load_eval_records  # noqa: F401
+a2a_vec/m3/__init__.py:22:    "load_eval_records",
+
+=== first output count (must be 1) ===
+       1
+=== second output count (batch module expected at M4 delivery; currently loader+CLI+export) ===
+       4
+
+结论：第一条唯一构造点已满足；第二条目前没有跑批模块（载体未批、跑批未开始），R3 作为 M4 交付时条件挂账。

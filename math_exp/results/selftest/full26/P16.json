@@ -1,0 +1,10 @@
+{
+ "id": "P16",
+ "group": "holdout",
+ "provable": true,
+ "statement_sha256": "c02cb1f383c5bf4dad2743a55943e8c0f6038c5369a838905ca08c46105400a6",
+ "signature_sha256": "30dae652ee40d4206a2c675d6ac5a03bb19c4036b01d8cd4e737c0b2017a0190",
+ "signature": "(a b : ℕ) : a.gcd b ∣ a",
+ "cache_stable": true,
+ "compiled": true
+}

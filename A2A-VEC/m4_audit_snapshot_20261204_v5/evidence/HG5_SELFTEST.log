@@ -1,0 +1,22 @@
+=== HG-5 selftest: 80 fixture ===
+80/80
+[]
+selftest_rc=0
+=== failure: missing fixture ===
+[pair_recon] FILE_NOT_FOUND: /tmp/a2a_hg5.kMP78E/nope.jsonl
+missing_rc=2
+=== failure: missing field ===
+79/80
+[{"request_id": "e0", "reason": "MISSING_FIELD:reference_answer"}]
+missing_field_rc=1
+=== failure: duplicate request_id ===
+[pair_recon] DUPLICATE_REQUEST_ID: records:e0
+duplicate_rc=2
+=== failure: extra request_id ===
+80/80
+[{"request_id": "extra-999", "reason": "EXTRA_PAIR"}]
+extra_rc=1
+=== failure: invalid sha ===
+79/80
+[{"request_id": "e0", "reason": "SHA_FORMAT_INVALID", "pair": "bd88c41cd1b86bb0d0e8500275cda842b8b3643fcf3da5e6fbdaaebccce4fe1b", "record": "not-a-sha", "recomputed": "bd88c41cd1b86bb0d0e8500275cda842b8b3643fcf3da5e6fbdaaebccce4fe1b"}]
+bad_sha_rc=1

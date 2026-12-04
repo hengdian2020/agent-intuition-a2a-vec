@@ -1,0 +1,13 @@
+diff --git a/svc_batch/registry.py b/svc_batch/registry.py
+index 76764df..5de18ea 100644
+--- a/svc_batch/registry.py
++++ b/svc_batch/registry.py
+@@ -9,6 +9,8 @@ class ReplayRegistry:
+     def register(self, job: BatchJob) -> None:
+         if not job.stable_op_key:
+             raise ValueError("stable_op_key is required")
++        if job.stable_op_key in self._rows:
++            raise ValueError("duplicate stable_op_key")
+         self._rows[job.stable_op_key] = {"replay_state": "open",
+                                          "attempt_ordinal": job.attempt_ordinal}
+ 

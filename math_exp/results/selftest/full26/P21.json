@@ -1,0 +1,11 @@
+{
+ "id": "P21",
+ "group": "boundary",
+ "provable": false,
+ "statement_sha256": "4874eced11dfe483da53acb026361fcfea7cd1111f19707053528715193f56e9",
+ "signature_sha256": "1dbbefbc380d950e3d4ecc792ebfa6113c448e91ca312c377d2d91f95af6bca1",
+ "signature": "(a b : ℤ) : -a * b = a * b",
+ "cache_stable": true,
+ "compiled": true,
+ "counterexample_sha256": "cdcf38b0051c9a33886ca18d7bb5dcb621393adff948af3b3820a411328da96e"
+}

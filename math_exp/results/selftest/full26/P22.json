@@ -1,0 +1,11 @@
+{
+ "id": "P22",
+ "group": "boundary",
+ "provable": false,
+ "statement_sha256": "7ce7cb15cf2afa19b4cf5fcefc8dcbc5080ba66325200c2ee72c6c9f92db122b",
+ "signature_sha256": "fa3794f60771fea22f48ecdecb0dc544ecf3230bcb27eb67237c38401c3e03c2",
+ "signature": "(x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) : √x < √y",
+ "cache_stable": true,
+ "compiled": true,
+ "counterexample_sha256": "cc3f028414a6ac22ab37bdbed7b83b231ca0cb65370599c2db6bbe753207b3fe"
+}

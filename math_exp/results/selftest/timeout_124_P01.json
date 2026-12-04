@@ -1,0 +1,31 @@
+{
+ "problem": "P01",
+ "group": "dev",
+ "provable": true,
+ "rc": 124,
+ "timeout": "timeout after 3s",
+ "timed_out": true,
+ "elapsed_s": 3.204,
+ "type_ok": false,
+ "statement_source": "evaluator_frozen",
+ "proof_body_sha256": "b9ca22a23bfd7b50709b029e65601b7f7490428e3b21a51ee7096153c7f5ddc5",
+ "signature_expected": "(a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c",
+ "signature_got": null,
+ "signature_match": false,
+ "axioms": [],
+ "axioms_parsed": false,
+ "axioms_ok": false,
+ "reasons": [
+  "lean timed out"
+ ],
+ "timeout_audit": {
+  "pgid": 89579,
+  "pgrep_checked": true,
+  "survivors": [],
+  "orphan_free": true,
+  "cache_scope": "temp submission outside lake build; no shared olean write"
+ },
+ "stdout_tail": "",
+ "stderr_tail": "",
+ "status": "timed_out"
+}

@@ -1,0 +1,17 @@
+{
+ "id": "P11",
+ "group": "holdout",
+ "title": "奇数的乘法封闭性",
+ "file": "P11.lean",
+ "theorem": "P11.main",
+ "provable": true,
+ "tags": [
+  "holdout"
+ ],
+ "type_signature": "(a b : ℤ) (ha : Odd a) (hb : Odd b) : Odd (a * b)",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

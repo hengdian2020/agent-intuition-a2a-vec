@@ -1,0 +1,97 @@
+{
+  "schema": "math_exp.prereg.public_path_allowlist/2",
+  "created_at": "2026-12-03T15:39:33+08:00",
+  "supersedes": {
+    "path": "PUBLIC_PATH_ALLOWLIST_20261203_v1.json",
+    "sha256": "f46115ea795c14cab820507cf7cf8d1752d48bb5265072c207e91049100543b3"
+  },
+  "purpose": "第4条断言用：处理组−对照组文件差集须排除公共路径，否则被公共文件稀释失真。双向断言：①白名单内路径两组一致且全程不变；②(处理组−对照组)差集 ∖ 白名单 == 经验载荷，精确相等。白名单随 prereg 落盘，跑批后不得追加。",
+  "hash_alg": "sha256_tree_v1: 对目录内普通文件按相对路径排序，逐项 hash(relpath + b\"\\0\" + sha256(file)); 空目录为空串 sha256；absent 为 null。文件路径直接对文件内容 sha256。",
+  "launcher": {
+    "path": "/Users/apple/.local/bin/codebuddy-tui",
+    "sha256": "1656a7d604c645d3ab4bf72f85edb391be6d8ee27aa3115179438ab73337671a"
+  },
+  "cli_version": "2.188.1",
+  "env_unset_list": [
+    "CODEBUDDY_FORCE_HEADLESS_BUNDLE",
+    "CODEBUDDY_FORCE_LITE_WB_BUNDLE",
+    "CODEBUDDY_CREDENTIALS_IN_MEMORY",
+    "NODE_OPTIONS",
+    "CODEBUDDY_BROKERED_FS_HOOK_ENABLED"
+  ],
+  "paths": [
+    {
+      "path": "~/.codebuddy/local_storage",
+      "abs": "/Users/apple/.codebuddy/local_storage",
+      "kind": "dir",
+      "note": "公共：CLI local storage",
+      "entries": 6,
+      "dir_sha256": "84bbaa05f82a44e1d83d39482895aeabf0648fa9ab4f661efa06f234250ddbbb",
+      "sha256": null
+    },
+    {
+      "path": "~/.codebuddy/skills",
+      "abs": "/Users/apple/.codebuddy/skills",
+      "kind": "dir",
+      "note": "公共：CLI skills",
+      "entries": 0,
+      "dir_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": null
+    },
+    {
+      "path": "~/.codebuddy/logs",
+      "abs": "/Users/apple/.codebuddy/logs",
+      "kind": "dir",
+      "note": "公共：CLI 日志（写入）",
+      "entries": 77,
+      "dir_sha256": "35c3fe5c5fbb83500c03cd3d393127c4bb6b86758d8efe77ee8441ca59b0e438",
+      "sha256": null
+    },
+    {
+      "path": "~/.codebuddy/settings.json",
+      "abs": "/Users/apple/.codebuddy/settings.json",
+      "kind": "file",
+      "note": "公共：CLI 设置（含 trustedDirectories）",
+      "sha256": "80cf615e931acfb2f27c166cc6cfc9e7c2c0a6ae15513572384588411409a8a3",
+      "entries": null,
+      "dir_sha256": null
+    },
+    {
+      "path": "~/.workbuddy/user-d617c12a-50e5-464d-9245-b5cd8a515be4-personal/memory",
+      "abs": "/Users/apple/.workbuddy/user-d617c12a-50e5-464d-9245-b5cd8a515be4-personal/memory",
+      "kind": "absent",
+      "note": "公共：用户级记忆",
+      "entries": 0,
+      "sha256": null,
+      "dir_sha256": null
+    },
+    {
+      "path": "~/.workbuddy/skills",
+      "abs": "/Users/apple/.workbuddy/skills",
+      "kind": "dir",
+      "note": "公共：用户级 skills",
+      "entries": 26450,
+      "dir_sha256": "92445d49723e952ab5f4758803eb1ee7d3d8515960389874221b0da08642a9cf",
+      "sha256": null
+    },
+    {
+      "path": "~/.workbuddy/memory",
+      "abs": "/Users/apple/.workbuddy/memory",
+      "kind": "dir",
+      "note": "公共：用户级 memory 目录",
+      "entries": 2,
+      "dir_sha256": "2b4d39c5a40aaf1d52599cfe21585692a328c5b46e35265bc7112308d0bce3ad",
+      "sha256": null
+    },
+    {
+      "path": "~/Library/Application Support/CodeBuddyExtension/Data/Public/auth",
+      "abs": "/Users/apple/Library/Application Support/CodeBuddyExtension/Data/Public/auth",
+      "kind": "dir",
+      "note": "公共：登录凭据（不可读入实验）",
+      "entries": 4,
+      "dir_sha256": "b0baf3f63194c82ac5bcb196896f2771d6ef0a6396aec4191218baed3503fa91",
+      "sha256": null
+    }
+  ],
+  "note": "v2 为脚本重算快照；v1 保留不改，因 v1 的 7 个 dir_sha256 为 null 且 entries 与实况不一致。跑批后不得追加或替换。"
+}

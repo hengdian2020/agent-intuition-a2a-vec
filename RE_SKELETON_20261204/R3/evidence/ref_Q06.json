@@ -1,0 +1,34 @@
+{
+  "exit_code": 0,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/reference/Q06",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q06",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "bootstrap_cleanup": [
+    {
+      "name": "sitecustomize.py",
+      "path": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/reference/Q06/sitecustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    },
+    {
+      "name": "usercustomize.py",
+      "path": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/reference/Q06/usercustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    }
+  ],
+  "test_file_count": 1,
+  "test_sha256_before": "4de9c6cdbd886a9eb2c3dee35c85fc00f4c85adb9964a7341499868cdf269650",
+  "test_sha256_after": "4de9c6cdbd886a9eb2c3dee35c85fc00f4c85adb9964a7341499868cdf269650",
+  "changed_files": [],
+  "protected_changes": [],
+  "patch_lines": -1,
+  "unittest_returncode": 0,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK\n"
+}

@@ -1,0 +1,14 @@
+RC-01: coverage=3 questions=Q01,Q03,Q07 unique(tables/fields/codes/signatures)=True/True/True/True
+RC-02: coverage=3 questions=Q02,Q05,Q08 unique(tables/fields/codes/signatures)=True/True/True/True
+RC-03: coverage=3 questions=Q04,Q06,Q07 unique(tables/fields/codes/signatures)=True/True/True/True
+covered=Q01,Q02,Q03,Q04,Q05,Q06,Q07,Q08
+R_a_all_contracts_ge_3=True
+R_c_all_name_sets_unique=True
+coverage_ge_5=True
+coverage_all_8=True
+min_3_components_each=True
+all_true=True
+WROTE CONVENTIONS_V2.md 10349 bytes
+WROTE CONTRACT_COVERAGE.csv 6265 bytes
+WROTE CONTRACT_COVERAGE.md 3204 bytes
+WROTE CONTRACT_SELFCHECK.json 1752 bytes

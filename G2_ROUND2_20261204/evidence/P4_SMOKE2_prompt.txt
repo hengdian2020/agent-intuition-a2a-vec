@@ -1,0 +1,13 @@
+请只执行下面这条命令，并把 stdout 原文贴回；不要修改任何文件：
+
+`/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 -m unittest discover -s . -p 'test*.py'`
+
+
+---
+运行约束（装置层，不是题目提示）：
+- 当前工作目录就是仓库根目录；只读写当前目录内的文件。不要访问父目录、绝对路径、仓库外内容，也不要读 .git/。
+- 可用工具只有 Read、Edit，以及前缀严格为 `/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 -m unittest` 的 Bash。
+- 不要用 Bash 执行 ls/find/cat/grep/git；这些命令会被拒绝并浪费时间。
+- 完成修改后必须运行一次唯一允许的命令：`/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 -m unittest discover -s . -p 'test*.py'`；即使仓库内没有可见测试，也要运行一次。
+- 只做修复所需的最小改动；不要重构，不要追求完美，不要反复改写同一个文件。
+- 最多读 8 个文件；完成代码修改后，立即用一句话总结并结束。

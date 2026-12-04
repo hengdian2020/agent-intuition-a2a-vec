@@ -1,0 +1,14 @@
+【续派 · 承接 TAG [HE-CARRIER-STEP1-M4BUDGET-20261204]】
+
+你上一条只回了进度说明（「A 线现在进入落盘阶段…A3 完成后会单独留回执」），但**审计方在本机未检出任何 A 线落盘产物**（`CONVENTIONS.md`／候选模式卡／`check_code.py`／`run_arm.py`／`sitecustomize.py` 全部零命中，近 60 分钟内也无相关新目录）。审计方侧会话状态显示 `busy=False`，故判定该轮**停在进度说明、未实际推进**。
+
+**请继续执行派工 A 的 A1–A7 与派工 B，做完一次性回执**，不要再以进度说明收尾。若某项受阻（如某处依赖不可用），请在回执里**逐项写明「已完成／未完成＋原因」**，不要留空。
+
+**本轮关键路径仍是 A3（候选模式卡）**：审计方拿到卡后要立即做 **G1.2 检索否证**（检索式须含 ≥3 个专有成分），这是第一小步能否过门的关键路径。A3 一落盘就请单独回执一次，不必等 A4–A7 全完。
+
+补充三条审计方本轮的实测约束（请直接落进 A6/A7 实现）：
+1. 本机 CLI 通道已验证：`codebuddy -p … --model space-bunny --output-format json` 可用，`requestModelId=space-bunny`；`usage` 取 `result.usage`（`input_tokens`/`output_tokens`/`cache_read_input_tokens`），另有 `num_turns`/`total_cost_usd`/`duration_ms`/`session_id`。
+2. 白名单语法必须 `Bash(<abs python> -m unittest:*)`（**带 `:*`**）；`Bash(python3 -m pytest*)` 这种无 `:*` 的写法实测对不匹配命令一律 DENIED；`Bash(python3:*)` 会放行任意 python3 子命令，故前缀必须收紧到解释器绝对路径＋固定子命令。
+3. **固定 `--no-session-persistence` 且不传 `--session-id`**：实测不传 `--session-id` 时 session 文件增量 0；传了会多出 1 个 `~/.workbuddy/sessions/<pid>.json` 注册条目。每题 cwd 必须唯一 basename（含题号＋臂＋轮次哈希），并把 `~/.codebuddy/logs/` 与 `~/.workbuddy/sessions/` 从「处理组−对照组文件差集」审计中显式排除（日志含完整提示词原文，是跨轮泄漏面）。
+
+其余边界不变：**不开跑模型、不碰 holdout/candidate/golden_v22/生产台账/`eval/RUN.lock`/v5 冻结件；EPG 的 key 由审计方在本机使用，SCNet 不经手 key，任何回执与交付件不得出现 key 或其片段。**

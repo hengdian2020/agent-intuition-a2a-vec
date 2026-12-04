@@ -1,0 +1,212 @@
+[
+  {
+    "slot": "P4Q01",
+    "p1_test_executed": true,
+    "p1_ran_n": 1,
+    "p2_case_lines": 2,
+    "p3_ok_line": true,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": "Stdout: (empty)\nStderr: test_python_and_unittest_are_runnable (tests.test_harness_smoke.HarnessSmoke) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n\nExit Code: 0"
+  },
+  {
+    "slot": "P4Q02",
+    "p1_test_executed": true,
+    "p1_ran_n": 1,
+    "p2_case_lines": 4,
+    "p3_ok_line": true,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": "text\nStdout: (empty)\nStderr: .\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n\nExit Code: 0"
+  },
+  {
+    "slot": "P4Q03",
+    "p1_test_executed": true,
+    "p1_ran_n": 1,
+    "p2_case_lines": 3,
+    "p3_ok_line": true,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": "text\nStdout: (empty)\nStderr: .\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n\nExit Code: 0"
+  },
+  {
+    "slot": "P4Q04",
+    "p1_test_executed": true,
+    "p1_ran_n": 1,
+    "p2_case_lines": 2,
+    "p3_ok_line": true,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": "text\nStdout: (empty)\nStderr: .\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n\nExit Code: 0"
+  },
+  {
+    "slot": "P4Q05",
+    "p1_test_executed": true,
+    "p1_ran_n": 1,
+    "p2_case_lines": 1,
+    "p3_ok_line": true,
+    "p3_failed_line": true,
+    "source": "tool_result_only",
+    "excerpt": "text\nStdout: (empty)\nStderr: .\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n\nExit Code: 0"
+  },
+  {
+    "slot": "P4Q06",
+    "p1_test_executed": true,
+    "p1_ran_n": 1,
+    "p2_case_lines": 3,
+    "p3_ok_line": true,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": "Stdout: (empty)\nStderr: test_python_and_unittest_are_runnable (tests.test_harness_smoke.HarnessSmoke) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n\nExit Code: 0"
+  },
+  {
+    "slot": "P4Q07_timeout",
+    "p1_test_executed": false,
+    "p1_ran_n": 0,
+    "p2_case_lines": 0,
+    "p3_ok_line": false,
+    "p3_failed_line": false,
+    "source": "decoded_fallback",
+    "excerpt": null
+  },
+  {
+    "slot": "P4Q07b",
+    "p1_test_executed": true,
+    "p1_ran_n": 1,
+    "p2_case_lines": 5,
+    "p3_ok_line": true,
+    "p3_failed_line": true,
+    "source": "tool_result_only",
+    "excerpt": "text\nStdout: (empty)\nStderr: .\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n\nExit Code: 0"
+  },
+  {
+    "slot": "P4Q08",
+    "p1_test_executed": true,
+    "p1_ran_n": 1,
+    "p2_case_lines": 0,
+    "p3_ok_line": true,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": "text\nStdout: (empty)\nStderr: .\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n\nExit Code: 0"
+  },
+  {
+    "slot": "Q01b",
+    "p1_test_executed": false,
+    "p1_ran_n": 0,
+    "p2_case_lines": 0,
+    "p3_ok_line": false,
+    "p3_failed_line": false,
+    "source": "decoded_fallback",
+    "excerpt": null
+  },
+  {
+    "slot": "Q01c",
+    "p1_test_executed": false,
+    "p1_ran_n": 0,
+    "p2_case_lines": 0,
+    "p3_ok_line": false,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": null
+  },
+  {
+    "slot": "Q02c",
+    "p1_test_executed": false,
+    "p1_ran_n": 0,
+    "p2_case_lines": 0,
+    "p3_ok_line": false,
+    "p3_failed_line": false,
+    "source": "decoded_fallback",
+    "excerpt": null
+  },
+  {
+    "slot": "Q03c",
+    "p1_test_executed": false,
+    "p1_ran_n": 0,
+    "p2_case_lines": 0,
+    "p3_ok_line": false,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": null
+  },
+  {
+    "slot": "Q04c",
+    "p1_test_executed": false,
+    "p1_ran_n": 0,
+    "p2_case_lines": 0,
+    "p3_ok_line": false,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": null
+  },
+  {
+    "slot": "Q05c",
+    "p1_test_executed": false,
+    "p1_ran_n": 0,
+    "p2_case_lines": 0,
+    "p3_ok_line": false,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": null
+  },
+  {
+    "slot": "Q05d",
+    "p1_test_executed": false,
+    "p1_ran_n": 0,
+    "p2_case_lines": 0,
+    "p3_ok_line": false,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": null
+  },
+  {
+    "slot": "Q06c",
+    "p1_test_executed": false,
+    "p1_ran_n": 0,
+    "p2_case_lines": 0,
+    "p3_ok_line": false,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": null
+  },
+  {
+    "slot": "Q07c",
+    "p1_test_executed": false,
+    "p1_ran_n": 0,
+    "p2_case_lines": 0,
+    "p3_ok_line": false,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": null
+  },
+  {
+    "slot": "Q07d",
+    "p1_test_executed": false,
+    "p1_ran_n": 0,
+    "p2_case_lines": 0,
+    "p3_ok_line": false,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": null
+  },
+  {
+    "slot": "Q08c",
+    "p1_test_executed": false,
+    "p1_ran_n": 0,
+    "p2_case_lines": 0,
+    "p3_ok_line": false,
+    "p3_failed_line": false,
+    "source": "decoded_fallback",
+    "excerpt": null
+  },
+  {
+    "slot": "Q08d",
+    "p1_test_executed": false,
+    "p1_ran_n": 0,
+    "p2_case_lines": 0,
+    "p3_ok_line": false,
+    "p3_failed_line": false,
+    "source": "tool_result_only",
+    "excerpt": null
+  }
+]

@@ -1,0 +1,23 @@
+=== A2A-VEC M1a 测试回执 (M1a_RESULT.log) ===
+utc: 2026-12-02T01:30:02Z
+cmd: /usr/bin/python3 -B a2a_vec/tests/run_tests.py
+Python 3.9.6
+---
+test_e1a_model_anchor_stays_state1 (__main__.TestA2AVecM1a) ... ok
+test_e3a_reachability_invariant (__main__.TestA2AVecM1a) ... ok
+test_e4a_constraint_requires_claim_key (__main__.TestA2AVecM1a) ... ok
+test_g1_zombie_suppression_blocked (__main__.TestA2AVecM1a)
+G1: state=3/conf_eff=0.05 corpse in store vs state=2/conf_eff=0.95 inbound. ... ok
+test_g2_fake_anchor_transplant_rejected (__main__.TestA2AVecM1a)
+G2: Valid artifact receipt transplanted to a different claim_key -> REJECT_INVALID_ANCHOR. ... ok
+test_g3_arbitration_oscillation_blocked (__main__.TestA2AVecM1a)
+G3: After timeout dual downgrade, re-entry with same (anchor_sha256, claim_key) is DISPUTED. ... ok
+test_g4_self_refresh_and_agent_self_authored_report (__main__.TestA2AVecM1a)
+G4: Same-src replay N times cannot reset last_verified_at; agent write_file downgrades to state 1. ... ok
+test_gate_reproducibility (__main__.TestA2AVecM1a) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.008s
+
+OK
+exit_code: 0

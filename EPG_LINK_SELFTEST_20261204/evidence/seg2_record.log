@@ -1,0 +1,22 @@
+===== A steps=7 tokens=700 cond=retrieval_on loaded=none =====
+[record_run] 已追加 2 条事件 -> /Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/fixture_ledger.jsonl
+[record_run] round=R-SEG2-20261204 case=DEV-01 arm=A condition=retrieval_on task=T-SEG2-DEV01-A
+[record_run] validator_rc=0（PASS）process_rc=0 skill=skill_001_monthly_close_recon@2 lock_sha256=889007324f17
+ledger_lines=3
+===== B steps=6 tokens=600 cond=retrieval_on loaded=declared =====
+[record_run] 已追加 3 条事件 -> /Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/fixture_ledger.jsonl
+[record_run] round=R-SEG2-20261204 case=DEV-01 arm=B condition=retrieval_on task=T-SEG2-DEV01-B
+[record_run] validator_rc=0（PASS）process_rc=0 skill=skill_001_monthly_close_recon@2 lock_sha256=889007324f17
+ledger_lines=6
+===== C steps=5 tokens=500 cond=retrieval_on loaded=declared =====
+[record_run] 已追加 3 条事件 -> /Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/fixture_ledger.jsonl
+[record_run] round=R-SEG2-20261204 case=DEV-01 arm=C condition=retrieval_on task=T-SEG2-DEV01-C
+[record_run] validator_rc=0（PASS）process_rc=0 skill=skill_001_monthly_close_recon@2 lock_sha256=889007324f17
+ledger_lines=9
+===== C@retrieval_off steps=5 tokens=500 cond=retrieval_off loaded=declared =====
+[record_run] 用法错：--arm 只接受 A/B/C/C'（收到 'C@retrieval_off'）
+===== C@retrieval_off => record_run arm C condition retrieval_off =====
+[record_run] 已追加 3 条事件 -> /Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/fixture_ledger.jsonl
+[record_run] round=R-SEG2-20261204 case=DEV-01 arm=C condition=retrieval_off task=T-SEG2-DEV01-C-off
+[record_run] validator_rc=0（PASS）process_rc=0 skill=skill_001_monthly_close_recon@2 lock_sha256=889007324f17
+ledger_lines=12

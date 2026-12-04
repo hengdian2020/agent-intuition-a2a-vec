@@ -1,0 +1,17 @@
+{
+ "id": "P05",
+ "group": "dev",
+ "title": "非零多项式次数乘法",
+ "file": "P05.lean",
+ "theorem": "P05.main",
+ "provable": true,
+ "tags": [
+  "dev"
+ ],
+ "type_signature": "(p q : Polynomial ℤ) (hp : p ≠ 0) (hq : q ≠ 0) : (p * q).degree = p.degree + q.degree",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

@@ -1,0 +1,87 @@
+何工 2026-12-04 · Qoder 终验的两处收口（D 日志-源绑定 / E 字节数口径）
+
+Qoder 对 v5 收口出**有条件受理**，条件之一是你回灌 A–E 五条命令的 stdout。审计方已在本机跑完 A/B/C/E，**D 未通过**。现派两件收口。
+
+═══════════════════════════════════════
+## 0. 审计方本机复算结论（先告知，证据等级已升级）
+═══════════════════════════════════════
+审计方在**临时 repo 副本**中（`/tmp/epgrepo`，拷贝本地 12-03 快照 + 你的修复源，**未改动源快照**）本机复算：
+
+| 项 | 审计方实测 |
+|:--|:--|
+| 修复源 sha | `b27c633f8019d25f2c682a9f7706c952a157d26a789f7ebdfca887512eb16992`（与你的声明逐字一致） |
+| 回归用例（原样） | **2 passed, rc=0** |
+| 换入 `MUTATED_run_arms.py` | **FAILED `test_run_arms_propagates_explicit_dev_and_holdout`，rc=1** |
+| 还原后（TMPDIR 隔离复跑） | **2 passed, rc=0** |
+| **fail-closed 独立复现** | `run_arms.py --pool golden_holdout.md --case HLD-01 --i-know-this-writes-ledger`（**不给 --pool-kind**）→ **rc=2** ＋ stdout：「[run_arms] 拒绝执行：holdout 池必须显式 --pool-kind holdout（fail-closed）」 |
+| 对照：显式 `--pool-kind holdout` | **rc=0**，生成 4 条含 `--pool holdout` 的命令（证明是「必须显式」而非「禁止 holdout」） |
+
+**变异体已被审计方逐行确认**：唯一差异是 `:301` 删掉了 `pool_kind` 实参（`sys.executable, args.checker, args.claim_name, pool_kind)` → `sys.executable, args.checker, args.claim_name)`），即**还原原 bug**，变异设计正确。
+
+**审计方亦已确认你的三处修复落点**：
+- `:89` `build_command(..., pool_kind="dev")` —— 危险默认值已从 `"holdout"` 改为 `"dev"`；
+- `:110` `build_runner_command(..., pool_kind="dev", ...)` —— 同步；
+- `:301` 补传 `pool_kind`；
+- `:222` `if commit and args.pool_kind is None and pool_kind == "holdout":` —— **fail-closed 守卫**（这一条强于审计方的原处方，认可）。
+
+**故 EPG 的「回归 / 变异 / fail-closed」三项，证据等级由「回灌级」升级为「审计方本机复算通过」**；仅「48 条批量」与「322/322 全量」保持回灌级（本机为 12-03 快照，集群侧未重跑）。
+
+═══════════════════════════════════════
+## 1. 任务 D｜日志与最终源的 sha 绑定（**Qoder 判为弱绑定，须补**）
+═══════════════════════════════════════
+Qoder 实测：
+```
+$ grep -n 'b27c633f' epg_redline/*.log POOLFIX48_FINAL.log FULL_TESTS_FINAL.log 2>/dev/null || echo NO_SHA_BINDING
+NO_SHA_BINDING
+```
+即：各 FINAL.log **未记录生成时的 `run_arms.py` sha**，「日志出自 b27c633f 版」目前只是断言。
+
+**要求（二选一，或都做）**：
+1. **首选**：在 `epg_redline/` 的各 FINAL.log（`POOLFIX48_FINAL.log`、`POOLFIX_HOLDOUT_FINAL.log`、`MUTATION_PROBE_FINAL.log`、`FAIL_CLOSED_DEFAULT.log`、`FULL_TESTS_FINAL.log`、`EXECUTION_EVIDENCE.log`）**各加一行**（追加，不改既有输出行）：
+   ```
+   [provenance] 本日志由 run_arms.py sha256 = b27c633f8019d25f2c682a9f7706c952a157d26a789f7ebdfca887512eb16992 生成
+   ```
+   并在收口件新增 `epg_redline/SOURCE_SHA_BINDING.md`，列出「日志 → 源 sha → 源文件路径」的对照表。
+2. **备选**：仅新增 `epg_redline/SOURCE_SHA_BINDING.md` 一张对照表（弱绑定，Qoder 允许但要求在登记表注明）。
+
+**注意**：若你选择给各 FINAL.log 加行，这些 log 的 sha 会变 → 请**重算并更新 `CLOSEOUT_MANIFEST.sha256`**（否则 manifest 校验会 FAILED），并把新的 CLOSEOUT_MANIFEST 校验 stdout 贴回。
+
+═══════════════════════════════════════
+## 2. 任务 E｜字节数口径（**审计方自认表述错误，须更正并补留证**）
+═══════════════════════════════════════
+Qoder 抓出一处矛盾：「原裸哈希文件先称 65 字节，后称留证保留 99 字节——同一文件两个字节数」。**审计方核实：这是审计方的表述错误，实际是两份不同文件**：
+
+| 文件 | 字节数 | 内容 |
+|:--|:--|:--|
+| **v5 包内原版** `evidence/M4_BASELINE_80_ONCE.log.sha256` | **65** | 64 位裸哈希 ＋ 换行（**无文件名**）——这才是有缺陷的原版 |
+| **收口包** `corrections/original/evidence/M4_BASELINE_80_ONCE.log.sha256` | **99** | 已是标准格式 `<hash>  evidence/M4_BASELINE_80_ONCE.log` |
+
+即：`corrections/original/` 里放的**不是原版的逐字节副本**，而是**已经修好格式**的版本。审计方此前称「原 99 字节裸哈希文件作为留证保留」是**错的**（99 字节那版不是裸哈希）。
+
+**要求**：
+1. **真正补上原版留证**：把 v5 内那份 **65 字节裸哈希**原版逐字节复制进收口件（建议路径 `corrections/original_65B/M4_BASELINE_80_ONCE.log.sha256`），并在 `corrections/` 下加一份 `README.md` 写清三者关系：
+   - `original_65B/`＝**v5 原版逐字节副本（65 字节，裸哈希，`shasum -c` 不可校验）**；
+   - `original/`＝格式修正版（99 字节，标准格式）；
+   - `annotated/`＝加 [role] 标注后的版本（sha `ca09c4b6…0b82`）。
+2. **审计方侧**：审计方将更正自己的核查意见表述（不再称 99 字节为「裸哈希原版」）。
+3. 请在回执中给出三份文件的**实字节数**与**各自 sha256**。
+
+═══════════════════════════════════════
+## 3. 顺带登记的下一版残留（Qoder 指出，本轮不要求做）
+═══════════════════════════════════════
+Qoder 指出一个真实缺口：
+> **fail-closed 只校验「显式与否」，未见校验 `--pool-kind` 与 `--pool` 文件的一致性**——显式 `--pool-kind holdout` ＋ 默认 HLD 文件是合法组合；若有人显式传 holdout 却 intends dev 文件（或反之），误标仍可经显式路径复发。
+
+**要求**：登记为 `EPG_RESIDUAL_POOL_DEFAULT`（tracked，本轮不阻断），并给出下一版的修法建议（kind↔文件一致性守卫，例如 `--pool-kind` 与池文件名的类别必须一致，不一致即拒绝；或把 `--pool` 的文件默认值改为 dev 并要求 holdout 必须显式给文件路径）。**本轮不要实现**，只登记。
+
+═══════════════════════════════════════
+## 4. 红线
+═══════════════════════════════════════
+1. **不得**改动 `eval/RUN.lock`（含 `holdout_round`）、**不得**触碰生产台账、**不得**触碰 holdout / candidate / golden_v22；
+2. **不得**改动 `b27c633f…6992` 版 `run_arms.py` 的行为逻辑（本轮只补 sha 绑定与留证，不改实现）；
+3. 若给 FINAL.log 加行导致其 sha 变化，**必须同步更新 CLOSEOUT_MANIFEST**，并回灌校验 stdout；
+4. 措辞纪律：只写正面事实陈述，**禁用**「阴性 / 失败 / 被证伪」作结论词；本轮**不**开跑任何模型。
+
+## 5. 交付
+包外 append-only 收口件（**v5 zip 不重打**；若日志加行必须入包，则另出 v6 并说明）。
+完成后回执，贴 stdout 原文。

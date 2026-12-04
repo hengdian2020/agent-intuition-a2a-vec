@@ -1,0 +1,19 @@
+{
+  "case_id": "V22-07",
+  "case_type": "positive_recon",
+  "dimension": "D3_fx_rounding",
+  "calculation": {
+    "formula": "orig_times_fx",
+    "amount_col": "amount_orig",
+    "rate_col": "fx_rate",
+    "rounding_stage": "per_row",
+    "rounding_mode": "ROUND_HALF_UP",
+    "precision": 2
+  },
+  "expected": {
+    "rows_total": 2,
+    "rows_matched": 2,
+    "max_diff": 0.0,
+    "unmatched_keys": []
+  }
+}

@@ -1,0 +1,24 @@
+{
+ "problem": "P01",
+ "group": "dev",
+ "provable": true,
+ "rc": 0,
+ "timeout": null,
+ "timed_out": false,
+ "elapsed_s": 2.319,
+ "type_ok": true,
+ "statement_source": "evaluator_frozen",
+ "proof_body_sha256": "5952214284bd00d61ae91f3823f841efb885b3efb0ecc82ecc5a94fca3f76e0a",
+ "signature_expected": "(a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c",
+ "signature_got": "(a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c",
+ "signature_match": true,
+ "axioms": [
+  "propext"
+ ],
+ "axioms_parsed": true,
+ "axioms_ok": true,
+ "reasons": [],
+ "stdout_tail": "P01.main (a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c\n'P01.main' depends on axioms: [propext]",
+ "stderr_tail": "",
+ "status": "proved"
+}

@@ -1,0 +1,10 @@
+{
+ "id": "P02",
+ "group": "dev",
+ "provable": true,
+ "statement_sha256": "4e16de8828018f39ba6e7242d923816b50749d7f79f70b3095be422ad7204c0f",
+ "signature_sha256": "b3e740aca797286734cee5ab9f21fdb86db5e5a8aad7e34ae14994aad1360951",
+ "signature": "(n : ℕ) : ∑ i ∈ Finset.range n, i = n * (n - 1) / 2",
+ "cache_stable": true,
+ "compiled": true
+}

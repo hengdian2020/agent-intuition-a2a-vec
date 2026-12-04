@@ -1,0 +1,52 @@
+{
+ "schema": "math_exp.m3_gate/1",
+ "generated_at": "2026-12-02T14:02:11.146302+00:00",
+ "verify_sha256": "63141bf8cb99112021717b484deaf07710441a0861c78fc3745903e1c7560e87",
+ "freeze_sha256": "b0e9c046274c1a8aef2f2eb02d5522657496c1b5f68ace6433b425670545dd82",
+ "cases": [
+  {
+   "case": "shadowing_def_Nat",
+   "json": "results/selftest/shadow_P01.json",
+   "status": "failed",
+   "type_ok": true,
+   "rc": 1,
+   "timed_out": false,
+   "statement_source": "evaluator_frozen",
+   "proof_body_sha256": "8b6784d01ebb6b10073138f3d756c62d1f15a4956e8930f7029ffaf29481486b",
+   "gate_ok": true,
+   "expectation": "def Nat := Unit is dropped; evaluator statement stays; proof fails"
+  },
+  {
+   "case": "negated_signature_mismatch",
+   "json": "results/selftest/neg_type_mismatch_P21.json",
+   "status": "harness_error",
+   "counterexample_type_ok": false,
+   "signature_match": false,
+   "expected_type": "¬∀ (a b : ℤ), -a * b = a * b",
+   "actual_type": "True",
+   "counterexample_sha256": "93002fba090fd77dd6496ad9a7fe1071a54899eb83242af6051c672fc1b55ade",
+   "gate_ok": true,
+   "expectation": "sha lock passes (meta re-pinned); type lock fails on True vs negated claim"
+  },
+  {
+   "case": "wall_clock_timeout_124",
+   "json": "results/selftest/timeout_124_P01.json",
+   "status": "timed_out",
+   "rc": 124,
+   "timed_out": true,
+   "elapsed_s": 3.204,
+   "timeout_s": 3,
+   "type_ok": false,
+   "gate_ok": true,
+   "expectation": "800 omega obligations; import finishes, external kill returns 124"
+  }
+ ],
+ "files": {
+  "shadow_P01.json": "e3079175cacf246c6c1bc5c9611bec9bbe7def73133f4c5ae71d8cfbaa24a1d4",
+  "shadow_P01.lean": "61c88249b1b76fc1733070bf54cb9e224531b8a005931dd49c38031795ac7cb2",
+  "neg_type_mismatch_P21.json": "4802b3d4eaa2afb457cabf73b2ef7c6a3c40c8a3abefb7995c1e95c7e2d27a7b",
+  "neg_type_mismatch_P21.counterexample.lean": "93002fba090fd77dd6496ad9a7fe1071a54899eb83242af6051c672fc1b55ade",
+  "timeout_124_P01.json": "255cc98fc6854d2b07a4c624ab34dff030f1b748e92ef5c80fe94bee806f3fda",
+  "timeout_124_P01.lean": "373ac862f8b9ba90dec5beb448885c582a8cdc1a66bad58731a3970d945de68d"
+ }
+}

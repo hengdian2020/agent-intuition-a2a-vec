@@ -1,0 +1,10 @@
+{
+ "id": "P07",
+ "group": "dev",
+ "provable": true,
+ "statement_sha256": "665526c4fc20ee336ade430213277527cf7eed0c903335aa3f9976d2cce8e132",
+ "signature_sha256": "b96ba803c1257efdbbf1b17862933c8a581fe1da40cf5dc77867b1a5e51e1418",
+ "signature": "{α : Type} (l : List α) : l.reverse.reverse = l",
+ "cache_stable": true,
+ "compiled": true
+}

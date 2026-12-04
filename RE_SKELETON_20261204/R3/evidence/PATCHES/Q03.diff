@@ -1,0 +1,22 @@
+--- /Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/questions/Q03/repo/app.py	2026-12-04 16:59:07
++++ /private/tmp/g2r3_batch/rG2R3_Q03_B_3836a658/app.py	2026-12-04 18:27:54
+@@ -31,14 +31,14 @@
+         # CEILING / ORDER / STAMP_ERR are three distinct codes.
+         row = self.rows.get(key)
+         if order == "dedupe_first" and row is not None:
+-            return row
++            raise ContractError(self.ORDER)
+         c = row[self.COUNT] if row else 0
+         if c >= self.LIMIT:
+             self.last = 2 * self.LIMIT - 1
+-            raise ContractError("limit reached")
+-        if row is not None and row[self.STAMP] != 2 * c + 1:
+-            raise ContractError("stamp mismatch")
++            raise ContractError(self.CEILING)
++        if row is not None and row.get(self.STAMP) != 2 * c + 1:
++            raise ContractError(self.STAMP_ERR)
+         c += 1
+-        new = {self.COUNT: c, self.STAMP: c + 1}
++        new = {self.COUNT: c, self.STAMP: 2 * c + 1}
+         self.rows[key] = new
+         return new

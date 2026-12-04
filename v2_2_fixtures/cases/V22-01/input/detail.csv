@@ -1,0 +1,8 @@
+account_id,amount,period,status
+1001,500.00,2026-11,posted
+1002,1200.00,2026-11,posted
+1002,400.00,2026-11,reversed
+1002,-400.00,2026-11,reversed
+1002,250.00,2026-11,reversed
+2202,300.00,2026-11,posted
+6601,450.00,2026-11,posted

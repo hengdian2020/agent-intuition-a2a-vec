@@ -1,0 +1,28 @@
+=== A5 sitecustomize self-test 2026-12-04T03:04:48Z ===
+--- direct connect ---
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/Users/apple/Desktop/Agent直觉培养/CARRIER_STEP1_M4BUDGET_20261204/harness/sitecustomize.py", line 19, in _blocked
+    raise OSError(BLOCK_MESSAGE)
+OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+RC=1
+--- connect_ex ---
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/Users/apple/Desktop/Agent直觉培养/CARRIER_STEP1_M4BUDGET_20261204/harness/sitecustomize.py", line 19, in _blocked
+    raise OSError(BLOCK_MESSAGE)
+OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+RC=1
+--- create_connection ---
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socket.py", line 843, in create_connection
+    raise err
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socket.py", line 831, in create_connection
+    sock.connect(sa)
+  File "/Users/apple/Desktop/Agent直觉培养/CARRIER_STEP1_M4BUDGET_20261204/harness/sitecustomize.py", line 19, in _blocked
+    raise OSError(BLOCK_MESSAGE)
+OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+RC=1
+--- expected marker ---
+NETWORK_BLOCKED_BY_EVAL_HARNESS

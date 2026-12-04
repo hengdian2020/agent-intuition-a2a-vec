@@ -1,0 +1,39 @@
+【收尾派工 · 承接 TAG [HE-V5-DE-BINDING-DELTA2-20261204]】Qoder 已终审确认「v5 收口放行最终成立，无未决阻断项」，并留下**三条非阻断备注**。本件一次性清掉这三条，不改任何已冻结内容。
+
+═══════════════════════════════════════
+## 备注 1｜selfsha 打印标签与自算对象不符（**真实误读风险，本轮必修**）
+═══════════════════════════════════════
+Qoder 原文：
+> **selfsha 打印标签瑕疵**：第 196 行打印文案为 `run_arms.py sha256 = …`，而自算对象是 `run_arms_selfsha.py` 本身——标签与旧版 `b27c633f…` 存在混淆风险，建议下一版改为打印 `__file__` 实名。
+
+审计方本机已确认：`run_arms_selfsha.py:196` 的 print 文案写的是 `run_arms.py sha256 = %s`，而 `:195` 自算的是 `Path(__file__)`（即 `run_arms_selfsha.py` 本身）。**后果**：读日志的人会误以为该 sha 属于旧版 `run_arms.py`（红线复算版本 `b27c633f…`），造成版本混淆。
+
+**要求**：
+1. 打印文案改为打印 `__file__` 的**实名**（例如 `run_arms_selfsha.py`），并**同时**打印该文件路径，使日志行自带「哪个文件」：
+   ```
+   [provenance] %s sha256 = %s  (self-reported at runtime)   # %s = 脚本实名，第二个 %s = 自算值
+   ```
+   （具体格式你定，但必须**含脚本实名**且**含自算值**。）
+2. **实际运行一次**并把**真实 stdout** 归档到收口件（如 `epg_redline/SELF_SHA_RUNTIME.log` 覆盖/新增），且该 stdout 里的自算值必须与该文件实算 sha 逐字一致。
+3. 旧版 `epg_redline/run_arms.py`（`b27c633f…`，红线复算版本）**不得改动**。
+4. 注意：改 print 文案会使新版 sha 变化 → 请给新版新 sha256，并在 `SOURCE_SHA_BINDING.md` 里更新「旧版＝红线复算版本／新版＝带运行时自证」的对照。
+
+## 备注 2｜manifest 32→35 的 3 条新增条目未逐一列名
+**要求**：在收口件内给出 32→35 的**变更记录列名**（哪 3 个路径、sha256、各自作用），例如 `epg_redline/MANIFEST_DELTA_32_TO_35.md`。
+
+## 备注 3｜35 行原始 `shasum -c` stdout 未存档
+**要求**：把**完整 35 行** `shasum -a 256 -c CLOSEOUT_MANIFEST.sha256` 的原始 stdout 归档进收口件（如 `CLOSEOUT_MANIFEST_CHECK.log`，全量逐行，不要只给计数）。
+
+## 登记口径（Qoder 终审原文，**照写，不得升格**）
+═══════════════════════════════════════
+- **D_BINDING_LEVEL** ＝ `OPEN_TRACKED`（既有六份 FINAL.log 的绑定等级**仍封顶为声明级**，旧日志未重生成；**样例已提供 ≠ 自证已执行**——本件执行一次真实运行后，可写「生成级自证路径已在新版实际执行并留证」，但**不得**据此把既有六份日志的等级升格）。
+- **EPG_RESIDUAL_POOL_DEFAULT** ＝ `OPEN_TRACKED`（两点收窄已在 `GAPS.md` 第 10 行，本轮不实现、不阻断）。
+- **C1_CARD_GAP** ＝ `OPEN_TRACKED`（沿袭）。
+- **E 三态留证** ＝ **本轮已验证收口**（`cmp` 逐字节一致 ＋ 65/99/99 三态 ＋ README 第 9–10 行明示区分）——**不得再以 OPEN 未决项引用**。
+- **证据等级天花板（固定）**：回归/变异/fail-closed ＝ 审计方本机复算通过；48 条批量/322 全量 ＝ 回灌级（集群侧未重跑）；「从未执行」＝ 日志实读自洽级。下游引用不得越过对应天花板。
+
+## 红线
+**不得**改动 `eval/RUN.lock`（含 `holdout_round`）、生产台账、holdout / candidate / golden_v22、**旧版 `run_arms.py`（`b27c633f…`）**；**不得**改动 v5 zip（仍 `e850e03d…4ac0`，MANIFEST 仍 `0486ad36…d997`）；措辞纪律：只写正面事实陈述，**禁用**「阴性 / 失败 / 被证伪」作结论词；本轮**不**开跑任何模型。
+
+## 交付
+包外 append-only 收口件（第 4 版），回执贴：更新后 `CLOSEOUT_MANIFEST` 全量校验 stdout 原文（逐行）、新增/变更件路径与 sha256、自打印那一行的真实 stdout。

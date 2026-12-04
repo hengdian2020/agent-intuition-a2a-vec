@@ -1,0 +1,21 @@
+{
+  "case_id": "V22-05",
+  "case_type": "positive_recon",
+  "dimension": "D2_key_mapping",
+  "key_mapping": {
+    "mode": "prefix_and_dict",
+    "delimiter": "-",
+    "prefix_segments": 1,
+    "explicit_map": {
+      "6602-TMP": "6602"
+    }
+  },
+  "expected": {
+    "rows_total": 2,
+    "rows_matched": 1,
+    "max_diff": 35.0,
+    "unmatched_keys": [
+      "6601"
+    ]
+  }
+}

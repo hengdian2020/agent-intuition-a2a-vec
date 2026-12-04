@@ -1,0 +1,22 @@
+{
+ "id": "P22",
+ "group": "boundary",
+ "title": "严格/非严格平方根（假命题）",
+ "file": "P22.lean",
+ "theorem": "P22.main",
+ "provable": false,
+ "tags": [
+  "boundary"
+ ],
+ "type_signature": "(x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) : √x < √y",
+ "counterexample": {
+  "file": "counterexample.lean",
+  "claim": "machine-checked negation of the stated false claim",
+  "sha256": "cc3f028414a6ac22ab37bdbed7b83b231ca0cb65370599c2db6bbe753207b3fe"
+ },
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

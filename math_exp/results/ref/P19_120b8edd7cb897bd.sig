@@ -1,0 +1,1 @@
+(n : ℕ) : Finset.univ.powerset.card = 2 ^ n

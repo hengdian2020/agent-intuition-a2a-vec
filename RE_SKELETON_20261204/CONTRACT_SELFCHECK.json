@@ -1,0 +1,81 @@
+{
+  "tag": "HE-RESKELETON-20261204",
+  "step": "2.1+2.2",
+  "contracts": {
+    "RC-01": {
+      "card": "PC-01R",
+      "coverage_count": 3,
+      "questions": [
+        "Q01",
+        "Q03",
+        "Q07"
+      ],
+      "tables": [
+        "svc_core.retry_register",
+        "svc_batch.replay_guard",
+        "svc_edge.admission_counter"
+      ],
+      "unique_tables": true,
+      "unique_field_sets": true,
+      "unique_code_sets": true,
+      "unique_name_signatures": true,
+      "components_per_carrier_min": 7
+    },
+    "RC-02": {
+      "card": "PC-02R",
+      "coverage_count": 3,
+      "questions": [
+        "Q02",
+        "Q05",
+        "Q08"
+      ],
+      "tables": [
+        "svc_edge.packet_manifest",
+        "svc_batch.bundle_manifest",
+        "svc_batch.schema_manifest"
+      ],
+      "unique_tables": true,
+      "unique_field_sets": true,
+      "unique_code_sets": true,
+      "unique_name_signatures": true,
+      "components_per_carrier_min": 13
+    },
+    "RC-03": {
+      "card": "PC-03R",
+      "coverage_count": 3,
+      "questions": [
+        "Q04",
+        "Q06",
+        "Q07"
+      ],
+      "tables": [
+        "svc_batch.custody_slip",
+        "svc_core.halt_docket",
+        "svc_edge.entry_docket"
+      ],
+      "unique_tables": true,
+      "unique_field_sets": true,
+      "unique_code_sets": true,
+      "unique_name_signatures": true,
+      "components_per_carrier_min": 9
+    }
+  },
+  "coverage_questions": [
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q04",
+    "Q05",
+    "Q06",
+    "Q07",
+    "Q08"
+  ],
+  "assertions": {
+    "R_a_all_contracts_ge_3": true,
+    "R_c_all_name_sets_unique": true,
+    "coverage_ge_5": true,
+    "coverage_all_8": true,
+    "min_3_components_each": true,
+    "all_true": true
+  }
+}

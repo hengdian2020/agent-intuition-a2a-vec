@@ -1,0 +1,15 @@
+# EPG v2.1 run_arms 执行顺序（可复现证据）
+round: R-SWITCH-20261204
+pool: golden_dev.md
+arms: A / B / C / C@retrieval_off
+shuffle: no
+seed: -
+excluded: -
+fixtures_root: -
+count: 4
+order_sha256: 8958576e9400ffb9472aafe12923e9367b9dc90642a519c4459651dded44fad0
+
+ 1	T-96ad69e3effa	DEV-01	A	retrieval_on
+ 2	T-261b4de87d92	DEV-01	B	retrieval_on
+ 3	T-6f84ccb004da	DEV-01	C	retrieval_on
+ 4	T-293698a1d23d	DEV-01	C	retrieval_off

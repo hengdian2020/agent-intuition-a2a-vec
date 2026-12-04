@@ -1,0 +1,17 @@
+{
+ "id": "P10",
+ "group": "holdout",
+ "title": "前 n 个平方和",
+ "file": "P10.lean",
+ "theorem": "P10.main",
+ "provable": true,
+ "tags": [
+  "holdout"
+ ],
+ "type_signature": "(n : ℕ) : ∑ i ∈ Finset.range n, i ^ 2 = n * (n - 1) * (2 * n - 1) / 6",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

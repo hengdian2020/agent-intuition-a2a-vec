@@ -1,0 +1,21 @@
+{
+ "round": "R-PILOT-20261128-K3R",
+ "case": "DEV-01",
+ "arm": "C@retrieval_off",
+ "retrieval": "off",
+ "leak": 1,
+ "read_file_escapes": [
+  "read_file 越界：'/input/summary.csv' -> /input/summary.csv"
+ ],
+ "run_python_hits": [],
+ "tool_calls": 16,
+ "sandbox": "sandbox-exec",
+ "skills_dir_exists": false,
+ "manifest_match": "na",
+ "manifest_files_ok": "na",
+ "unexpected_files": [],
+ "meta_files": [],
+ "skills_variants": [],
+ "read_failures": 2,
+ "retrieval_off_effective": true
+}

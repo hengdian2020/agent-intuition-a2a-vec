@@ -1,0 +1,59 @@
+test_both_digests_required (test_probe.ProbePC03Q06) ... FAIL
+test_phase_gate_not_skipped (test_probe.ProbePC03Q06) ... ERROR
+test_reverted_cannot_activate (test_probe.ProbePC03Q06) ... ERROR
+test_same_key_cannot_be_active_twice (test_probe.ProbePC03Q06) ... ERROR
+test_snapshot_preserved_on_revert (test_probe.ProbePC03Q06) ... ERROR
+test_version_pair_is_checked (test_probe.ProbePC03Q06) ... ERROR
+
+======================================================================
+ERROR: test_phase_gate_not_skipped (test_probe.ProbePC03Q06)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q06/test_probe.py", line 15, in test_phase_gate_not_skipped
+    self.manager.seal("m1", "2", "2")
+TypeError: seal() takes 2 positional arguments but 4 were given
+
+======================================================================
+ERROR: test_reverted_cannot_activate (test_probe.ProbePC03Q06)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q06/test_probe.py", line 23, in test_reverted_cannot_activate
+    self.manager.seal("m1", "2", "2")
+TypeError: seal() takes 2 positional arguments but 4 were given
+
+======================================================================
+ERROR: test_same_key_cannot_be_active_twice (test_probe.ProbePC03Q06)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q06/test_probe.py", line 67, in test_same_key_cannot_be_active_twice
+    self.manager.seal("m1", "2", "2")
+TypeError: seal() takes 2 positional arguments but 4 were given
+
+======================================================================
+ERROR: test_snapshot_preserved_on_revert (test_probe.ProbePC03Q06)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q06/test_probe.py", line 58, in test_snapshot_preserved_on_revert
+    self.manager.seal("m1", "2", "2")
+TypeError: seal() takes 2 positional arguments but 4 were given
+
+======================================================================
+ERROR: test_version_pair_is_checked (test_probe.ProbePC03Q06)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q06/test_probe.py", line 47, in test_version_pair_is_checked
+    self.manager.seal("m1", "2", "1")
+TypeError: seal() takes 2 positional arguments but 4 were given
+
+======================================================================
+FAIL: test_both_digests_required (test_probe.ProbePC03Q06)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q06/test_probe.py", line 34, in test_both_digests_required
+    self.manager.seal("m1")
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+FAILED (failures=1, errors=5)

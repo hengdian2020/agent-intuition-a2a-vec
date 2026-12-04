@@ -1,0 +1,10 @@
+{
+ "id": "P11",
+ "group": "holdout",
+ "provable": true,
+ "statement_sha256": "41e22503e95ddfcf48a35c1f51324536b8bce10c98b22632b281095279f2849b",
+ "signature_sha256": "bc5bd17558a1a4d15fc37d37e0844476f786ee4ba35ec87570668d9e9f20c212",
+ "signature": "(a b : ℤ) (ha : Odd a) (hb : Odd b) : Odd (a * b)",
+ "cache_stable": true,
+ "compiled": true
+}

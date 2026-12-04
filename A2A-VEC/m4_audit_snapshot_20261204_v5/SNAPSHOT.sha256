@@ -1,0 +1,8 @@
+manifest_sha256: 0486ad361a5c13080fe6dcf139ff39d9d15391156a74a8650514920e8068d997
+zip_file: M4_AUDIT_SNAPSHOT_v5_20261204.zip
+zip_sha256: e850e03d14ef717d2486380c2a0bd358c07ce87e2fb0465593d6f5859f154ac0
+manifest_entries: 86
+zip_entries: 87
+test_count: 84
+baseline_tests: 80
+receipt_sha256: 6f748bdd03a6dbd0f6a8cf82e260a853d8504abc4879550bb63471c67c2b4a9e

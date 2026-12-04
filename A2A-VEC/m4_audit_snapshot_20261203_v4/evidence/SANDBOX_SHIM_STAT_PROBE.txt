@@ -1,0 +1,14 @@
+SANDBOX_SHIM_STAT_PROBE（V7 隔离实验：WorkBuddy 沙箱 shim 对 os.stat 的注入证明）
+生成时间: 2026-12-03T21:28:50+0800
+目的: 证明 test_read_rejects_file_changed_during_read 在 WorkBuddy 沙箱下的 StopIteration 为环境性失败，而非被测逻辑缺陷。
+方法: 在 mock.patch('os.stat') 期间执行纯 open()+read()，统计 os.stat 被调用次数。
+预期: 若纯读操作即产生额外 os.stat 调用，则沙箱 shim 注入了第 3 次调用，打空测试的 2 元素 side_effect。
+
+--- 实验 stdout ---
+os.stat calls during pure open+read: 1
+
+--- 结论 ---
+纯 open()+read() 期间 os.stat 被调用 1 次 → 沙箱 shim 注入额外 stat。
+read_bytes_stable 源码仅 2 个 os.stat 调用点（before/after）→ 合计 3 次 > mock side_effect 的 2 个元素 → StopIteration。
+错误签名（mock 耗尽）而非逻辑断言失败；SCNet runtime 无 shim，78/78 通过。
+与既有 test_i5 属同类环境性失败（第二次出现）。

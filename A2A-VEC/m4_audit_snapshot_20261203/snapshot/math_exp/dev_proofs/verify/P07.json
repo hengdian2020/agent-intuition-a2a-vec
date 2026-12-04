@@ -1,0 +1,25 @@
+{
+ "problem": "P07",
+ "group": "dev",
+ "provable": true,
+ "rc": 0,
+ "timeout": null,
+ "timed_out": false,
+ "elapsed_s": 2.588,
+ "type_ok": true,
+ "statement_source": "evaluator_frozen",
+ "proof_body_sha256": "d6236c3c22a9324e67dc8a94d743c1c196a29a4558bf827847c034eac167cce2",
+ "signature_expected": "{α : Type} (l : List α) : l.reverse.reverse = l",
+ "signature_got": "{α : Type} (l : List α) : l.reverse.reverse = l",
+ "signature_match": true,
+ "axioms": [
+  "propext"
+ ],
+ "axioms_parsed": true,
+ "axioms_ok": true,
+ "reasons": [],
+ "timeout_audit": null,
+ "stdout_tail": "P07.main {α : Type} (l : List α) : l.reverse.reverse = l\n'P07.main' depends on axioms: [propext]",
+ "stderr_tail": "",
+ "status": "proved"
+}

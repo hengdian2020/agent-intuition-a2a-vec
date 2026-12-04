@@ -1,0 +1,27 @@
+{
+ "problem": "P05",
+ "group": "dev",
+ "provable": true,
+ "rc": 0,
+ "timeout": null,
+ "timed_out": false,
+ "elapsed_s": 2.793,
+ "type_ok": true,
+ "statement_source": "evaluator_frozen",
+ "proof_body_sha256": "23327d0d8c00c2553e720c6a1f540e3ff7a1e0cb3e105afc5afa6011e1277b77",
+ "signature_expected": "(p q : Polynomial ℤ) (hp : p ≠ 0) (hq : q ≠ 0) : (p * q).degree = p.degree + q.degree",
+ "signature_got": "(p q : Polynomial ℤ) (hp : p ≠ 0) (hq : q ≠ 0) : (p * q).degree = p.degree + q.degree",
+ "signature_match": true,
+ "axioms": [
+  "propext",
+  "Classical.choice",
+  "Quot.sound"
+ ],
+ "axioms_parsed": true,
+ "axioms_ok": true,
+ "reasons": [],
+ "timeout_audit": null,
+ "stdout_tail": "/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/sub_P05_rb8p57he.lean:9:4: warning: Unused tactic linter: `exact Polynomial.degree_mul p q hp hq` does not change the goal.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`\n/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/sub_P05_rb8p57he.lean:10:4: warning: Unused tactic linter: `exact Polynomial.degree_mul (p := p) (q := q) hp hq` does not change the goal.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`\nP05.main (p q : Polynomial ℤ) (hp : p ≠ 0) (hq : q ≠ 0) : (p * q).degree = p.degree + q.degree\n'P05.main' depends on axioms: [propext, Classical.choice, Quot.sound]",
+ "stderr_tail": "",
+ "status": "proved"
+}

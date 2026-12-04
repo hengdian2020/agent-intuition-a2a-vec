@@ -1,0 +1,20 @@
+{
+  "cr": "CR-20261203-003",
+  "p1_status": "ABANDONED_BY_HE_GONG",
+  "cr_20261203_001_status": "CLOSED_BY_ABANDONMENT",
+  "decision_time": "2026-12-03T23:15:00+08:00",
+  "overlay_sha256": "83edd5e081addf1832e6f324b884ac6f555655f3d334f09bf0363dd3930035d2",
+  "p1_abandonment_sha256": "918415e88ae5f71b74e8728d1e1f12951a62be84c28eefcff2b0e3fb8ab684b3",
+  "old_ledger_sha256": "369b80475198ba3daf885e8d3f8019dbbfd3b58ce0a5972b8ef827529ae264cb",
+  "new_ledger_sha256": "d078ed94d455064555881e37b045288c71ac0af43a8a831248c6437013c93be4",
+  "old_target_sha256": "b0e9c046274c1a8aef2f2eb02d5522657496c1b5f68ace6433b425670545dd82",
+  "new_target_sha256": "NOT_APPLICABLE_BY_DECISION",
+  "no_fabricated_new_sha": true,
+  "dev_proofs_retained": "8/8",
+  "b2_b6": "TERMINATED",
+  "correction": {
+    "cr": "CR-20261203-003-A1",
+    "old_p1_sha256": "ed7a1f2eab4bbdbd6d39f7e5b5f206bf8561b2fbbdd7db12b3a8e1f340b62449",
+    "reason": "remove forbidden-word literal list; reference §4/§9.4 instead"
+  }
+}

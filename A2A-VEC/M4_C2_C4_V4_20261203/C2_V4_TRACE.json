@@ -1,0 +1,163 @@
+{
+  "case_29": {
+    "blocking_reasons": [
+      "INSUFFICIENT_DOMAIN_SAMPLES:math(29<30)",
+      "INSUFFICIENT_CLASS_SAMPLES:algebra(29<30)"
+    ],
+    "class_strata": {
+      "algebra": {
+        "n": 29
+      }
+    },
+    "config": {
+      "ece_bins": 10,
+      "min_samples_per_class": 30,
+      "min_samples_per_domain": 30,
+      "min_samples_per_stratum": 0,
+      "strict_explore": true,
+      "synthetic": false
+    },
+    "domain_strata": {
+      "math": {
+        "n": 29
+      }
+    },
+    "graduation_eligible": false,
+    "n_records": 29,
+    "pair_sha_missing": 0,
+    "synthetic_records": [],
+    "zero_denominator": {
+      "exploit": [],
+      "explore": [
+        "IA",
+        "Regret",
+        "ECE",
+        "OOD_IR",
+        "ICR"
+      ],
+      "overall": []
+    },
+    "zero_denominator_policy": "overall recomputed from pooled clean records; per-stratum None is not imputed and not propagated; only overall None blocks"
+  },
+  "case_30": {
+    "blocking_reasons": [],
+    "class_strata": {
+      "algebra": {
+        "n": 30
+      }
+    },
+    "config": {
+      "ece_bins": 10,
+      "min_samples_per_class": 30,
+      "min_samples_per_domain": 30,
+      "min_samples_per_stratum": 0,
+      "strict_explore": true,
+      "synthetic": false
+    },
+    "domain_strata": {
+      "math": {
+        "n": 30
+      }
+    },
+    "graduation_eligible": true,
+    "n_records": 30,
+    "pair_sha_missing": 0,
+    "synthetic_records": [],
+    "zero_denominator": {
+      "exploit": [],
+      "explore": [
+        "IA",
+        "Regret",
+        "ECE",
+        "OOD_IR",
+        "ICR"
+      ],
+      "overall": []
+    },
+    "zero_denominator_policy": "overall recomputed from pooled clean records; per-stratum None is not imputed and not propagated; only overall None blocks"
+  },
+  "example_pair": {
+    "domain": "math",
+    "problem_class": "arithmetic",
+    "question": "求 2+2",
+    "reference_answer": "4"
+  },
+  "example_pair_sha256": "37b1af3779bc27b3e916296514e6f6f97e7ea88f9996f268467a4b2d78f01f1d",
+  "mixed_30_real_5_synthetic": {
+    "blocking_reasons": [
+      "SYNTHETIC_RECORD:synthetic_0",
+      "SYNTHETIC_RECORD:synthetic_1",
+      "SYNTHETIC_RECORD:synthetic_2",
+      "SYNTHETIC_RECORD:synthetic_3",
+      "SYNTHETIC_RECORD:synthetic_4"
+    ],
+    "class_strata": {
+      "algebra": {
+        "n": 30
+      }
+    },
+    "config": {
+      "ece_bins": 10,
+      "min_samples_per_class": 30,
+      "min_samples_per_domain": 30,
+      "min_samples_per_stratum": 0,
+      "strict_explore": true,
+      "synthetic": false
+    },
+    "domain_strata": {
+      "math": {
+        "n": 30
+      }
+    },
+    "graduation_eligible": false,
+    "n_records": 30,
+    "pair_sha_missing": 0,
+    "synthetic_records": [
+      {
+        "reason": "SYNTHETIC_RECORD",
+        "request_id": "synthetic_0"
+      },
+      {
+        "reason": "SYNTHETIC_RECORD",
+        "request_id": "synthetic_1"
+      },
+      {
+        "reason": "SYNTHETIC_RECORD",
+        "request_id": "synthetic_2"
+      },
+      {
+        "reason": "SYNTHETIC_RECORD",
+        "request_id": "synthetic_3"
+      },
+      {
+        "reason": "SYNTHETIC_RECORD",
+        "request_id": "synthetic_4"
+      }
+    ],
+    "zero_denominator": {
+      "exploit": [],
+      "explore": [
+        "IA",
+        "Regret",
+        "ECE",
+        "OOD_IR",
+        "ICR"
+      ],
+      "overall": []
+    },
+    "zero_denominator_policy": "overall recomputed from pooled clean records; per-stratum None is not imputed and not propagated; only overall None blocks"
+  },
+  "pair_sha256_rule": "UTF-8; json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(\",\", \":\")) over question/reference_answer/domain/problem_class only",
+  "records_count": 80,
+  "records_file_sha256": "2b11e29ba042a9ecdb89f204a6b78ef2b6d00a61bce8af98d4f225411fb93104",
+  "schema": "a2a_vec.m3.c2_v4_trace/1",
+  "tamper_detected": true,
+  "tampered_pair": {
+    "domain": "math",
+    "problem_class": "arithmetic",
+    "question": "求 2+2",
+    "reference_answer": "5"
+  },
+  "tampered_pair_sha256": "b2cfdfc3ce740529b194103dd150a026db418671fe8dfa96368fb1fbf184ef06",
+  "trace_sha256": "ef0315fa53e5f7d5c35c1e001572e9859233350d3e68461e6cf19fb70c0b4680"
+}

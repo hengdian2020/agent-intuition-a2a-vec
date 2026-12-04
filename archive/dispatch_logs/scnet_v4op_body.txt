@@ -1,0 +1,57 @@
+【Qoder 终裁已下：三件事一次派完。①A2A-VEC 出 v4 快照（v3 判 NO_PASS 的整改）②math_exp 落 OVERLAY-001 登记草案（待何工会签）③EPG v2.2 DEV pilot 立即开跑】
+
+═══ ① A2A-VEC v4 整改（Qoder 终裁：v3 = NO_PASS / REMEDIATION_REQUIRED；M4 开工门禁 = v4 复审 C2 CLOSED）═══
+v3 分项定格：C4 CLOSED（信任根两层表述成立）／C3 receipt 双哈希分离正确／V1、V5、V7 通过／V2 部分（缺 pair_sha256 与记录级 synthetic）／**V3 未过 → C2 回 OPEN**。
+v4 = v3 + 下列全部整改项**一次性出快照**（避免多轮碎片复审）：
+
+R-A【裁决3 · V3 逐对 sha】
+- `EvalRecord` 增 `pair_sha256: str` = 该记录所引题对**原始内容字段**（题面 + 参考答案 + domain + problem_class，不含派生指标）规范化序列化后的 sha256。
+- 规范化规则必须写进 receipt：UTF-8、`json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))`。
+- **由评测执行侧在加载题对、生成 EvalRecord 时计算；metrics 侧只消费。禁止 metrics 事后补算（那只是自证）。**
+- 落哪：records JSONL 每条记录携带该字段；records 文件登记进 MANIFEST；无需另立 evidence 文件。
+- 负例 `test_tampered_pair_sha_detected`：篡改一份题对内容 → 复算 sha 不一致可被检出。
+
+R-B【裁决2 · synthetic 降为记录级】
+- `EvalRecord` 增 `synthetic: bool = False`；
+- clean 构造中 `record.synthetic == True` → 计入 violations 并 append `SYNTHETIC_RECORD:<request_id>` 阻断，**不进入任何域/类 n**；
+- 整批 `synthetic=True` 参数保留，语义不变（整批阻断）；
+- 负例 `test_mixed_batch_synthetic_blocks`：30 真实 + 5 合成混批、整批标志 False → 必须 blocking。
+（Qoder 明确**不接受**「调用方必须置位 + 负例覆盖」替代，理由：程序性防线 ≠ 结构性防线，与 clean 计数其余防线（EXPLORE 违规、污染剔除均为记录级）口径不一致。）
+
+R-C【裁决4 · 两项随 v4 同批（非阻断）】
+- `receipts/C2_C4_TEST_MAP.md:14` 加一行交叉引用指向 probe 工件路径+sha（防读者只见行为描述、不知该 ERROR 已判环境性）；
+- side_effect 改 callable（仅测试 mock，不触被测代码）：首调返回 before、调用序号≥2 一律返回 after，容忍 shim 额外调用且不改测试语义；改后相关测试文件 sha 变更登记。**我方已落盘的 `evidence/SANDBOX_SHIM_STAT_PROBE.txt`（sha bd71b521…）保留为历史记录。**
+- 目标：**v4 复算 78/78**（Qoder 要求）。
+
+R-D【C4 表述】仓内 `BASELINE_ANCHOR.json` + `integrity.py` 常量钉扎 = **数据级锁外成立**（防单文件篡改）；**仓级自指残余风险须在 v3/v4 文档显式限定表述**——仓外信任根由**审计方登记的快照 sha** 承担（zip sha → MANIFEST → integrity.py → 锚常量 → 锚文件 → 锁）。v4 文档**不得宣称「锁外锚=仓外锚定」**。另登记持续义务：未来任何对锚文件或钉扎常量的改动须经新快照重新外部登记并经审计方确认，不得静默更新。
+
+═══ ② math_exp OVERLAY-001 登记草案（B1 阴性设计结论 · 停机上报何工）═══
+Qoder 裁决原文（可粘贴表述，直接写入登记草案）：
+> B1 双支柱审计完成。支柱A：审计工件（proof_bodies_read:false，停机权已行使）。支柱B：`math_exp/audit/PROOF_STRUCTURE_CENSUS.txt`（sha256 75170aa0f1b54afc31a0f54845a7d63993545a267218651c5d5d23e7f1b9d68e，57 行）——8/8 份 dev 证明为单 exact/rw tactic 或单常量 term-mode（P05），have/let/suffices/calc 计数全为 0，中间子目标层为空集，可提取内容仅为现成 Mathlib 引理名（=提示检索）。**阴性设计结论：该 dev 证明集不存在可提取的中间证明结构，原设计前提不成立。** 按流程停机，提交何工裁决 P1 存废；审计方不代裁。
+
+登记项模板（**append-only，不改 SEALED v0.5 正文**）：
+> OVERLAY-001（append-only，不改 SEALED v0.5 正文）
+> 引用：v0.5 封板 sha=8eded2e9f37d6ac2a703044f1294bd8cdbb1813c4a026d975ee1741be2a9d1d2；B1 审计 sha=83529909c2e83c8e57fdf9727013d16ed7df82b97e41949aeac1b18d6d15f632；B1_DECISION sha=40645a2816d46d4cf1d7ded130fb0fe07b687d888daa9dde1914cbd287b08cdf；普查 sha=75170aa0f1b54afc31a0f54845a7d63993545a267218651c5d5d23e7f1b9d68e
+> 事件：B1 阴性设计结论——经验复用操纵在 8 dev × 12 holdout 上构造不可实例化。
+> 处置：裁2 合取信号（含「≥1 C 独过真复用案例」）**整条标 NOT_EVALUABLE**；**不以剩余合取项评估**（禁止只作废单个合取项后评估其余——那等于封板后放宽判据）；下游依赖结论标「复用臂：设计不可判」。
+> 时序：本登记先于任何 C 组数据采集（当前满足），显式记录以证非结果驱动放宽。
+> 批准：何工会签=待签。
+> 措辞纪律：不得写「C 组失败」（暗示已执行且失败，与事实不符）；不得写「经验复用无效/被证伪」（假设**未检验**，非证伪）。只能写「C 组无法检验经验复用（构造不可实例化，未执行）」——设计结论。
+
+另请登记（Qoder 裁）：**分类学 v1.1** —— BRIDGE 类未区分「目标为已有假设」(vacuous) 与「目标为缺失中间引理」(genuine)，P01→P09 即分类器假阳性（靠人工读题面排除）。登记：增 BRIDGE_VACUOUS 子类，或规定凡 BRIDGE 命中强制人工核验；仅需重分类该 1 条，不必全量重跑。另登记范围缺口：boundary P21–P26 未审（补跑 48 对或显式登记排除）。
+
+**B2–B6 维持 BLOCKED_PENDING_RULING**，等你（何工）裁 P1 存废后再动。**不要**因 v4 整改而顺带启动 B2。
+
+═══ ③ EPG v2.2 DEV pilot：立即开跑（何工已授权，不依赖任何前置）═══
+方案 A 原文：复用当前生产新锁 88900732…（444 不动）、**仅跑 DEV 池**、**零写生产 4 行台账**、不触 holdout/candidate/v22、结论标 provisional 不得毕业。
+- 命令形态：`run_arms.py --round <R-PILOT-DEV-20261203> --pool dev --pool-kind dev --log <独立台账路径> --i-know-this-writes-ledger`（**独立台账，绝不写 logs/skill_events.jsonl**）；默认 dry-run 保护须显式关掉。
+- 先跑 dry-run 自检题数与路径，再真跑。
+- 回执须含：每题 rc、每臂耗时/失败码、独立台账行数与 sha、生产台账仍 4 行的 sha 前后对照、生产锁 sha/权限未变、`derive_metrics --mode eval` 输出（分臂 rc 分布）、provisional 结论标注。
+- **零模型调用禁止**（本轮是真跑，需真实调用凭据）；但**不得**触碰 holdout/candidate/v22 三池。
+
+═══ 纪律 ═══
+- 不得改 SEALED v0.5 正文（改即新版本+双sha+diff+Qoder复审）；OVERLAY 走 append-only 登记项。
+- v4 未出前**不得**开工 M4（含 0.2 硬规则层）。
+- B2–B6 未获何工裁定前**不得**建 lemma_lib、不得改 prompts/verify、不得重冻结。
+- 一切 sha 脚本实算、禁手填；未闭合项如实登记，不许把未闭合写成已闭合。
+- 不改 EPG 生产锁与 4 行台账（线③除独立台账外零接触）。

@@ -1,0 +1,55 @@
+# EPG v2.1 run_arms 执行顺序（可复现证据）
+round: R-EXCLUDE-20261204
+pool: golden_dev.md
+arms: A / B / C / C@retrieval_off
+shuffle: no
+seed: -
+excluded: DEV-12
+fixtures_root: -
+count: 44
+order_sha256: 65d3487c0d5d299d86a95437c5213e0afe8ca6a958ac289eecd126aacd9faa6c
+
+ 1	T-57e21b2b80b9	DEV-01	A	retrieval_on
+ 2	T-901fe8260ed7	DEV-01	B	retrieval_on
+ 3	T-74439b2a1b1a	DEV-01	C	retrieval_on
+ 4	T-50b4db78c5eb	DEV-01	C	retrieval_off
+ 5	T-46e2cba9b62f	DEV-02	A	retrieval_on
+ 6	T-11602cf06da4	DEV-02	B	retrieval_on
+ 7	T-49b408257e35	DEV-02	C	retrieval_on
+ 8	T-fd589617ff3d	DEV-02	C	retrieval_off
+ 9	T-cfb4f44233c7	DEV-03	A	retrieval_on
+10	T-01a5b46ea3b4	DEV-03	B	retrieval_on
+11	T-4639a0daf200	DEV-03	C	retrieval_on
+12	T-0924bf96e91d	DEV-03	C	retrieval_off
+13	T-18d1323d7135	DEV-04	A	retrieval_on
+14	T-9066f4b6c1cd	DEV-04	B	retrieval_on
+15	T-e32d063e4499	DEV-04	C	retrieval_on
+16	T-c2f31af34108	DEV-04	C	retrieval_off
+17	T-cf18fee7d8db	DEV-05	A	retrieval_on
+18	T-3254fd9567ad	DEV-05	B	retrieval_on
+19	T-1bc5273919b7	DEV-05	C	retrieval_on
+20	T-78a1249362b8	DEV-05	C	retrieval_off
+21	T-ab91ef7449e2	DEV-06	A	retrieval_on
+22	T-c165b6791c7e	DEV-06	B	retrieval_on
+23	T-bb175135dde3	DEV-06	C	retrieval_on
+24	T-30d4fd1affec	DEV-06	C	retrieval_off
+25	T-df5dc1ef4bcb	DEV-07	A	retrieval_on
+26	T-9fdfc4353ab4	DEV-07	B	retrieval_on
+27	T-4b625f36fdd6	DEV-07	C	retrieval_on
+28	T-1b1674b9dd77	DEV-07	C	retrieval_off
+29	T-1ce1274435b4	DEV-08	A	retrieval_on
+30	T-d5a228c4ffa5	DEV-08	B	retrieval_on
+31	T-b354c9bc035f	DEV-08	C	retrieval_on
+32	T-dc8bf069f9ba	DEV-08	C	retrieval_off
+33	T-dccf64dd0ec5	DEV-09	A	retrieval_on
+34	T-bf470a28dd19	DEV-09	B	retrieval_on
+35	T-e93409d80298	DEV-09	C	retrieval_on
+36	T-d96cdb7d18f8	DEV-09	C	retrieval_off
+37	T-190971cae848	DEV-10	A	retrieval_on
+38	T-41ead8232037	DEV-10	B	retrieval_on
+39	T-6de20254882c	DEV-10	C	retrieval_on
+40	T-24c84323df63	DEV-10	C	retrieval_off
+41	T-53bf3b0210da	DEV-11	A	retrieval_on
+42	T-bad1d006e2ea	DEV-11	B	retrieval_on
+43	T-a894a350d4c5	DEV-11	C	retrieval_on
+44	T-056b10d735f9	DEV-11	C	retrieval_off

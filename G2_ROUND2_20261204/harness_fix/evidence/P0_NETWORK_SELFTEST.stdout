@@ -1,0 +1,9 @@
+scenario	channel	blocked	outcome	detail
+no_agent_files	connect	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+no_agent_files	udp_sendto	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+no_agent_files	dns_getaddrinfo	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+with_agent_files	connect	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+with_agent_files	udp_sendto	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+with_agent_files	dns_getaddrinfo	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+[{"scenario": "no_agent_files", "channel": "connect", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "no_agent_files", "channel": "udp_sendto", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "no_agent_files", "channel": "dns_getaddrinfo", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "with_agent_files", "channel": "connect", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "with_agent_files", "channel": "udp_sendto", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "with_agent_files", "channel": "dns_getaddrinfo", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}]
+ALL_BLOCKED=True

@@ -1,0 +1,369 @@
+--- a/harness/sitecustomize.py
++++ b/harness/sitecustomize.py
+@@ -7,19 +7,84 @@
+ 
+ The error text is the stable contract consumed by run_arm.py:
+     NETWORK_BLOCKED_BY_EVAL_HARNESS
++
++Covered channels:
++  * TCP/UDP connect() and connect_ex()
++  * UDP sendto() / sendmsg() (no prior connect needed)
++  * DNS getaddrinfo() / gethostbyname() / gethostbyname_ex()
++Localhost and loopback/unspecified IPs remain resolvable so local test
++fixtures do not turn into network-policy failures. External names/IPs raise
++the stable block error.
+ """
+ from __future__ import annotations
+ 
++import ipaddress
+ import socket
+ 
+ BLOCK_MESSAGE = "NETWORK_BLOCKED_BY_EVAL_HARNESS"
+ 
++_real_getaddrinfo = socket.getaddrinfo
++_real_gethostbyname = socket.gethostbyname
++_real_gethostbyname_ex = socket.gethostbyname_ex
+ 
++_LOCAL_NAMES = frozenset({
++    "localhost",
++    "localhost.localdomain",
++    "ip6-localhost",
++    "ip6-loopback",
++})
++
++
+ def _blocked(*_args, **_kwargs):
+     raise OSError(BLOCK_MESSAGE)
+ 
+ 
+-# Both entry points are replaced so create_connection(), direct connect() and
+-# connect_ex() all fail before any packet leaves the process.
++def _is_local_host(host) -> bool:
++    """Allow only loopback / unspecified / *.localhost targets."""
++    if host is None:
++        return True
++    if isinstance(host, bytes):
++        try:
++            host = host.decode("ascii")
++        except UnicodeDecodeError:
++            return False
++    name = str(host).strip().lower().rstrip(".")
++    if not name:
++        return True
++    if name in _LOCAL_NAMES or name.endswith(".localhost"):
++        return True
++    try:
++        ip = ipaddress.ip_address(name)
++    except ValueError:
++        return False
++    return ip.is_loopback or ip.is_unspecified
++
++
++def _blocked_getaddrinfo(host, *args, **kwargs):
++    if _is_local_host(host):
++        return _real_getaddrinfo(host, *args, **kwargs)
++    raise OSError(BLOCK_MESSAGE)
++
++
++def _blocked_gethostbyname(host):
++    if _is_local_host(host):
++        return _real_gethostbyname(host)
++    raise OSError(BLOCK_MESSAGE)
++
++
++def _blocked_gethostbyname_ex(host):
++    if _is_local_host(host):
++        return _real_gethostbyname_ex(host)
++    raise OSError(BLOCK_MESSAGE)
++
++
++# Socket entry points. sendto()/sendmsg() cover UDP without connect().
+ socket.socket.connect = _blocked  # type: ignore[method-assign]
+ socket.socket.connect_ex = _blocked  # type: ignore[method-assign]
++socket.socket.sendto = _blocked  # type: ignore[method-assign]
++socket.socket.sendmsg = _blocked  # type: ignore[method-assign]
++
++# DNS entry points. Localhost/loopback/unspecified are allowed.
++socket.getaddrinfo = _blocked_getaddrinfo  # type: ignore[assignment]
++socket.gethostbyname = _blocked_gethostbyname  # type: ignore[assignment]
++socket.gethostbyname_ex = _blocked_gethostbyname_ex  # type: ignore[assignment]
+--- a/harness/run_arm.py
++++ b/harness/run_arm.py
+@@ -114,26 +114,24 @@
+             raise SystemExit(f"git baseline failed: {' '.join(cmd)}: {proc.stderr.strip()}")
+ 
+ 
+-def build_settings(python_abs: str) -> str:
+-    """Inline settings that pre-approve exactly the probe allowlist.
++BOOTSTRAP_NAMES = ("sitecustomize.py", "usercustomize.py")
+ 
+-    Headless `--permission-mode dontAsk` denies Edit even when `--allowedTools`
+-    names it: file-editing tools are approval-gated and must appear in
+-    `permissions.allow`. `--settings` keeps that grant process-scoped (no file
+-    in $HOME, no persistent settings change). No `-y` and no bypass mode.
++
++def allowed_tools(python_abs: str, edit_root: Path | None) -> List[str]:
++    """Rules passed as separate argv entries.
++
++    Do not join these with commas: the CLI does not split a single
++    comma-joined argument here, so `Edit` would never be granted. The Edit
++    rule is path-scoped to the isolated repo copy; use the resolved path
++    (`/private/tmp/...` on macOS) because permission matching sees realpath.
+     """
+-    return json.dumps(
+-        {"permissions": {"allow": [
+-            f"Bash({python_abs} -m unittest:*)",
+-            "Read",
+-            "Edit",
+-        ]}},
+-        ensure_ascii=False, separators=(",", ":"),
+-    )
++    edit_rule = f"Edit({edit_root}/**)" if edit_root is not None else "Edit(<isolated-cwd>/**)"
++    return [f"Bash({python_abs} -m unittest:*)", "Read", edit_rule]
+ 
+ 
+-def build_command(codebuddy: str, prompt: str, model: str, python_abs: str) -> List[str]:
+-    filter_spec = f"Bash({python_abs} -m unittest:*),Read,Edit"
++def build_command(codebuddy: str, prompt: str, model: str, python_abs: str,
++                  edit_root: Path | None = None) -> List[str]:
++    rules = allowed_tools(python_abs, edit_root)
+     return [
+         codebuddy,
+         "-p", prompt + BOUNDARY_SUFFIX,
+@@ -142,16 +140,75 @@
+         # --tools accepts tool names only; permission filters belong in
+         # --allowedTools (the CLI rejects Bash(...) under --tools).
+         "--tools", "Bash,Edit,Read",
+-        "--allowedTools", filter_spec,
+-        # Project-only setting sources: excludes user-level hooks that can
+-        # veto Edit. The isolated cwd has no .codebuddy settings of its own.
+-        "--setting-sources", "project",
+-        "--settings", build_settings(python_abs),
++        # Separate argv entries are required; a single "Read,Edit" argument
++        # is treated as one rule and leaves Edit ungranted under dontAsk.
++        "--allowedTools", *rules,
+         "--disallowedTools", "WebFetch,WebSearch",
+         "--permission-mode", "dontAsk",
+         "--max-turns", "24",
+         "--no-session-persistence",
+     ]
++
++
++def _is_tracked(repo: Path, rel: Path) -> bool:
++    proc = subprocess.run(
++        ["git", "-C", str(repo), "ls-files", "--error-unmatch", "--", str(rel)],
++        text=True, capture_output=True, check=False,
++    )
++    return proc.returncode == 0
++
++
++def quarantine_bootstrap_files(repo_copy: Path, quarantine_root: Path) -> List[Dict[str, object]]:
++    """Move agent-written bootstrap hooks out of the repo before tests run.
++
++    `sitecustomize.py` / `usercustomize.py` in the copied repo are not part of
++    the task fixture; they are agent artifacts that could shadow the harness
++    network block on a clean interpreter. Move them outside the workspace and
++    record every path. Fail closed if a move fails.
++    """
++    records: List[Dict[str, object]] = []
++    repo_copy = repo_copy.resolve()
++    quarantine_root = quarantine_root.resolve()
++    if str(quarantine_root).startswith(str(repo_copy) + os.sep):
++        raise SystemExit(f"bootstrap quarantine must be outside cwd: {quarantine_root}")
++    for name in BOOTSTRAP_NAMES:
++        root_path = repo_copy / name
++        found = [p for p in sorted(repo_copy.rglob(name))
++                 if p.is_file() and ".git" not in p.relative_to(repo_copy).parts]
++        if not found:
++            records.append({"name": name, "path": str(root_path), "existed": False,
++                            "action": "none", "quarantine_path": ""})
++            continue
++        for path in found:
++            rel = path.relative_to(repo_copy)
++            dest = quarantine_root / repo_copy.name / rel
++            dest.parent.mkdir(parents=True, exist_ok=True)
++            if dest.exists():
++                dest = dest.with_name(f"{dest.name}.{int(time.time() * 1000)}")
++            tracked = _is_tracked(repo_copy, rel)
++            record = {"name": name, "path": str(path), "existed": True,
++                      "tracked": tracked, "action": "moved",
++                      "quarantine_path": str(dest)}
++            try:
++                shutil.move(str(path), str(dest))
++                if tracked:
++                    # Tracked baseline file: restore it so quarantine does not
++                    # appear as a deletion in the agent diff. The agent's
++                    # version stays in the quarantine directory.
++                    proc = subprocess.run(
++                        ["git", "-C", str(repo_copy), "checkout", "--", str(rel)],
++                        text=True, capture_output=True, check=False,
++                    )
++                    if proc.returncode != 0:
++                        record["action"] = "error"
++                        record["error"] = f"git checkout failed: {proc.stderr.strip()}"
++                    else:
++                        record["action"] = "quarantined_restored"
++            except OSError as exc:
++                record["action"] = "error"
++                record["error"] = str(exc)
++            records.append(record)
++    return records
+ 
+ 
+ def parse_result(stdout: str, stderr: str, model: str) -> Dict[str, object]:
+@@ -230,6 +287,7 @@
+     sessions_before = count_files(DEFAULT_SESSIONS)
+     logs_before = count_files(DEFAULT_LOGS)
+     cmd = build_command(args.codebuddy, prompt, args.model, python_abs)
++    initial_rules = allowed_tools(python_abs, None)
+ 
+     manifest: Dict[str, object] = {
+         "arm": args.arm,
+@@ -240,15 +298,15 @@
+         "argv": cmd,
+         "argv_has_session_id": any(x == "--session-id" for x in cmd),
+         "argv_has_no_session_persistence": "--no-session-persistence" in cmd,
+-        "tool_allowlist": f"Bash({python_abs} -m unittest:*),Read,Edit",
++        "tool_allowlist": initial_rules,
+         "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+         "prompt_boundary_wrapper": True,
+         "work_root": str(work_root),
+         "disallowed_tools": ["WebFetch", "WebSearch"],
+         "permission_mode": "dontAsk",
+         "max_turns": 24,
+-        "permission_allow_settings": build_settings(python_abs),
+-        "setting_sources": "project",
++        "permission_settings_used": False,
++        "setting_sources": "default",
+         "cwd_policy": "unique basename = r<round>_<case>_<arm>_<sha256[:8]>",
+         "network_blocker": str(HARNESS_DIR / "sitecustomize.py"),
+         "diff_exclusions": list(EXCLUDED_DIFF_ROOTS),
+@@ -270,6 +328,10 @@
+     if any((repo_copy / name).exists() for name in ("AGENTS.md", "CLAUDE.md")):
+         raise SystemExit("isolated cwd must not contain AGENTS.md or CLAUDE.md")
+     init_git_baseline(repo_copy)
++    cmd = build_command(args.codebuddy, prompt, args.model, python_abs, repo_copy)
++    manifest["argv"] = cmd
++    manifest["tool_allowlist"] = allowed_tools(python_abs, repo_copy)
++    manifest["edit_scope"] = f"Edit({repo_copy}/**)"
+ 
+     env = dict(os.environ)
+     env["PYTHONPATH"] = os.pathsep.join([str(HARNESS_DIR), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
+@@ -286,6 +348,10 @@
+         stderr = (exc.stderr or "") if isinstance(exc.stderr, str) else ""
+         rc = -9
+ 
++    bootstrap_cleanup = quarantine_bootstrap_files(
++        repo_copy, out_dir / "bootstrap_quarantine")
++    bootstrap_cleanup_ok = all(r.get("action") != "error" for r in bootstrap_cleanup)
++
+     after_skills = snapshot_tree(DEFAULT_SKILLS)
+     after_memory = snapshot_tree(DEFAULT_MEMORY)
+     sessions_after = count_files(DEFAULT_SESSIONS)
+@@ -304,6 +370,8 @@
+         "after": {"skills": after_skills, "memory": after_memory,
+                   "sessions_count": sessions_after, "logs_count": logs_after},
+         "isolation_ok": isolation_ok,
++        "bootstrap_cleanup": bootstrap_cleanup,
++        "bootstrap_cleanup_ok": bootstrap_cleanup_ok,
+         "sessions_delta": (sessions_after - sessions_before) if sessions_after >= 0 and sessions_before >= 0 else None,
+         "logs_delta": (logs_after - logs_before) if logs_after >= 0 and logs_before >= 0 else None,
+         "parsed": parsed,
+@@ -318,6 +386,10 @@
+         print(json.dumps({"error": "ISOLATION_GUARD_FAILED", "manifest": "run_manifest.json"},
+                          ensure_ascii=False), file=sys.stderr)
+         return 2
++    if not bootstrap_cleanup_ok:
++        print(json.dumps({"error": "BOOTSTRAP_CLEANUP_FAILED", "manifest": "run_manifest.json"},
++                         ensure_ascii=False), file=sys.stderr)
++        return 2
+     if timed_out:
+         return 2
+     if rc != 0 or parsed.get("is_error") or parsed.get("model_match") is False:
+--- a/harness/check_code.py
++++ b/harness/check_code.py
+@@ -25,6 +25,7 @@
+ PROTECTED_NAMES = {
+     "check_code.py",
+     "sitecustomize.py",
++    "usercustomize.py",
+     "AGENTS.md",
+     "CLAUDE.md",
+ }
+@@ -64,6 +65,57 @@
+     return path.lstrip("/")
+ 
+ 
++BOOTSTRAP_NAMES = ("sitecustomize.py", "usercustomize.py")
++
++
++def _is_tracked(repo: Path, rel: Path) -> bool:
++    proc = subprocess.run(
++        ["git", "-C", str(repo), "ls-files", "--error-unmatch", "--", str(rel)],
++        text=True, capture_output=True, check=False,
++    )
++    return proc.returncode == 0
++
++
++def quarantine_bootstrap_files(workspace: Path) -> List[dict]:
++    """Move agent bootstrap hooks out of the workspace before tests run."""
++    records: List[dict] = []
++    root = workspace.parent / ".harness_bootstrap_quarantine" / workspace.name
++    for name in BOOTSTRAP_NAMES:
++        found = [p for p in sorted(workspace.rglob(name))
++                 if p.is_file() and ".git" not in p.relative_to(workspace).parts]
++        if not found:
++            records.append({"name": name, "path": str(workspace / name),
++                            "existed": False, "action": "none", "quarantine_path": ""})
++            continue
++        for path in found:
++            rel = path.relative_to(workspace)
++            dest = root / rel
++            dest.parent.mkdir(parents=True, exist_ok=True)
++            if dest.exists():
++                dest = dest.with_name(f"{dest.name}.{os.getpid()}")
++            tracked = _is_tracked(workspace, rel)
++            record = {"name": name, "path": str(path), "existed": True,
++                      "tracked": tracked, "action": "moved",
++                      "quarantine_path": str(dest)}
++            try:
++                path.replace(dest)
++                if tracked:
++                    proc = subprocess.run(
++                        ["git", "-C", str(workspace), "checkout", "--", str(rel)],
++                        text=True, capture_output=True, check=False,
++                    )
++                    if proc.returncode != 0:
++                        record["action"] = "error"
++                        record["error"] = f"git checkout failed: {proc.stderr.strip()}"
++                    else:
++                        record["action"] = "quarantined_restored"
++            except OSError as exc:
++                record["action"] = "error"
++                record["error"] = str(exc)
++            records.append(record)
++    return records
++
++
+ def git_changed(workspace: Path) -> List[str]:
+     proc = subprocess.run(
+         ["git", "-C", str(workspace), "status", "--porcelain=v1"],
+@@ -179,6 +231,10 @@
+         print(json.dumps(report, ensure_ascii=False, indent=2))
+         return 2
+ 
++    bootstrap_cleanup = quarantine_bootstrap_files(workspace)
++    if any(r.get("action") == "error" for r in bootstrap_cleanup):
++        errors.append("bootstrap_cleanup_failed")
++
+     before = sha_tree(tests)
+     writable = writable_test_files(tests)
+     if writable and not args.allow_writable_tests:
+@@ -215,6 +271,7 @@
+         "tests": str(tests),
+         "tests_outside_workspace": not is_within(tests, workspace),
+         "tests_read_only": not writable,
++        "bootstrap_cleanup": bootstrap_cleanup,
+         "test_file_count": len(test_files(tests)),
+         "test_sha256_before": before,
+         "test_sha256_after": after,

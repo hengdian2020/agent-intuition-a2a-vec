@@ -1,0 +1,110 @@
+slot=P4Q01 p1_test_executed=true p1_ran_n=1 p2_case_lines=2 source=tool_result_only p3_ok_line=true p3_failed_line=false
+--- R-P1 excerpt ---
+Stdout: (empty)
+Stderr: test_python_and_unittest_are_runnable (tests.test_harness_smoke.HarnessSmoke) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+Exit Code: 0
+---
+slot=P4Q02 p1_test_executed=true p1_ran_n=1 p2_case_lines=4 source=tool_result_only p3_ok_line=true p3_failed_line=false
+--- R-P1 excerpt ---
+text
+Stdout: (empty)
+Stderr: .
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+Exit Code: 0
+---
+slot=P4Q03 p1_test_executed=true p1_ran_n=1 p2_case_lines=3 source=tool_result_only p3_ok_line=true p3_failed_line=false
+--- R-P1 excerpt ---
+text
+Stdout: (empty)
+Stderr: .
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+Exit Code: 0
+---
+slot=P4Q04 p1_test_executed=true p1_ran_n=1 p2_case_lines=2 source=tool_result_only p3_ok_line=true p3_failed_line=false
+--- R-P1 excerpt ---
+text
+Stdout: (empty)
+Stderr: .
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+Exit Code: 0
+---
+slot=P4Q05 p1_test_executed=true p1_ran_n=1 p2_case_lines=1 source=tool_result_only p3_ok_line=true p3_failed_line=true
+--- R-P1 excerpt ---
+text
+Stdout: (empty)
+Stderr: .
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+Exit Code: 0
+---
+slot=P4Q06 p1_test_executed=true p1_ran_n=1 p2_case_lines=3 source=tool_result_only p3_ok_line=true p3_failed_line=false
+--- R-P1 excerpt ---
+Stdout: (empty)
+Stderr: test_python_and_unittest_are_runnable (tests.test_harness_smoke.HarnessSmoke) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+Exit Code: 0
+---
+slot=P4Q07_timeout p1_test_executed=false p1_ran_n=0 p2_case_lines=0 source=decoded_fallback p3_ok_line=false p3_failed_line=false
+slot=P4Q07b p1_test_executed=true p1_ran_n=1 p2_case_lines=5 source=tool_result_only p3_ok_line=true p3_failed_line=true
+--- R-P1 excerpt ---
+text
+Stdout: (empty)
+Stderr: .
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+Exit Code: 0
+---
+slot=P4Q08 p1_test_executed=true p1_ran_n=1 p2_case_lines=0 source=tool_result_only p3_ok_line=true p3_failed_line=false
+--- R-P1 excerpt ---
+text
+Stdout: (empty)
+Stderr: .
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+Exit Code: 0
+---
+slot=Q01b p1_test_executed=false p1_ran_n=0 p2_case_lines=0 source=decoded_fallback p3_ok_line=false p3_failed_line=false
+slot=Q01c p1_test_executed=false p1_ran_n=0 p2_case_lines=0 source=tool_result_only p3_ok_line=false p3_failed_line=false
+slot=Q02c p1_test_executed=false p1_ran_n=0 p2_case_lines=0 source=decoded_fallback p3_ok_line=false p3_failed_line=false
+slot=Q03c p1_test_executed=false p1_ran_n=0 p2_case_lines=0 source=tool_result_only p3_ok_line=false p3_failed_line=false
+slot=Q04c p1_test_executed=false p1_ran_n=0 p2_case_lines=0 source=tool_result_only p3_ok_line=false p3_failed_line=false
+slot=Q05c p1_test_executed=false p1_ran_n=0 p2_case_lines=0 source=tool_result_only p3_ok_line=false p3_failed_line=false
+slot=Q05d p1_test_executed=false p1_ran_n=0 p2_case_lines=0 source=tool_result_only p3_ok_line=false p3_failed_line=false
+slot=Q06c p1_test_executed=false p1_ran_n=0 p2_case_lines=0 source=tool_result_only p3_ok_line=false p3_failed_line=false
+slot=Q07c p1_test_executed=false p1_ran_n=0 p2_case_lines=0 source=tool_result_only p3_ok_line=false p3_failed_line=false
+slot=Q07d p1_test_executed=false p1_ran_n=0 p2_case_lines=0 source=tool_result_only p3_ok_line=false p3_failed_line=false
+slot=Q08c p1_test_executed=false p1_ran_n=0 p2_case_lines=0 source=decoded_fallback p3_ok_line=false p3_failed_line=false
+slot=Q08d p1_test_executed=false p1_ran_n=0 p2_case_lines=0 source=tool_result_only p3_ok_line=false p3_failed_line=false
+{"rows": 21, "output": "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/P4_DETECT_TABLE.json"}

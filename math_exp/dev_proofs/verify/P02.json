@@ -1,0 +1,27 @@
+{
+ "problem": "P02",
+ "group": "dev",
+ "provable": true,
+ "rc": 0,
+ "timeout": null,
+ "timed_out": false,
+ "elapsed_s": 28.984,
+ "type_ok": true,
+ "statement_source": "evaluator_frozen",
+ "proof_body_sha256": "a6d875e59b8991b8a6731a96126cd9e302f4a177888859616e838c5c24516642",
+ "signature_expected": "(n : ℕ) : ∑ i ∈ Finset.range n, i = n * (n - 1) / 2",
+ "signature_got": "(n : ℕ) : ∑ i ∈ Finset.range n, i = n * (n - 1) / 2",
+ "signature_match": true,
+ "axioms": [
+  "propext",
+  "Classical.choice",
+  "Quot.sound"
+ ],
+ "axioms_parsed": true,
+ "axioms_ok": true,
+ "reasons": [],
+ "timeout_audit": null,
+ "stdout_tail": "P02.main (n : ℕ) : ∑ i ∈ Finset.range n, i = n * (n - 1) / 2\n'P02.main' depends on axioms: [propext, Classical.choice, Quot.sound]",
+ "stderr_tail": "",
+ "status": "proved"
+}

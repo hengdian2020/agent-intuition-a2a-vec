@@ -1,0 +1,75 @@
+diff --git a/svc_batch/models.py b/svc_batch/models.py
+index 4566295..580bac9 100644
+--- a/svc_batch/models.py
++++ b/svc_batch/models.py
+@@ -1,5 +1,6 @@
+ """批处理对象。"""
+ from dataclasses import dataclass
++from typing import Optional, Tuple
+ 
+ 
+ @dataclass
+@@ -25,4 +26,7 @@ class ReleaseManifest:
+     schema_digest: str = ""
+     contract_digest: str = ""
+     snapshot_ref: str = ""
++    declared_pair: Optional[Tuple[int, int]] = None
++    schema_version: Optional[int] = None
++    contract_version: Optional[int] = None
+ 
+diff --git a/svc_batch/release.py b/svc_batch/release.py
+index 3496023..a2df6cd 100644
+--- a/svc_batch/release.py
++++ b/svc_batch/release.py
+@@ -5,6 +5,25 @@ class ReleaseManager:
+     def __init__(self) -> None:
+         self._rows = {}
+ 
++    @staticmethod
++    def _declared_versions(declared_pair):
++        if declared_pair is None:
++            return None
++        if isinstance(declared_pair, dict):
++            return (declared_pair.get("schema_version"),
++                    declared_pair.get("contract_version"))
++        return tuple(declared_pair)
++
++    @staticmethod
++    def _assert_versions_match(row: dict, schema_version, contract_version) -> None:
++        declared = row["declared_pair"]
++        if declared is None:
++            return
++        if (schema_version, contract_version) != tuple(declared):
++            raise ValueError(
++                "version pair %r does not match the declared pair %r"
++                % ((schema_version, contract_version), tuple(declared)))
++
+     def create(self, manifest_key: str, schema_digest: str = "",
+                contract_digest: str = "", snapshot_ref: str = "",
+                declared_pair=None) -> dict:
+@@ -18,7 +37,7 @@ class ReleaseManager:
+             "schema_digest": schema_digest,
+             "contract_digest": contract_digest,
+             "snapshot_ref": snapshot_ref,
+-            "declared_pair": tuple(declared_pair) if declared_pair is not None else None,
++            "declared_pair": self._declared_versions(declared_pair),
+             "schema_version": None,
+             "contract_version": None,
+         }
+@@ -37,6 +56,7 @@ class ReleaseManager:
+             raise ValueError("only staged manifests can be sealed")
+         if not row["schema_digest"] or not row["contract_digest"]:
+             raise ValueError("both digests are required before seal")
++        self._assert_versions_match(row, schema_version, contract_version)
+         row["schema_version"] = schema_version
+         row["contract_version"] = contract_version
+         row["manifest_phase"] = "sealed"
+@@ -50,6 +70,8 @@ class ReleaseManager:
+             raise ValueError("both digests are required for active")
+         if not row["snapshot_ref"]:
+             raise ValueError("snapshot_ref is required for active")
++        self._assert_versions_match(row, row["schema_version"],
++                                    row["contract_version"])
+         row["manifest_phase"] = "active"
+         return dict(row)
+ 

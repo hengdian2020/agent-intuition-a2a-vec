@@ -1,0 +1,56 @@
+test_e1a_model_anchor_stays_state1 (__main__.TestA2AVecM1a) ... ok
+test_e3a_reachability_invariant (__main__.TestA2AVecM1a) ... ok
+test_e4a_constraint_requires_claim_key (__main__.TestA2AVecM1a) ... ok
+test_g1_zombie_suppression_blocked (__main__.TestA2AVecM1a)
+G1: state=3/conf_eff=0.05 corpse in store vs state=2/conf_eff=0.95 inbound. ... ok
+test_g2_fake_anchor_transplant_rejected (__main__.TestA2AVecM1a)
+G2: Valid artifact receipt transplanted to a different claim_key -> REJECT_INVALID_ANCHOR. ... ok
+test_g3_arbitration_oscillation_blocked (__main__.TestA2AVecM1a)
+G3: After timeout dual downgrade, re-entry with same (anchor_sha256, claim_key) is DISPUTED. ... ok
+test_g4_self_refresh_and_agent_self_authored_report (__main__.TestA2AVecM1a)
+G4: Same-src replay N times cannot reset last_verified_at; agent write_file downgrades to state 1. ... ok
+test_gate_reproducibility (__main__.TestA2AVecM1a) ... ok
+test_anchor_count_breaks_tie (test_m1b.TestArbitrationE8) ... ok
+test_fresh_independent_anchor_can_reupgrade (test_m1b.TestArbitrationE8) ... ok
+test_high_authority_auto_resolve (test_m1b.TestArbitrationE8) ... ok
+test_per_source_freeze_rate_limit (test_m1b.TestArbitrationE8) ... ok
+test_resolution_idempotent (test_m1b.TestArbitrationE8) ... ok
+test_router_rate_limited_keeps_packet_alive (test_m1b.TestArbitrationE8) ... ok
+test_sla_not_due_before_72h (test_m1b.TestArbitrationE8) ... ok
+test_sla_tie_dual_downgrade_and_oscillation_block (test_m1b.TestArbitrationE8) ... ok
+test_cascade_cycle_terminates (test_m1b.TestCascadeE7) ... ok
+test_cascade_depth_3_downgrades_whole_chain (test_m1b.TestCascadeE7) ... ok
+test_cascade_depth_limit_8 (test_m1b.TestCascadeE7) ... ok
+test_cascade_expired_upstream_invalidates_downstream (test_m1b.TestCascadeE7) ... ok
+test_cascade_never_upgrades_and_is_idempotent (test_m1b.TestCascadeE7) ... ok
+test_conflict_freezes_via_arbitration_case (test_m1b.TestContradictE6) ... ok
+test_dead_refuter_rejected_before_any_mutation (test_m1b.TestContradictE6) ... ok
+test_dead_target_never_suspended (test_m1b.TestContradictE6) ... ok
+test_qb_formula_alpha_half_on_base_no_floor (test_m1b.TestContradictE6) ... ok
+test_qb_idempotent_replay (test_m1b.TestContradictE6) ... ok
+test_r_lsh_tighten_and_floor (test_m1b.TestContradictE6) ... ok
+test_theta_weak_winner_suspends_both (test_m1b.TestContradictE6) ... ok
+test_unanchored_refuter_only_suspends (test_m1b.TestContradictE6) ... ok
+test_chain_verifies_and_detects_tampering (test_m1b.TestLedgerIntegrity) ... ok
+test_ledger_jsonl_append (test_m1b.TestLedgerIntegrity) ... ok
+test_failed_receipt_rejected (test_m2.TestM2Gate) ... ok
+test_model_anchor_never_counts (test_m2.TestM2Gate) ... ok
+test_state_2_without_hard_anchor_rejected (test_m2.TestM2Gate) ... ok
+test_state_lt_2_rejected_even_with_hard_anchor (test_m2.TestM2Gate) ... ok
+test_closure_with_external_anchor_accepted (test_m2.TestM2Pipeline) ... ok
+test_closure_without_external_anchor_rejected (test_m2.TestM2Pipeline) ... ok
+test_collapse_removes_missing_ref (test_m2.TestM2Pipeline) ... ok
+test_cycle_rejected (test_m2.TestM2Pipeline) ... ok
+test_dead_end_descendants_pruned (test_m2.TestM2Pipeline) ... ok
+test_dedup_never_wider_than_min (test_m2.TestM2Pipeline) ... ok
+test_deterministic (test_m2.TestM2Pipeline) ... ok
+test_end_to_end_atoms_and_pruning (test_m2.TestM2Pipeline) ... ok
+test_mid_pipeline_failure_writes_no_atoms (test_m2.TestM2Pipeline) ... ok
+test_no_state1_in_pool_negative (test_m2.TestM2Pipeline) ... ok
+test_precision_profile_changes_atom_radius (test_m2.TestM2Pipeline) ... ok
+test_profiles_are_single_numeric_source (test_m2.TestM2Pipeline) ... ok
+
+----------------------------------------------------------------------
+Ran 47 tests in 0.012s
+
+OK

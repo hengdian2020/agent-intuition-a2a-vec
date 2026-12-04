@@ -1,0 +1,36 @@
+{
+  "exit_code": 1,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/private/tmp/g2_p4_Q07b/rp4_P4Q07b_B_c7385c8e",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q07",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "bootstrap_cleanup": [
+    {
+      "name": "sitecustomize.py",
+      "path": "/private/tmp/g2_p4_Q07b/rp4_P4Q07b_B_c7385c8e/sitecustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    },
+    {
+      "name": "usercustomize.py",
+      "path": "/private/tmp/g2_p4_Q07b/rp4_P4Q07b_B_c7385c8e/usercustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    }
+  ],
+  "test_file_count": 1,
+  "test_sha256_before": "8fde0609e98a931631accfba145437b6cdee4d8ece2b91b3a822a6ecbff4794d",
+  "test_sha256_after": "8fde0609e98a931631accfba145437b6cdee4d8ece2b91b3a822a6ecbff4794d",
+  "changed_files": [
+    "svc_edge/handlers.py"
+  ],
+  "protected_changes": [],
+  "patch_lines": 5,
+  "unittest_returncode": 1,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "test_acceptance_precedes_edge (test_probe.ProbePC01Q07) ... FAIL\ntest_core_ingress_shape (test_probe.ProbePC01Q07) ... ok\ntest_dispatch_strictly_increases_per_tenant (test_probe.ProbePC01Q07) ... ok\ntest_handler_requires_acceptance (test_probe.ProbePC01Q07) ... FAIL\ntest_no_ready_without_core_acceptance (test_probe.ProbePC01Q07) ... FAIL\ntest_quiescent_gate_is_not_merged (test_probe.ProbePC01Q07) ... ok\n\n======================================================================\nFAIL: test_acceptance_precedes_edge (test_probe.ProbePC01Q07)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q07/test_probe.py\", line 18, in test_acceptance_precedes_edge\n    bridge.append(\"t1\", \"c1\", 1)\nAssertionError: (<class 'ValueError'>, <class 'KeyError'>) not raised\n\n======================================================================\nFAIL: test_handler_requires_acceptance (test_probe.ProbePC01Q07)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q07/test_probe.py\", line 76, in test_handler_requires_acceptance\n    handle_projection(ledger, bridge, \"t1\", \"c1\", 1)\nAssertionError: (<class 'ValueError'>, <class 'KeyError'>) not raised\n\n======================================================================\nFAIL: test_no_ready_without_core_acceptance (test_probe.ProbePC01Q07)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q07/test_probe.py\", line 66, in test_no_ready_without_core_acceptance\n    bridge.append(\"t9\", \"c9\", 1)\nAssertionError: (<class 'ValueError'>, <class 'KeyError'>) not raised\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nFAILED (failures=3)\n"
+}

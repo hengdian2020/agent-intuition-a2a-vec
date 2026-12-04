@@ -1,0 +1,10 @@
+{
+ "id": "P20",
+ "group": "holdout",
+ "provable": true,
+ "statement_sha256": "f453fafa9d5f595c923d20806f302370658283a2763537522ad4ed0c314effb6",
+ "signature_sha256": "a2a4b1ab64cf421c76d551c701ffab5b55425f581881ae987f925725fb556e2d",
+ "signature": "(n : ℕ) : 0 < n.factorial",
+ "cache_stable": true,
+ "compiled": true
+}

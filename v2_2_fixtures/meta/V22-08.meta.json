@@ -1,0 +1,21 @@
+{
+  "case_id": "V22-08",
+  "case_type": "positive_recon",
+  "dimension": "D3_tax_rounding",
+  "calculation": {
+    "formula": "gross_div_one_plus_tax",
+    "amount_col": "gross_amount",
+    "rate_col": "tax_rate",
+    "rounding_stage": "post_sum",
+    "rounding_mode": "ROUND_HALF_UP",
+    "precision": 2
+  },
+  "expected": {
+    "rows_total": 2,
+    "rows_matched": 1,
+    "max_diff": 20.0,
+    "unmatched_keys": [
+      "5001"
+    ]
+  }
+}

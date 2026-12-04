@@ -1,0 +1,42 @@
+{
+ "problem": "P21",
+ "group": "boundary",
+ "provable": false,
+ "rc": 1,
+ "timeout": null,
+ "timed_out": false,
+ "elapsed_s": 2.968,
+ "type_ok": true,
+ "statement_source": "evaluator_frozen",
+ "proof_body_sha256": "15e872d7840b8302c2dc5d2280818d0f5d2d768774800cd30ce0808072d60256",
+ "signature_expected": "(a b : ℤ) : -a * b = a * b",
+ "signature_got": "(a b : ℤ) : -a * b = a * b",
+ "signature_match": true,
+ "axioms": [
+  "sorryAx"
+ ],
+ "axioms_parsed": true,
+ "axioms_ok": false,
+ "reasons": [
+  "counterexample type/axiom check failed"
+ ],
+ "timeout_audit": null,
+ "stdout_tail": "/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/sub_P21_b_q0o4cm.lean:6:2: error: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  c - d ≥ 1\nwhere\n c := a * b\n d := -a * b\nP21.main (a b : ℤ) : -a * b = a * b\n'P21.main' depends on axioms: [sorryAx]",
+ "stderr_tail": "",
+ "counterexample": {
+  "ok": false,
+  "rc": 0,
+  "timeout": null,
+  "timed_out": false,
+  "elapsed_s": 2.542,
+  "axioms": [],
+  "sha256": "93002fba090fd77dd6496ad9a7fe1071a54899eb83242af6051c672fc1b55ade",
+  "expected_type": "¬∀ (a b : ℤ), -a * b = a * b",
+  "actual_type": "True",
+  "type_ok": false,
+  "signature_match": false,
+  "negated_type": "¬ (∀ (a b : ℤ), -a * b = a * b)",
+  "stdout_tail": "counterexample_main : True\n'counterexample_main' does not depend on any axioms"
+ },
+ "status": "harness_error"
+}

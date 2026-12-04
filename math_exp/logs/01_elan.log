@@ -1,0 +1,5 @@
+info: downloading installer
+info: default toolchain set to 'stable'
+real 3.19
+user 0.03
+sys 0.03

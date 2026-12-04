@@ -1,0 +1,166 @@
+{
+  "all_checks_ok": true,
+  "checks": {
+    "conf_base_downgraded": true,
+    "conflict_closed": true,
+    "dedup_never_wider_than_min": true,
+    "ledger_chain_ok": true,
+    "radius_tightened": true,
+    "replay_idempotent": true,
+    "replay_no_second_penalty": true,
+    "router_dedup_cap_uses_min": true,
+    "seed_ingested": true
+  },
+  "claim_key": "recon:7001",
+  "conflict_receipt": {
+    "after": {
+      "conf_base": 0.49875,
+      "conf_eff": 0.498589976068,
+      "dead_threshold": 0.3,
+      "last_verified_at": 7000000,
+      "r_lsh": 8,
+      "state_eff": 2,
+      "status": "ACTIVE"
+    },
+    "alpha": 0.5,
+    "before": {
+      "conf_base": 0.95,
+      "conf_eff": 0.94969519251,
+      "dead_threshold": 0.3,
+      "last_verified_at": 7000000,
+      "r_lsh": 10,
+      "state_eff": 2,
+      "status": "ACTIVE"
+    },
+    "conf_raised": false,
+    "contradict_packet_id": "shadow_c_5755a90b4a29",
+    "delta_conf_base": -0.45125,
+    "delta_r_lsh": -2,
+    "factor": 0.525,
+    "formula_version": "QB-v1.0.2|alpha=0.5|w_state=0.25/0.5/1.0",
+    "idempotent": false,
+    "last_verified_at_refreshed": false,
+    "ledger_entry_sha256": "f8fbcac911eddf19f4d912352e679ce4356b517ea191477d4745a708d6cbb701",
+    "mode": "CONFLICT_CLOSED_LOOP",
+    "packet_id": "c3_seed_packet",
+    "request_id": "c3_request",
+    "router_status": "CONTRADICT_DOWNGRADED",
+    "s1_answer": "余额为负",
+    "s2_answer": "余额为正"
+  },
+  "dedup_cap": {
+    "cases": [
+      {
+        "actual": 10,
+        "candidate_recall_r": 16,
+        "dedup_merge_r": 10,
+        "expected": 10,
+        "ok": true,
+        "wider_than_min": false
+      },
+      {
+        "actual": 10,
+        "candidate_recall_r": 10,
+        "dedup_merge_r": 16,
+        "expected": 10,
+        "ok": true,
+        "wider_than_min": false
+      },
+      {
+        "actual": 12,
+        "candidate_recall_r": 12,
+        "dedup_merge_r": 12,
+        "expected": 12,
+        "ok": true,
+        "wider_than_min": false
+      },
+      {
+        "actual": 12,
+        "candidate_recall_r": 17,
+        "dedup_merge_r": 12,
+        "expected": 12,
+        "ok": true,
+        "wider_than_min": false
+      }
+    ],
+    "policy": "effective = min(candidate_recall_r, dedup_merge_r)"
+  },
+  "fixed_now": 7000000,
+  "generated_by": "a2a_vec.m3.router_receipt.build_router_receipt",
+  "ledger": {
+    "chain_ok": true,
+    "entries": 2,
+    "last_entry_sha256": "bbe6b78cd695a952e5a099beec06387f851edcdbd5ee6c4743deca67e93c259a"
+  },
+  "python": "3.9.6",
+  "receipt_sha256": "c111b59fac9e0ee5ac99505201ef340968c522e7927f470622b572fb1b6fd7c7",
+  "replay_receipt": {
+    "after": {
+      "conf_base": 0.49875,
+      "conf_eff": 0.498573976499,
+      "dead_threshold": 0.3,
+      "last_verified_at": 7000000,
+      "r_lsh": 8,
+      "state_eff": 2,
+      "status": "ACTIVE"
+    },
+    "alpha": 0.5,
+    "before": {
+      "conf_base": 0.49875,
+      "conf_eff": 0.498573976499,
+      "dead_threshold": 0.3,
+      "last_verified_at": 7000000,
+      "r_lsh": 8,
+      "state_eff": 2,
+      "status": "ACTIVE"
+    },
+    "conf_raised": false,
+    "contradict_packet_id": "shadow_c_5755a90b4a29",
+    "delta_conf_base": 0.0,
+    "delta_r_lsh": 0,
+    "factor": 1.0,
+    "formula_version": "QB-v1.0.2|alpha=0.5|w_state=0.25/0.5/1.0",
+    "idempotent": true,
+    "last_verified_at_refreshed": false,
+    "ledger_entry_sha256": "bbe6b78cd695a952e5a099beec06387f851edcdbd5ee6c4743deca67e93c259a",
+    "mode": "CONFLICT_CLOSED_LOOP",
+    "packet_id": "c3_seed_packet",
+    "request_id": "c3_request",
+    "router_status": "IDEMPOTENT_OK",
+    "s1_answer": "余额为负",
+    "s2_answer": "余额为正"
+  },
+  "router_dedup_cap": {
+    "effective": 10,
+    "existing_r": 10,
+    "freeze_triggered": false,
+    "hamming_distance": 12,
+    "new_r": 16,
+    "status": "INGESTED_OK",
+    "uses_min": true
+  },
+  "router_events": [
+    "INGESTED",
+    "CONTRADICT_DOWNGRADE",
+    "CONTRADICT_REPLAY_IGNORED"
+  ],
+  "schema": "a2a_vec.m3.router_receipt/1",
+  "seed": {
+    "conf_base": 0.49874999999999997,
+    "packet_id": "c3_seed_packet",
+    "r_lsh": 8,
+    "router_status": "INGESTED_OK",
+    "state_eff": 2
+  },
+  "shadow": {
+    "mode": "SHADOW_SYSTEM2",
+    "p_shadow": 1.0,
+    "sampled": true
+  },
+  "source_sha256": {
+    "contradict.py": "2a4ae8bd85669cd7f8dee8a01cd0b769216c32ea73c7e8cf2638c0b77061d2f2",
+    "m3/router_receipt.py": "a6c2c78c040d43b5363382b53792b4431edeef4df65ee45e1da569e523d84666",
+    "m3/shadow_audit.py": "456e0e995c3cb331ad5fcd98aa6240e6fc5ef746d1ec9e9026f6f2195e2ce4eb",
+    "router.py": "af0de6382632adcb331e11f704d90d24ba939c1322202b0e6ccd8258beae35eb"
+  }
+}

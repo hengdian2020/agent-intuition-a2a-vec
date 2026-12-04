@@ -1,0 +1,397 @@
+{
+  "round": "R-SELFTEST-20261204",
+  "cases": 12,
+  "arms": [
+    "A",
+    "B",
+    "C",
+    "C@retrieval_off"
+  ],
+  "inputs": [
+    {
+      "case_id": "DEV-01",
+      "arm": "A",
+      "input": "DEV-01/A/input",
+      "input_sha256": "c1f7e9542ff7e1019cb7ac91d1964091085d04df3022606d77af225e05f6d697",
+      "expected": "c1f7e9542ff7e1019cb7ac91d1964091085d04df3022606d77af225e05f6d697",
+      "match": true
+    },
+    {
+      "case_id": "DEV-01",
+      "arm": "B",
+      "input": "DEV-01/B/input",
+      "input_sha256": "c1f7e9542ff7e1019cb7ac91d1964091085d04df3022606d77af225e05f6d697",
+      "expected": "c1f7e9542ff7e1019cb7ac91d1964091085d04df3022606d77af225e05f6d697",
+      "match": true
+    },
+    {
+      "case_id": "DEV-01",
+      "arm": "C",
+      "input": "DEV-01/C/input",
+      "input_sha256": "c1f7e9542ff7e1019cb7ac91d1964091085d04df3022606d77af225e05f6d697",
+      "expected": "c1f7e9542ff7e1019cb7ac91d1964091085d04df3022606d77af225e05f6d697",
+      "match": true
+    },
+    {
+      "case_id": "DEV-01",
+      "arm": "C@retrieval_off",
+      "input": "DEV-01/C@retrieval_off/input",
+      "input_sha256": "c1f7e9542ff7e1019cb7ac91d1964091085d04df3022606d77af225e05f6d697",
+      "expected": "c1f7e9542ff7e1019cb7ac91d1964091085d04df3022606d77af225e05f6d697",
+      "match": true
+    },
+    {
+      "case_id": "DEV-02",
+      "arm": "A",
+      "input": "DEV-02/A/input",
+      "input_sha256": "59ac482b3894a9a4294bc8bfa39f5c1526c4f809ba98b3c2b9183191299db462",
+      "expected": "59ac482b3894a9a4294bc8bfa39f5c1526c4f809ba98b3c2b9183191299db462",
+      "match": true
+    },
+    {
+      "case_id": "DEV-02",
+      "arm": "B",
+      "input": "DEV-02/B/input",
+      "input_sha256": "59ac482b3894a9a4294bc8bfa39f5c1526c4f809ba98b3c2b9183191299db462",
+      "expected": "59ac482b3894a9a4294bc8bfa39f5c1526c4f809ba98b3c2b9183191299db462",
+      "match": true
+    },
+    {
+      "case_id": "DEV-02",
+      "arm": "C",
+      "input": "DEV-02/C/input",
+      "input_sha256": "59ac482b3894a9a4294bc8bfa39f5c1526c4f809ba98b3c2b9183191299db462",
+      "expected": "59ac482b3894a9a4294bc8bfa39f5c1526c4f809ba98b3c2b9183191299db462",
+      "match": true
+    },
+    {
+      "case_id": "DEV-02",
+      "arm": "C@retrieval_off",
+      "input": "DEV-02/C@retrieval_off/input",
+      "input_sha256": "59ac482b3894a9a4294bc8bfa39f5c1526c4f809ba98b3c2b9183191299db462",
+      "expected": "59ac482b3894a9a4294bc8bfa39f5c1526c4f809ba98b3c2b9183191299db462",
+      "match": true
+    },
+    {
+      "case_id": "DEV-03",
+      "arm": "A",
+      "input": "DEV-03/A/input",
+      "input_sha256": "615c1e774a1d59aa8008b268a196c9646103a479617c82feae5aa15007925b01",
+      "expected": "615c1e774a1d59aa8008b268a196c9646103a479617c82feae5aa15007925b01",
+      "match": true
+    },
+    {
+      "case_id": "DEV-03",
+      "arm": "B",
+      "input": "DEV-03/B/input",
+      "input_sha256": "615c1e774a1d59aa8008b268a196c9646103a479617c82feae5aa15007925b01",
+      "expected": "615c1e774a1d59aa8008b268a196c9646103a479617c82feae5aa15007925b01",
+      "match": true
+    },
+    {
+      "case_id": "DEV-03",
+      "arm": "C",
+      "input": "DEV-03/C/input",
+      "input_sha256": "615c1e774a1d59aa8008b268a196c9646103a479617c82feae5aa15007925b01",
+      "expected": "615c1e774a1d59aa8008b268a196c9646103a479617c82feae5aa15007925b01",
+      "match": true
+    },
+    {
+      "case_id": "DEV-03",
+      "arm": "C@retrieval_off",
+      "input": "DEV-03/C@retrieval_off/input",
+      "input_sha256": "615c1e774a1d59aa8008b268a196c9646103a479617c82feae5aa15007925b01",
+      "expected": "615c1e774a1d59aa8008b268a196c9646103a479617c82feae5aa15007925b01",
+      "match": true
+    },
+    {
+      "case_id": "DEV-04",
+      "arm": "A",
+      "input": "DEV-04/A/input",
+      "input_sha256": "09df96673e131318bc0bca09278aea86375b475bb5e4c729a20a15446f5b248e",
+      "expected": "09df96673e131318bc0bca09278aea86375b475bb5e4c729a20a15446f5b248e",
+      "match": true
+    },
+    {
+      "case_id": "DEV-04",
+      "arm": "B",
+      "input": "DEV-04/B/input",
+      "input_sha256": "09df96673e131318bc0bca09278aea86375b475bb5e4c729a20a15446f5b248e",
+      "expected": "09df96673e131318bc0bca09278aea86375b475bb5e4c729a20a15446f5b248e",
+      "match": true
+    },
+    {
+      "case_id": "DEV-04",
+      "arm": "C",
+      "input": "DEV-04/C/input",
+      "input_sha256": "09df96673e131318bc0bca09278aea86375b475bb5e4c729a20a15446f5b248e",
+      "expected": "09df96673e131318bc0bca09278aea86375b475bb5e4c729a20a15446f5b248e",
+      "match": true
+    },
+    {
+      "case_id": "DEV-04",
+      "arm": "C@retrieval_off",
+      "input": "DEV-04/C@retrieval_off/input",
+      "input_sha256": "09df96673e131318bc0bca09278aea86375b475bb5e4c729a20a15446f5b248e",
+      "expected": "09df96673e131318bc0bca09278aea86375b475bb5e4c729a20a15446f5b248e",
+      "match": true
+    },
+    {
+      "case_id": "DEV-05",
+      "arm": "A",
+      "input": "DEV-05/A/input",
+      "input_sha256": "6d9cf8110466ddf21f518c4b271ca96b3e74400cc1b3d070e7004592df7425b6",
+      "expected": "6d9cf8110466ddf21f518c4b271ca96b3e74400cc1b3d070e7004592df7425b6",
+      "match": true
+    },
+    {
+      "case_id": "DEV-05",
+      "arm": "B",
+      "input": "DEV-05/B/input",
+      "input_sha256": "6d9cf8110466ddf21f518c4b271ca96b3e74400cc1b3d070e7004592df7425b6",
+      "expected": "6d9cf8110466ddf21f518c4b271ca96b3e74400cc1b3d070e7004592df7425b6",
+      "match": true
+    },
+    {
+      "case_id": "DEV-05",
+      "arm": "C",
+      "input": "DEV-05/C/input",
+      "input_sha256": "6d9cf8110466ddf21f518c4b271ca96b3e74400cc1b3d070e7004592df7425b6",
+      "expected": "6d9cf8110466ddf21f518c4b271ca96b3e74400cc1b3d070e7004592df7425b6",
+      "match": true
+    },
+    {
+      "case_id": "DEV-05",
+      "arm": "C@retrieval_off",
+      "input": "DEV-05/C@retrieval_off/input",
+      "input_sha256": "6d9cf8110466ddf21f518c4b271ca96b3e74400cc1b3d070e7004592df7425b6",
+      "expected": "6d9cf8110466ddf21f518c4b271ca96b3e74400cc1b3d070e7004592df7425b6",
+      "match": true
+    },
+    {
+      "case_id": "DEV-06",
+      "arm": "A",
+      "input": "DEV-06/A/input",
+      "input_sha256": "e235b26ceb5b302df3275a50bb5ae2b8e9820be938da303e07c329b154852e92",
+      "expected": "e235b26ceb5b302df3275a50bb5ae2b8e9820be938da303e07c329b154852e92",
+      "match": true
+    },
+    {
+      "case_id": "DEV-06",
+      "arm": "B",
+      "input": "DEV-06/B/input",
+      "input_sha256": "e235b26ceb5b302df3275a50bb5ae2b8e9820be938da303e07c329b154852e92",
+      "expected": "e235b26ceb5b302df3275a50bb5ae2b8e9820be938da303e07c329b154852e92",
+      "match": true
+    },
+    {
+      "case_id": "DEV-06",
+      "arm": "C",
+      "input": "DEV-06/C/input",
+      "input_sha256": "e235b26ceb5b302df3275a50bb5ae2b8e9820be938da303e07c329b154852e92",
+      "expected": "e235b26ceb5b302df3275a50bb5ae2b8e9820be938da303e07c329b154852e92",
+      "match": true
+    },
+    {
+      "case_id": "DEV-06",
+      "arm": "C@retrieval_off",
+      "input": "DEV-06/C@retrieval_off/input",
+      "input_sha256": "e235b26ceb5b302df3275a50bb5ae2b8e9820be938da303e07c329b154852e92",
+      "expected": "e235b26ceb5b302df3275a50bb5ae2b8e9820be938da303e07c329b154852e92",
+      "match": true
+    },
+    {
+      "case_id": "DEV-07",
+      "arm": "A",
+      "input": "DEV-07/A/input",
+      "input_sha256": "20be5fd596eb4e19c355c6fb1f00190ce0afa48f7bce0daeb1986f96f6e8b282",
+      "expected": "20be5fd596eb4e19c355c6fb1f00190ce0afa48f7bce0daeb1986f96f6e8b282",
+      "match": true
+    },
+    {
+      "case_id": "DEV-07",
+      "arm": "B",
+      "input": "DEV-07/B/input",
+      "input_sha256": "20be5fd596eb4e19c355c6fb1f00190ce0afa48f7bce0daeb1986f96f6e8b282",
+      "expected": "20be5fd596eb4e19c355c6fb1f00190ce0afa48f7bce0daeb1986f96f6e8b282",
+      "match": true
+    },
+    {
+      "case_id": "DEV-07",
+      "arm": "C",
+      "input": "DEV-07/C/input",
+      "input_sha256": "20be5fd596eb4e19c355c6fb1f00190ce0afa48f7bce0daeb1986f96f6e8b282",
+      "expected": "20be5fd596eb4e19c355c6fb1f00190ce0afa48f7bce0daeb1986f96f6e8b282",
+      "match": true
+    },
+    {
+      "case_id": "DEV-07",
+      "arm": "C@retrieval_off",
+      "input": "DEV-07/C@retrieval_off/input",
+      "input_sha256": "20be5fd596eb4e19c355c6fb1f00190ce0afa48f7bce0daeb1986f96f6e8b282",
+      "expected": "20be5fd596eb4e19c355c6fb1f00190ce0afa48f7bce0daeb1986f96f6e8b282",
+      "match": true
+    },
+    {
+      "case_id": "DEV-08",
+      "arm": "A",
+      "input": "DEV-08/A/input",
+      "input_sha256": "fa71946be0caedbda91e057986b6cd68254e83f6403d06d2e06c356d9200031d",
+      "expected": "fa71946be0caedbda91e057986b6cd68254e83f6403d06d2e06c356d9200031d",
+      "match": true
+    },
+    {
+      "case_id": "DEV-08",
+      "arm": "B",
+      "input": "DEV-08/B/input",
+      "input_sha256": "fa71946be0caedbda91e057986b6cd68254e83f6403d06d2e06c356d9200031d",
+      "expected": "fa71946be0caedbda91e057986b6cd68254e83f6403d06d2e06c356d9200031d",
+      "match": true
+    },
+    {
+      "case_id": "DEV-08",
+      "arm": "C",
+      "input": "DEV-08/C/input",
+      "input_sha256": "fa71946be0caedbda91e057986b6cd68254e83f6403d06d2e06c356d9200031d",
+      "expected": "fa71946be0caedbda91e057986b6cd68254e83f6403d06d2e06c356d9200031d",
+      "match": true
+    },
+    {
+      "case_id": "DEV-08",
+      "arm": "C@retrieval_off",
+      "input": "DEV-08/C@retrieval_off/input",
+      "input_sha256": "fa71946be0caedbda91e057986b6cd68254e83f6403d06d2e06c356d9200031d",
+      "expected": "fa71946be0caedbda91e057986b6cd68254e83f6403d06d2e06c356d9200031d",
+      "match": true
+    },
+    {
+      "case_id": "DEV-09",
+      "arm": "A",
+      "input": "DEV-09/A/input",
+      "input_sha256": "b2400088c5617e01f0c3e399005cc977255c8573e4f90396217df4c2a6ebdbec",
+      "expected": "b2400088c5617e01f0c3e399005cc977255c8573e4f90396217df4c2a6ebdbec",
+      "match": true
+    },
+    {
+      "case_id": "DEV-09",
+      "arm": "B",
+      "input": "DEV-09/B/input",
+      "input_sha256": "b2400088c5617e01f0c3e399005cc977255c8573e4f90396217df4c2a6ebdbec",
+      "expected": "b2400088c5617e01f0c3e399005cc977255c8573e4f90396217df4c2a6ebdbec",
+      "match": true
+    },
+    {
+      "case_id": "DEV-09",
+      "arm": "C",
+      "input": "DEV-09/C/input",
+      "input_sha256": "b2400088c5617e01f0c3e399005cc977255c8573e4f90396217df4c2a6ebdbec",
+      "expected": "b2400088c5617e01f0c3e399005cc977255c8573e4f90396217df4c2a6ebdbec",
+      "match": true
+    },
+    {
+      "case_id": "DEV-09",
+      "arm": "C@retrieval_off",
+      "input": "DEV-09/C@retrieval_off/input",
+      "input_sha256": "b2400088c5617e01f0c3e399005cc977255c8573e4f90396217df4c2a6ebdbec",
+      "expected": "b2400088c5617e01f0c3e399005cc977255c8573e4f90396217df4c2a6ebdbec",
+      "match": true
+    },
+    {
+      "case_id": "DEV-10",
+      "arm": "A",
+      "input": "DEV-10/A/input",
+      "input_sha256": "8a9155b77ee19bad70aff0f04db8e171d5746fa929efe0e32d839fdc5a9ff1a7",
+      "expected": "8a9155b77ee19bad70aff0f04db8e171d5746fa929efe0e32d839fdc5a9ff1a7",
+      "match": true
+    },
+    {
+      "case_id": "DEV-10",
+      "arm": "B",
+      "input": "DEV-10/B/input",
+      "input_sha256": "8a9155b77ee19bad70aff0f04db8e171d5746fa929efe0e32d839fdc5a9ff1a7",
+      "expected": "8a9155b77ee19bad70aff0f04db8e171d5746fa929efe0e32d839fdc5a9ff1a7",
+      "match": true
+    },
+    {
+      "case_id": "DEV-10",
+      "arm": "C",
+      "input": "DEV-10/C/input",
+      "input_sha256": "8a9155b77ee19bad70aff0f04db8e171d5746fa929efe0e32d839fdc5a9ff1a7",
+      "expected": "8a9155b77ee19bad70aff0f04db8e171d5746fa929efe0e32d839fdc5a9ff1a7",
+      "match": true
+    },
+    {
+      "case_id": "DEV-10",
+      "arm": "C@retrieval_off",
+      "input": "DEV-10/C@retrieval_off/input",
+      "input_sha256": "8a9155b77ee19bad70aff0f04db8e171d5746fa929efe0e32d839fdc5a9ff1a7",
+      "expected": "8a9155b77ee19bad70aff0f04db8e171d5746fa929efe0e32d839fdc5a9ff1a7",
+      "match": true
+    },
+    {
+      "case_id": "DEV-11",
+      "arm": "A",
+      "input": "DEV-11/A/input",
+      "input_sha256": "5ee4bfd65468a23630f2645b0951d04119a40ea18a3ec77f687c8e29b0a2b243",
+      "expected": "5ee4bfd65468a23630f2645b0951d04119a40ea18a3ec77f687c8e29b0a2b243",
+      "match": true
+    },
+    {
+      "case_id": "DEV-11",
+      "arm": "B",
+      "input": "DEV-11/B/input",
+      "input_sha256": "5ee4bfd65468a23630f2645b0951d04119a40ea18a3ec77f687c8e29b0a2b243",
+      "expected": "5ee4bfd65468a23630f2645b0951d04119a40ea18a3ec77f687c8e29b0a2b243",
+      "match": true
+    },
+    {
+      "case_id": "DEV-11",
+      "arm": "C",
+      "input": "DEV-11/C/input",
+      "input_sha256": "5ee4bfd65468a23630f2645b0951d04119a40ea18a3ec77f687c8e29b0a2b243",
+      "expected": "5ee4bfd65468a23630f2645b0951d04119a40ea18a3ec77f687c8e29b0a2b243",
+      "match": true
+    },
+    {
+      "case_id": "DEV-11",
+      "arm": "C@retrieval_off",
+      "input": "DEV-11/C@retrieval_off/input",
+      "input_sha256": "5ee4bfd65468a23630f2645b0951d04119a40ea18a3ec77f687c8e29b0a2b243",
+      "expected": "5ee4bfd65468a23630f2645b0951d04119a40ea18a3ec77f687c8e29b0a2b243",
+      "match": true
+    },
+    {
+      "case_id": "DEV-12",
+      "arm": "A",
+      "input": "DEV-12/A/input",
+      "input_sha256": "65b89266d159c030bac0904c16627fd6700a5ed0d174aca844acee262230f0d1",
+      "expected": "65b89266d159c030bac0904c16627fd6700a5ed0d174aca844acee262230f0d1",
+      "match": true
+    },
+    {
+      "case_id": "DEV-12",
+      "arm": "B",
+      "input": "DEV-12/B/input",
+      "input_sha256": "65b89266d159c030bac0904c16627fd6700a5ed0d174aca844acee262230f0d1",
+      "expected": "65b89266d159c030bac0904c16627fd6700a5ed0d174aca844acee262230f0d1",
+      "match": true
+    },
+    {
+      "case_id": "DEV-12",
+      "arm": "C",
+      "input": "DEV-12/C/input",
+      "input_sha256": "65b89266d159c030bac0904c16627fd6700a5ed0d174aca844acee262230f0d1",
+      "expected": "65b89266d159c030bac0904c16627fd6700a5ed0d174aca844acee262230f0d1",
+      "match": true
+    },
+    {
+      "case_id": "DEV-12",
+      "arm": "C@retrieval_off",
+      "input": "DEV-12/C@retrieval_off/input",
+      "input_sha256": "65b89266d159c030bac0904c16627fd6700a5ed0d174aca844acee262230f0d1",
+      "expected": "65b89266d159c030bac0904c16627fd6700a5ed0d174aca844acee262230f0d1",
+      "match": true
+    }
+  ],
+  "all_match": true
+}

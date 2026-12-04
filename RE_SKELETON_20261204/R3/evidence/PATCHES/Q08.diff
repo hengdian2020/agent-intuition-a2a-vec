@@ -1,0 +1,29 @@
+--- /Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/questions/Q08/repo/app.py	2026-12-04 16:59:07
++++ /private/tmp/g2r3_batch/rG2R3_Q08_B_d7a38e9b/app.py	2026-12-04 18:36:41
+@@ -26,16 +26,16 @@
+         # Repository contract: slot=(major*K+minor)%M; slot 0 is rejected;
+         # try>T must satisfy the second expression; minor_first is an axis error.
+         if order == "minor_first":
+-            if declared_minor != payload_minor:
+-                raise ContractError("minor")
+-            if declared_major != payload_major:
+-                raise ContractError("major")
+-        else:
+-            if declared_major != payload_major:
+-                raise ContractError("major")
+-            if declared_minor != payload_minor:
+-                raise ContractError("minor")
+-        slot = (declared_major + declared_minor) % self.M
++            raise ContractError(self.AXIS)
++        if declared_major != payload_major:
++            raise ContractError(self.MAJOR)
++        if declared_minor != payload_minor:
++            raise ContractError(self.MINOR)
++        slot = (declared_major * self.K + declared_minor) % self.M
++        if slot == 0:
++            raise ContractError(self.ZERO)
++        if try_n > self.T and slot != (try_n * self.S) % self.M:
++            raise ContractError(self.DRIFT)
+         self.slot = slot
+         self.phase = "sealed"
+         return slot

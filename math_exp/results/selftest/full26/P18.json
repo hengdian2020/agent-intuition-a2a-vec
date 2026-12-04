@@ -1,0 +1,10 @@
+{
+ "id": "P18",
+ "group": "holdout",
+ "provable": true,
+ "statement_sha256": "96e8d7e5462346fb48cf226ae59acc421dc20fcc84d8f4aa8850f91c0a545edd",
+ "signature_sha256": "db490ac020aee64f23ac61eeb35e03cbe19d0d30a09431b7801e85a72a16d5f3",
+ "signature": "(a b n : ℕ) (ha : 0 < a) (hab : a ≤ b) : a ^ n ≤ b ^ n",
+ "cache_stable": true,
+ "compiled": true
+}

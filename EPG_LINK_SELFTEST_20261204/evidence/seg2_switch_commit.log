@@ -1,0 +1,6 @@
+[run_arms] round=R-SWITCH-20261204 pool=golden_dev.md cases=1 arms=4 共 4 条记录
+[run_arms] 臂=A / B / C / C@retrieval_off
+[run_arms] 台账=/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/switch_ledger.jsonl
+[run_arms] 模式=COMMIT（写台账）；目标=record_run（仅记账，不发请求）
+[run_arms] checker=check_claim.py claim=claim.json 顺序=固定（A B C C@retrieval_off） order_sha256=8958576e9400ffb9 -> /Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SWITCH-20261204/ORDER.txt
+[run_arms] 完成 4/4 条

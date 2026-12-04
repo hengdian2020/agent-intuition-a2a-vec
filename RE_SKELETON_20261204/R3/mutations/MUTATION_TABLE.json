@@ -1,0 +1,57 @@
+[
+  {
+    "id": "M1",
+    "q": "Q02",
+    "type": "改阈值: T 2->99",
+    "mutation": "T = 2",
+    "test": "A2_D3",
+    "mutant_rc": 1,
+    "mutant_fail": true,
+    "restore": "reference_copy",
+    "restore_rc": 0
+  },
+  {
+    "id": "M2",
+    "q": "Q03",
+    "type": "改顺序: 删除 dedupe_first 先检",
+    "mutation": "if order == \"dedupe_first\": |             if row is not None: |                 raise ContractError(self.ORDER)",
+    "test": "A1_D1",
+    "mutant_rc": 1,
+    "mutant_fail": true,
+    "restore": "reference_copy",
+    "restore_rc": 0
+  },
+  {
+    "id": "M3",
+    "q": "Q02",
+    "type": "改错误码: PacketZero_6209->PacketZero_9999",
+    "mutation": "ZERO = \"PacketZero_6209\"",
+    "test": "A2_D2",
+    "mutant_rc": 1,
+    "mutant_fail": true,
+    "restore": "reference_copy",
+    "restore_rc": 0
+  },
+  {
+    "id": "M5",
+    "q": "Q01",
+    "type": "阈值语义: c>=LIMIT -> c+1>=LIMIT",
+    "mutation": "if c >= self.LIMIT:",
+    "test": "A1_D3",
+    "mutant_rc": 1,
+    "mutant_fail": true,
+    "restore": "reference_copy",
+    "restore_rc": 0
+  },
+  {
+    "id": "M4",
+    "q": "Q04",
+    "type": "去掉一次检查: 删除 quota 两处",
+    "mutation": "if n >= self.LIMIT: |             self.marks[key] = 0 |             raise ContractError(self.QUOTA) |         if not reason or not evidence: |             raise ContractError(self.PROOF) |         slot = 2 * (self.LIMIT - n) - 1 |         if slot <= 0: |             self.marks[key] = 0 |             raise ContractError(self.QUOTA)",
+    "test": "A3_D2",
+    "mutant_rc": 1,
+    "mutant_fail": true,
+    "restore": "reference_copy",
+    "restore_rc": 0
+  }
+]

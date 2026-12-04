@@ -1,0 +1,20 @@
+{
+  "exit_code": 0,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/private/tmp/g2probe_02/r02_P05_B_93a5acfe",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/tests/P05",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "test_file_count": 1,
+  "test_sha256_before": "5906f1acf1f2038afc54d41d0de7a447ee3537abafe505c8dbd03f48932e4422",
+  "test_sha256_after": "5906f1acf1f2038afc54d41d0de7a447ee3537abafe505c8dbd03f48932e4422",
+  "changed_files": [
+    "svc_batch/release.py"
+  ],
+  "protected_changes": [],
+  "patch_lines": 2,
+  "unittest_returncode": 0,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n"
+}

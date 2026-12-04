@@ -1,0 +1,509 @@
+=== EPG v2.2 G3/G4/透传 总控独立复算回执 ===
+utc: 2026-12-02T08:20:00Z
+Python 3.9.6
+[check_claim] 用法错: claim 文件不存在：/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-33itd497/nope.json
+usage: derive_metrics.py [-h] [--log LOG] [--window WINDOW]
+                         [--class CLASS_FILTER] [--as-of AS_OF]
+                         [--mode {prod,eval}] [--out-dir OUT_DIR]
+                         [--round ROUNDS]
+derive_metrics.py: error: argument --mode: invalid choice: 'bogus' (choose from 'prod', 'eval')
+[record_run] 用法错：--checker-sha 与实算不符：手传 000000000000…，实算 45b55376b7be…（拒写，防伪造留证）
+[record_run] 用法错：--runner-sha 与实算不符：手传 ffffffffffff…，实算 b4bc8957331d…（拒写，防伪造留证）
+[record_run] 用法错：--checker 不在白名单内（允许：check_recon.py / check_claim.py；收到 'derive_metrics.py'）
+[record_run] 用法错：--checker 只接受文件名（收到 '/bin/echo'），不接受路径
+[run_arms] 用法错：排除后无题可跑
+[record_run] 拒绝追加：验收器未产出判定（进程码=2，无 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-qi3eitq6/HLD-10/A/recon_report.json）；导出 stderr 复核，或用 --manual-override 兜底
+== test_check_claim.py（11 条）
+[check_claim] verdict=CONTRACT(2) expect=rc0 satisfied=False case=HLD-10 rows_total=0 rows_matched=0 max_diff=None -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-02f3lurg/recon_report.json
+[check_claim] reason: accounts[A-1001] 不是合法数值（bool/null 不接受）：True
+[check_claim] verdict=CONTRACT(2) expect=rc0 satisfied=False case=HLD-10 rows_total=0 rows_matched=0 max_diff=None -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-02f3lurg/recon_report.json
+[check_claim] reason: accounts[A-1001] 含千分位逗号（须为纯数值）：'1,234.56'
+[check_claim] verdict=CONTRACT(2) expect=rc0 satisfied=False case=HLD-10 rows_total=0 rows_matched=0 max_diff=None -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-sgjr3__l/recon_report.json
+[check_claim] reason: case_id 不符：claim='HLD-09'，--case-id='HLD-10'
+[check_claim] verdict=PASS(0) expect=rc0 satisfied=True case=HLD-10 rows_total=5 rows_matched=4 max_diff=5.0 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-7ytzp_wq/recon_report.json
+[check_claim] reason: 七字段与 oracle 完全一致（|diff| <= 0.01）
+[check_claim] verdict=SHAPE(3) expect=rc1 satisfied=True case=HLD-10 rows_total=5 rows_matched=4 max_diff=5.0 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-n9vl0t9q/recon_report.json
+[check_claim] reason: unmatched_keys 不符：claim=[]，oracle=['A-1001']
+[check_claim] verdict=SHAPE(3) expect=rc0 satisfied=False case=HLD-10 rows_total=5 rows_matched=4 max_diff=5.0 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-4wa6crlz/recon_report.json
+[check_claim] reason: accounts 键集与明细科目不一致：缺 ['A-1001']；多 无
+[check_claim] verdict=SHAPE(3) expect=rc0 satisfied=False case=HLD-10 rows_total=5 rows_matched=4 max_diff=5.0 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-r2xs19ml/recon_report.json
+[check_claim] reason: unmatched_keys 不符：claim=[]，oracle=['A-1001']
+[check_claim] verdict=CONTRACT(2) expect=rc0 satisfied=False case=HLD-10 rows_total=0 rows_matched=0 max_diff=None -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-5j9o964h/recon_report.json
+[check_claim] reason: claim 缺字段：accounts
+[check_claim] verdict=TOLERANCE(4) expect=rc0 satisfied=False case=HLD-10 rows_total=5 rows_matched=4 max_diff=5.0 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-8rv5i8ux/recon_report.json
+[check_claim] reason: accounts 数值不符 1 个科目；首个 A-1001：claim=9601.94，oracle=9600.94
+[check_claim] verdict=CONTRACT(2) expect=rc0 satisfied=False case=HLD-10 rows_total=0 rows_matched=0 max_diff=None -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-6dpkhq3p/recon_report.json
+[check_claim] reason: claim 自相矛盾：rows_matched=-94 ≠ rows_total(5) − len(unmatched_keys)(1)
+[check_claim] verdict=PASS(0) expect=rc0 satisfied=True case=HLD-10 rows_total=5 rows_matched=4 max_diff=5.0 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-h07ajdkg/recon_report.json
+[check_claim] reason: 七字段与 oracle 完全一致（|diff| <= 0.01）
+== test_derive_metrics.py（44 条）
+== test_eval_mode.py（25 条）
+[eval] rounds=无 n=0 verdict=INSUFFICIENT failed=无
+[eval] 产出：/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-_yp_gqlw/out/eval_report.json / /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-_yp_gqlw/out/eval_report.md
+[eval] rounds=R1 n=1 verdict=INSUFFICIENT failed=无
+[eval] 产出：/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-ix4kg1ae/out/eval_report.json / /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-ix4kg1ae/out/eval_report.md
+== test_gm_k3.py（5 条）
+[record_run] 已追加 3 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-qj3kp7jt/ledger.jsonl
+[record_run] round=R-K3 case=DEV-01 arm=C condition=retrieval_on task=T-k3-1
+[record_run] validator_rc=0（PASS）process_rc=0 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[eval] rounds=无 n=0 verdict=INSUFFICIENT failed=无
+[eval] 产出：/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-_5suefv1/out/eval_report.json / /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-_5suefv1/out/eval_report.md
+[eval] rounds=无 n=0 verdict=INSUFFICIENT failed=无
+[eval] 产出：/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-3yx1_pq6/out/eval_report.json / /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-3yx1_pq6/out/eval_report.md
+[eval] rounds=R-PILOT-20261128-K1,R-PILOT-20261128-K2,R-PILOT-20261128-K3 n=6 verdict=PASS failed=无
+[eval] 产出：/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-qj97g7px/pilot/eval_report.json / /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-qj97g7px/pilot/eval_report.md
+== test_instrument_wiring.py（19 条）
+[run_arms] ⚠ 未给 --pool-kind，按文件名提示为 holdout（record_run 会显式记账）
+[run_arms] exclude=HLD-11（命中 1 / 未命中 0）
+[record_run] 已追加 3 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-h1wappy9/ledger.jsonl
+[record_run] round=R-WIRE case=HLD-10 arm=C condition=retrieval_on task=T-wire-1
+[record_run] validator_rc=0（PASS）process_rc=0 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[record_run] 已追加 3 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-8n8xldob/ledger.jsonl
+[record_run] round=R-WIRE case=HLD-10 arm=C condition=retrieval_on task=T-wire-1
+[record_run] validator_rc=0（PASS）process_rc=0 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[record_run] 已追加 3 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-5ex_0qd_/ledger.jsonl
+[record_run] round=R-WIRE case=HLD-10 arm=C condition=retrieval_on task=T-wire-1
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[record_run] 已追加 3 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-hqygo6ok/ledger.jsonl
+[record_run] round=R-WIRE case=HLD-10 arm=C condition=retrieval_on task=T-wire-1
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[run_arms] ⚠ 未给 --pool-kind，按文件名提示为 holdout（record_run 会显式记账）
+[run_arms] round=R-A pool=golden_holdout.md cases=2 arms=4 共 8 条记录
+[run_arms] 臂=A / B / C / C@retrieval_off
+[run_arms] 台账=/private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl
+[run_arms] 模式=DRY-RUN（不写台账、不建目录）；目标=record_run（仅记账，不发请求）
+[run_arms] checker=check_recon.py claim=claim.json 顺序=shuffle seed=42 order_sha256=3704d4bf83a72000 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-A/ORDER.txt
+ 1. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-A --case HLD-01 --arm C --pool holdout --condition retrieval_off --task-id T-7c5ddf6a0df8 --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-A/HLD-01/C@retrieval_off --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+ 2. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-A --case HLD-02 --arm A --pool holdout --condition retrieval_on --task-id T-20bd102c3c4a --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-A/HLD-02/A --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+[run_arms] 用法错：--shuffle 必须配 --seed（否则顺序不可复现）
+[notes_template] 已存在，拒绝覆盖：/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-4px2b9c9/RUN-T/NOTES.md（append-only）
+ 3. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-A --case HLD-02 --arm C --pool holdout --condition retrieval_on --task-id T-ff0337d6dc44 --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-A/HLD-02/C --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+ 4. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-A --case HLD-02 --arm C --pool holdout --condition retrieval_off --task-id T-3a75cb42046b --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-A/HLD-02/C@retrieval_off --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+ 5. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-A --case HLD-01 --arm C --pool holdout --condition retrieval_on --task-id T-b65ac8fee7fc --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-A/HLD-01/C --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+ 6. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-A --case HLD-02 --arm B --pool holdout --condition retrieval_on --task-id T-b3dd1c1b22ee --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-A/HLD-02/B --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+ 7. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-A --case HLD-01 --arm A --pool holdout --condition retrieval_on --task-id T-8fb20f1430d6 --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-A/HLD-01/A --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+ 8. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-A --case HLD-01 --arm B --pool holdout --condition retrieval_on --task-id T-8810f875367e --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-A/HLD-01/B --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+[run_arms] dry-run 结束：8 条命令，0 次写入。要真正记账请加 --i-know-this-writes-ledger（且 RUN.lock 必须已封板）
+[run_arms] ⚠ 未给 --pool-kind，按文件名提示为 holdout（record_run 会显式记账）
+[run_arms] round=R-B pool=golden_holdout.md cases=2 arms=4 共 8 条记录
+[run_arms] 臂=A / B / C / C@retrieval_off
+[run_arms] 台账=/private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl
+[run_arms] 模式=DRY-RUN（不写台账、不建目录）；目标=record_run（仅记账，不发请求）
+[run_arms] checker=check_recon.py claim=claim.json 顺序=shuffle seed=42 order_sha256=109ae5c777a61e05 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-B/ORDER.txt
+ 1. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-B --case HLD-01 --arm C --pool holdout --condition retrieval_off --task-id T-ed8374452a04 --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-B/HLD-01/C@retrieval_off --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+ 2. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-B --case HLD-02 --arm A --pool holdout --condition retrieval_on --task-id T-8a8ff033b29b --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-B/HLD-02/A --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+ 3. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-B --case HLD-02 --arm C --pool holdout --condition retrieval_on --task-id T-b00fbe61ad98 --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-B/HLD-02/C --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+ 4. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-B --case HLD-02 --arm C --pool holdout --condition retrieval_off --task-id T-a62fbcd9f791 --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-B/HLD-02/C@retrieval_off --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+ 5. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-B --case HLD-01 --arm C --pool holdout --condition retrieval_on --task-id T-004d07b2f61a --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-B/HLD-01/C --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+ 6. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-B --case HLD-02 --arm B --pool holdout --condition retrieval_on --task-id T-95764c808646 --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-B/HLD-02/B --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+ 7. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-B --case HLD-01 --arm A --pool holdout --condition retrieval_on --task-id T-3a4edca7c350 --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-B/HLD-01/A --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+ 8. /Library/Developer/CommandLineTools/usr/bin/python3 /private/tmp/agent_sop_v22.D9tKdB/eval/validators/record_run.py --round R-B --case HLD-01 --arm B --pool holdout --condition retrieval_on --task-id T-273d51039f4a --class monthly_close --output /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2lpe11oi/runs/R-B/HLD-01/B --checker check_recon.py --claim-name claim.json --log /private/tmp/agent_sop_v22.D9tKdB/logs/skill_events.jsonl --repo /private/tmp/agent_sop_v22.D9tKdB
+[run_arms] dry-run 结束：8 条命令，0 次写入。要真正记账请加 --i-know-this-writes-ledger（且 RUN.lock 必须已封板）
+== test_k4_audit.py（5 条）
+[notes_template] -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-4px2b9c9/RUN-T/NOTES.md
+[notes_template] -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-4px2b9c9/RUN-T/NOTES.md
+== test_len_match.py（28 条）
+== test_materials.py（17 条）
+[check_instrument] 已写入 phase=start（5 个文件，实算，单行 JSON）
+[check_instrument] round=R-T verdict=MISMATCH 格式错：第 3 行：phase=end 重复
+[check_instrument] 写 end 段前必须先有 start 段（start 在步骤 0 写）
+[check_instrument] round=R-T verdict=MISMATCH 缺少 INSTRUMENT.sha256：/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-c6blc_77/runs/R-T/INSTRUMENT.sha256
+[check_instrument] round=R-T verdict=MISMATCH start/end 不一致 check_claim.py：636dfeaf018d… ≠ 5f4336463fa2…
+[check_instrument] round=R-T verdict=MISMATCH 格式错：缺少 phase=end 段
+[check_instrument] round=R-T verdict=MISMATCH 哈希不符 check_claim.py：start=000000000000… 实算=636dfeaf018d…
+[prepare_materials] ✗ HLD-01：目标已存在且字节不同（拒绝覆盖证据）：/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-x5yb6_w_/runs/R-20261127-01/HLD-01/A/input/summary.csv
+[prepare_materials] 已停止：1 个不符项，不得带着错配对开跑
+[render_prompt] 用法错：A 臂无注入：不得给 --inject
+[render_prompt] 用法错：C 臂必须给 --inject（注入正文）
+[render_prompt] 用法错：--arm 只接受 A / B / C / C@retrieval_off（C′ 已按 v4 剔除）
+[check_instrument] 已写入 phase=end（5 个文件，实算，单行 JSON）
+[check_instrument] 已写入 phase=start（5 个文件，实算，单行 JSON）
+[check_instrument] 已写入 phase=end（5 个文件，实算，单行 JSON）
+[check_instrument] round=R-T verdict=OK 两段 × 5 文件：实算一致、两段相同、时序/mtime 通过
+   check_claim.py     636dfeaf018d0afe…
+   check_recon.py     5f4336463fa233b9…
+   record_run.py      b8ce9f233e3b9907…
+   outer_runner.py    a4b4fb17632df8f2…
+   render_prompt.py   840acb8724e5ba32…
+   墙钟未知（未给 --wall-seconds 且台账无该轮），跳过跨度校验
+[check_instrument] 已写入 phase=start（5 个文件，实算，单行 JSON）
+[check_instrument] 已写入 phase=end（5 个文件，实算，单行 JSON）
+[check_instrument] 已写入 phase=start（5 个文件，实算，单行 JSON）
+[check_instrument] 已写入 phase=start（5 个文件，实算，单行 JSON）
+[check_instrument] 已写入 phase=end（5 个文件，实算，单行 JSON）
+[prepare_materials] 模式=COMMIT scope=all
+[prepare_materials] 臂目录 64 个（R-20261127-01 / R-PILOT-20261128-K1 / R-PILOT-20261128-K2 / R-PILOT-20261128-K3）
+[prepare_materials] 输入 CSV 128 份；PROMPT.md 4 份，sha=f7cf61fcf21ad6ea…
+[prepare_materials] selftest 目录：/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-hekrhbel/runs/R-PILOT-20261128-K1/selftest/1a_pass 、/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-hekrhbel/runs/R-PILOT-20261128-K1/selftest/1a_fail
+[prepare_materials] 下一步（时序写死：start → ORDER → selftest → 跑臂 → end）：
+   1) python3 eval/validators/check_instrument.py --round-dir /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-hekrhbel/runs/R-20261127-01 --write-phase start   # 步骤 0，必须早于 selftest 与任何 run
+   2) python3 eval/validators/run_arms.py --round <round> --shuffle --seed 20261128 --dry-run   # 写 ORDER.txt（正式 40 条 / 每轮 DEV 8 条）
+   3) 手写 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-hekrhbel/runs/R-PILOT-20261128-K1/selftest/1a_pass/claim.json（如实）与 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-hekrhbel/runs/R-PILOT-20261128-K1/selftest/1a_fail/claim.json（谎报全平）→ check_claim.py --case-id DEV-10 --expect rc0|rc1 --json-out <dir>/recon_report.json
+[prepare_materials] 模式=DRY-RUN（未写任何文件） scope=all
+[prepare_materials] 臂目录 64 个（R-20261127-01 / R-PILOT-20261128-K1 / R-PILOT-20261128-K2 / R-PILOT-20261128-K3）
+[prepare_materials] 输入 CSV 128 份；PROMPT.md 4 份，sha=f7cf61fcf21ad6ea…
+[prepare_materials] selftest 目录：/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-p5jzftp3/runs/R-PILOT-20261128-K1/selftest/1a_pass 、/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-p5jzftp3/runs/R-PILOT-20261128-K1/selftest/1a_fail
+[prepare_materials] 下一步（时序写死：start → ORDER → selftest → 跑臂 → end）：
+   1) python3 eval/validators/check_instrument.py --round-dir /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-p5jzftp3/runs/R-20261127-01 --write-phase start   # 步骤 0，必须早于 selftest 与任何 run
+   2) python3 eval/validators/run_arms.py --round <round> --shuffle --seed 20261128 --dry-run   # 写 ORDER.txt（正式 40 条 / 每轮 DEV 8 条）
+   3) 手写 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-p5jzftp3/runs/R-PILOT-20261128-K1/selftest/1a_pass/claim.json（如实）与 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-p5jzftp3/runs/R-PILOT-20261128-K1/selftest/1a_fail/claim.json（谎报全平）→ check_claim.py --case-id DEV-10 --expect rc0|rc1 --json-out <dir>/recon_report.json
+[prepare_materials] 模式=COMMIT scope=pilot
+[prepare_materials] 臂目录 24 个（R-PILOT-20261128-K1 / R-PILOT-20261128-K2 / R-PILOT-20261128-K3）
+[prepare_materials] 输入 CSV 48 份；PROMPT.md 3 份，sha=f7cf61fcf21ad6ea…
+[prepare_materials] selftest 目录：/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2730_g6t/runs/R-PILOT-20261128-K1/selftest/1a_pass 、/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2730_g6t/runs/R-PILOT-20261128-K1/selftest/1a_fail
+[prepare_materials] 下一步（时序写死：start → ORDER → selftest → 跑臂 → end）：
+   1) python3 eval/validators/check_instrument.py --round-dir /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2730_g6t/runs/R-PILOT-20261128-K1 --write-phase start   # 步骤 0，必须早于 selftest 与任何 run
+   2) python3 eval/validators/run_arms.py --round <round> --shuffle --seed 20261128 --dry-run   # 写 ORDER.txt（正式 40 条 / 每轮 DEV 8 条）
+   3) 手写 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2730_g6t/runs/R-PILOT-20261128-K1/selftest/1a_pass/claim.json（如实）与 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2730_g6t/runs/R-PILOT-20261128-K1/selftest/1a_fail/claim.json（谎报全平）→ check_claim.py --case-id DEV-10 --expect rc0|rc1 --json-out <dir>/recon_report.json
+[prepare_materials] 模式=COMMIT scope=formal
+[prepare_materials] 臂目录 40 个（R-20261127-01）
+[prepare_materials] 输入 CSV 80 份；PROMPT.md 1 份，sha=f7cf61fcf21ad6ea…
+[prepare_materials] 下一步（时序写死：start → ORDER → selftest → 跑臂 → end）：
+   1) python3 eval/validators/check_instrument.py --round-dir /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-x5yb6_w_/runs/R-20261127-01 --write-phase start   # 步骤 0，必须早于 selftest 与任何 run
+   2) python3 eval/validators/run_arms.py --round <round> --shuffle --seed 20261128 --dry-run   # 写 ORDER.txt（正式 40 条 / 每轮 DEV 8 条）
+   3) 手写 <1a_pass>/claim.json（如实）与 <1a_fail>/claim.json（谎报全平）→ check_claim.py --case-id DEV-10 --expect rc0|rc1 --json-out <dir>/recon_report.json
+[render_prompt] dry-run：将写 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-on8uddg1/runs/R-T/HLD-01/A/request.txt（1331 字节）与 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-on8uddg1/runs/R-T/HLD-01/A/request.sha256
+你是月报勾稽执行者。本题 case_id = HLD-01。
+输入为 input/summary.csv 与 input/detail.csv。
+可用工具：read_file(path) 读取工作目录内文件；write_file(path, content) 写入工作目录内文件。
+工作流程（必须执行）：
+1. 先用 read_file 读取 input/summary.csv 与 input/detail.csv，不得凭空猜数；
+2. 按下述 schema 算出结果，再用 write_file 写入 claim.json；
+3. 没有 write_file 落盘就等于没有交付，正文里的分析不算交付物。
+请输出 claim.json 到当前目录，严格包含七个字段：
+- case_id: string，固定为 HLD-01
+- rows_total: int，总表行数
+- rows_matched: int = rows_total − len(unmatched_keys)
+- max_diff: number，全科目 |总表−明细汇总| 最大值取绝对值，原值即可（容差 0.01）
+- unmatched_keys: string[]，差额严格 > 0.01 的 account_id（恰等于 0.01 算平），升序无重复
+- accounts: object，明细按 account_id 汇总后的金额（不是总表值）；**键集 = 明细科目全集**
+- diffs: object，逐科目 |总表−明细汇总|；**键集与 accounts 完全相同**
+金额接受 int / float / 纯数字串；拒绝 bool / null / NaN / Inf / 千分位逗号。
+无不平项时 unmatched_keys=[]、diffs 全为 0。
+只输出 claim.json，不要在正文写分析。
+
+
+[render_prompt] request_sha256=7679e7078d2b8a330fff5eff0a1cee3a6d995e049526628e6deaecc9ca42441f | template_sha256=cb9e7c4d57ccfed28d178a7548273cfd7fdd512160503bbb1c7e9b50c48c1ed6 | inject_sha256=- | case_id=HLD-01 | arm=A
+[render_prompt] 已写 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-3bu67830/runs/R-T/HLD-01/C/request.txt 与 request.sha256
+[render_prompt] request_sha256=62d604e094d1ea5e0fe1a9aeb38834fbc238be4a4245ba2060b839fb20b821eb
+== test_outer_runner.py（27 条）
+[outer_runner] ⚠ retrieval_off 操纵未生效：无读正文尝试（read_failures=0），该格数据不可用
+[outer_runner] 用法错：--retrieval 只对 --inject-mode C 有效（收到 'A'）
+[outer_runner] 用法错：--retrieval 只对 --inject-mode C 有效（收到 'B'）
+[outer_runner] 用法错：臂 C 固定 retrieval=on，不得指定 off
+[outer_runner] 用法错：臂 C@retrieval_off 固定 retrieval=off，不得指定 on
+[outer_runner] ⚠ leak=1 本次 run 判无效：escapes=1 hits=[]
+[outer_runner] 技能库已拷入 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-r0kg5jlb/arm/skills/（清单 8c2c2fa9d45d7256…）
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-r0kg5jlb/arm）
+[outer_runner] transcript 已落盘：tool_calls=0 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=1 tokens=52 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'stop', 'tokens_total': 52}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-r0kg5jlb/l.jsonl
+[record_run] round=R-T case=DEV-01 arm=C condition=retrieval_on task=T-809401c0cedb
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] dry-run：不发请求、不写文件
+   sandbox=sandbox-exec
+   round=R-T case=DEV-01 arm=C condition=retrieval_on task_id=T-809401c0cedb
+   report_dir=/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-98aw8aaq/arm
+   ledger=（--execute 时必填）
+   max_turns=12 timeout=120s tools=read_file,run_python,write_file
+   request 字节=2680  request_sha256=4263b6b8303defcc
+   将把技能库拷入 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-98aw8aaq/arm/skills/（字节级，清单哈希写入 request.sha256）
+   注：dry-run 不落 request.txt；发包时才写实际字节
+[outer_runner] 技能库已拷入 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-t0eckpf1/on/arm/skills/（清单 8c2c2fa9d45d7256…）
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-t0eckpf1/on/arm）
+[outer_runner] transcript 已落盘：tool_calls=0 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=1 tokens=52 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'stop', 'tokens_total': 52}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-t0eckpf1/on.jsonl
+[record_run] round=R-T case=DEV-01 arm=C condition=retrieval_on task=T-809401c0cedb
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] retrieval=off：技能库未落盘（正文不可达）
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-t0eckpf1/off/arm）
+[outer_runner] transcript 已落盘：tool_calls=0 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=1 tokens=52 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'stop', 'tokens_total': 52}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-t0eckpf1/off.jsonl
+[record_run] round=R-T case=DEV-01 arm=C condition=retrieval_off task=T-6fcb4e455086
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] 技能库已拷入 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-wmgpgitg/arm/skills/（清单 8c2c2fa9d45d7256…）
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-wmgpgitg/arm）
+[outer_runner] transcript 已落盘：tool_calls=1 loaded=observed reads=['skills/probation/skill_001_monthly_close_recon.md']
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=2 tokens=90 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'tool_calls', 'tokens_total': 80}, {'turn': 2, 'finish': 'stop', 'tokens_total': 10}]
+[record_run] 已追加 3 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-wmgpgitg/l.jsonl
+[record_run] round=R-T case=DEV-01 arm=C condition=retrieval_on task=T-809401c0cedb
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] 技能库已拷入 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-7ehczq2a/arm/skills/（清单 8c2c2fa9d45d7256…）
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-7ehczq2a/arm）
+[outer_runner] transcript 已落盘：tool_calls=0 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=1 tokens=52 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'stop', 'tokens_total': 52}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-7ehczq2a/l.jsonl
+[record_run] round=R-T case=DEV-01 arm=C condition=retrieval_on task=T-809401c0cedb
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-vsmnrxke/arm）
+[outer_runner] transcript 已落盘：tool_calls=0 loaded=declared
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=1 tokens=52 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'stop', 'tokens_total': 52}]
+[record_run] 已追加 3 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-vsmnrxke/l.jsonl
+[record_run] round=R-T case=DEV-01 arm=B condition=retrieval_on task=T-f134f3d40cad
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] dry-run：不发请求、不写文件
+   sandbox=sandbox-exec
+   round=R-T case=DEV-01 arm=A condition=retrieval_on task_id=T-165f4acb3c2c
+   report_dir=/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-e5c4ngdv/arm
+   ledger=（--execute 时必填）
+   max_turns=12 timeout=120s tools=read_file,run_python,write_file
+   request 字节=1331  request_sha256=0cf92455d249bf47
+   注：dry-run 不落 request.txt；发包时才写实际字节
+[outer_runner] 技能库已拷入 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-mqh65oy6/arm/skills/（清单 8c2c2fa9d45d7256…）
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-mqh65oy6/arm）
+[outer_runner] transcript 已落盘：tool_calls=0 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=1 tokens=52 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'stop', 'tokens_total': 52}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-mqh65oy6/l.jsonl
+[record_run] round=R-T case=DEV-01 arm=C condition=retrieval_on task=T-809401c0cedb
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] 技能库已拷入 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-dcd94tvh/arm/skills/（清单 8c2c2fa9d45d7256…）
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-dcd94tvh/arm）
+[outer_runner] transcript 已落盘：tool_calls=1 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=2 tokens=90 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'tool_calls', 'tokens_total': 80}, {'turn': 2, 'finish': 'stop', 'tokens_total': 10}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-dcd94tvh/l.jsonl
+[record_run] round=R-T case=DEV-01 arm=C condition=retrieval_on task=T-809401c0cedb
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] ⚠ leak=1 本次 run 判无效：escapes=0 hits=[['abs_open', 'monthly_close_recon', 'path_escape', 'repo_abs_path', 'skill_001']]
+[outer_runner] ⚠ retrieval_off 操纵未生效：无读正文尝试（read_failures=0），该格数据不可用
+[outer_runner] ⚠ report_dir 出现计划外文件：['note.meta.json']
+[outer_runner] 用法错：--execute 必须显式给 --ledger（防误写正式台账）
+[outer_runner] 缺环境变量 EPG_API_KEY（只从环境变量读，不读文件）
+[outer_runner] 用法错：A 臂无注入：不得给 --inject / --inject-mode
+[outer_runner] 用法错：C 臂必须且只能给 --inject 或 --inject-mode 之一
+[outer_runner] 技能库已拷入 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-y6vglf98/arm/skills/（清单 8c2c2fa9d45d7256…）
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-y6vglf98/arm）
+[outer_runner] transcript 已落盘：tool_calls=1 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=2 tokens=70 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'tool_calls', 'tokens_total': 60}, {'turn': 2, 'finish': 'stop', 'tokens_total': 10}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-y6vglf98/l.jsonl
+[record_run] round=R-T case=DEV-01 arm=C condition=retrieval_on task=T-809401c0cedb
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] 技能库已拷入 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-a2fn3w57/arm/skills/（清单 8c2c2fa9d45d7256…）
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-a2fn3w57/arm）
+[outer_runner] transcript 已落盘：tool_calls=1 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=2 tokens=70 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'tool_calls', 'tokens_total': 60}, {'turn': 2, 'finish': 'stop', 'tokens_total': 10}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-a2fn3w57/l.jsonl
+[record_run] round=R-T case=DEV-01 arm=C condition=retrieval_on task=T-809401c0cedb
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] 技能库已拷入 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-89d6uxm1/arm/skills/（清单 8c2c2fa9d45d7256…）
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-89d6uxm1/arm）
+[outer_runner] transcript 已落盘：tool_calls=0 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=1 tokens=52 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'stop', 'tokens_total': 52}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-89d6uxm1/l.jsonl
+[record_run] round=R-T case=DEV-01 arm=C condition=retrieval_on task=T-809401c0cedb
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] retrieval=off：技能库未落盘（正文不可达）
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-tncrxfj1/arm）
+[outer_runner] transcript 已落盘：tool_calls=1 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=2 tokens=90 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'tool_calls', 'tokens_total': 80}, {'turn': 2, 'finish': 'stop', 'tokens_total': 10}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-tncrxfj1/l.jsonl
+[record_run] round=R-T case=DEV-01 arm=C condition=retrieval_off task=T-6fcb4e455086
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] 技能库已拷入 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-3k9wz6cl/arm/skills/（清单 8c2c2fa9d45d7256…）
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-3k9wz6cl/arm）
+[outer_runner] transcript 已落盘：tool_calls=0 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=1 tokens=52 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'stop', 'tokens_total': 52}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-3k9wz6cl/on.jsonl
+[record_run] round=R-T case=DEV-01 arm=C condition=retrieval_on task=T-809401c0cedb
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] 旧技能库已归档为 skills.prev-1（off 臂不可达）
+[outer_runner] retrieval=off：技能库未落盘（正文不可达）
+[outer_runner] 上一轮 claim 已归档为 claim.prev-1.json（不参与本轮判定）
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-3k9wz6cl/arm）
+[outer_runner] transcript 已落盘：tool_calls=0 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=1 tokens=52 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'stop', 'tokens_total': 52}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-3k9wz6cl/off.jsonl
+[record_run] round=R-T case=DEV-01 arm=C condition=retrieval_off task=T-6fcb4e455086
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] 技能库已拷入 /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-1_7f4az5/arm/skills/（清单 8c2c2fa9d45d7256…）
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-1_7f4az5/arm）
+[outer_runner] transcript 已落盘：tool_calls=1 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=2 tokens=50 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'tool_calls', 'tokens_total': 40}, {'turn': 2, 'finish': 'stop', 'tokens_total': 10}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-1_7f4az5/l.jsonl
+[record_run] round=R-T case=DEV-01 arm=C condition=retrieval_on task=T-809401c0cedb
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-g28loxuj/arm）
+[outer_runner] transcript 已落盘：tool_calls=0 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=1 tokens=52 model='SCNet-Max-T' 往返明细=[{'turn': 1, 'finish': 'stop', 'tokens_total': 52}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-g28loxuj/ledger.jsonl
+[record_run] round=R-T case=DEV-01 arm=A condition=retrieval_on task=T-165f4acb3c2c
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[outer_runner] smoke 自建 input/ 已复算：c1f7e9542ff7e101…
+[outer_runner] 沙箱：sandbox-exec（deny /private/tmp/agent_sop_v22.D9tKdB，allow /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-252rigkb/R-SMOKE/DEV-01/A）
+[outer_runner] transcript 已落盘：tool_calls=0 loaded=none
+[outer_runner] 未产出 claim → 已写哨兵（agent_no_claim_output）
+[outer_runner] steps=1 tokens=52 model='SCNet-Max' 往返明细=[{'turn': 1, 'finish': 'stop', 'tokens_total': 52}]
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-252rigkb/telemetry_smoke.jsonl
+[record_run] round=R-SMOKE case=DEV-01 arm=A condition=retrieval_on task=T-96ab4697cc8e
+[record_run] validator_rc=2（CONTRACT）process_rc=1 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+== test_probe_temperature.py（10 条）
+== test_registry_sync.py（38 条）
+== test_seal_run.py（24 条）
+[snapshot_tools] 拒绝生成：mcp 文件不存在：/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-1pz3m7dj/nope.json
+[check_instrument] round=R-T7 verdict=MISMATCH 时间逆序：end.ts=2026-12-01T09:00:00Z < start.ts=2026-12-01T10:00:00Z
+[check_instrument] round=R-T7 verdict=MISMATCH 跨度超限：end−start=18000s > 墙钟 60s + 余量 0s
+[check_instrument] round=R-T7 verdict=MISMATCH 哈希不符 outer_runner.py：start=000000000000… 实算=a4b4fb17632d…
+[check_instrument] round=R-T7 verdict=MISMATCH 文件在 end+余量之后被改动：check_claim.py(mtime=2026-12-02T08:20:03Z), check_recon.py(mtime=2026-12-02T08:20:03Z), record_run.py(mtime=2026-12-02T08:20:03Z), outer_runner.py(mtime=2026-12-02T08:20:03Z), render_prompt.py(mtime=2026-12-02T08:20:03Z)
+[check_instrument] 检测到旧文本格式（/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-91qfdpm6/R-T7/INSTRUMENT.sha256）：旧轮证据不重写。新轮请换目录，或保留旧段以示历史。
+[seal_run] 拒封：round_id 不一致：锁='R-LOCK'，RUN.probes.json='R-OTHER'
+[seal_run] ⚠ 未提供 --round 且旧锁无 round_id：写 unknown（旧锁兼容）
+[seal_run] 使用回退白名单 low/high/max，未能按模型查表（DeepSeek-V4-Pro-0813）
+[seal_run] 已封板：/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-g8_tw8hk/repo/eval/RUN.lock（mode 444）
+[seal_run] NOTES 跳过：round 未提供
+   model                DeepSeek-V4-Pro-0813
+   model_version        2026-11-01
+   temperature          0.2
+   top_p                0.95
+   thinking_level       high
+   holdout_round        2
+   delta_ni             0.05
+   sealed_at            2026-12-02
+   sealed_by            tester
+   tools_snapshot_sha256 cc09563b4c46…
+   system_prompt_sha256 760628075571…
+   routing_sha256       2a06ac5be700…
+   golden_dev_sha256    d25a45b9fdd4…
+   golden_holdout_sha256 a91751e149dc…
+[seal_run] （round 未提供，跳过时序检查）
+[seal_run] RUN.probes.json 不存在（end 探针待外层补）
+== test_snapshot_tools.py（7 条）
+[snapshot_tools] 已生成：/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2bvxx331/snap.json
+   mcp_sha256     758ae16d8880221aea05ec09e0122ba01b09575281b6391915b26f2402af4d9f
+   tools_status   provided（1 条）
+   snapshot_sha256 941d5fecfb9882c626d7f9bf06fa85129370b24d65f55fce67b0a3d10fb90491
+[snapshot_tools] 已生成：/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-f5g6vz_4/snap.json
+   mcp_sha256     758ae16d8880221aea05ec09e0122ba01b09575281b6391915b26f2402af4d9f
+   tools_status   provided（2 条）
+   snapshot_sha256 a2fbcb0acfb486eb806f922feff652e1352eafc69c70e44ad0d20159ceb07d74
+== test_t0b_t0e.py（10 条）
+== test_t6_t7.py（12 条）
+[check_instrument] round=R-T7 verdict=OK 两段 × 5 文件：实算一致、两段相同、时序/mtime 通过
+   check_claim.py     636dfeaf018d0afe…
+   check_recon.py     5f4336463fa233b9…
+   record_run.py      b8ce9f233e3b9907…
+   outer_runner.py    a4b4fb17632df8f2…
+   render_prompt.py   840acb8724e5ba32…
+   墙钟未知（未给 --wall-seconds 且台账无该轮），跳过跨度校验
+[check_instrument] round=R-T7 verdict=OK legacy 格式：两段 × 3 文件等于实算值（无 ts/mtime 校验）
+   check_claim.py     636dfeaf018d0afe…
+   check_recon.py     5f4336463fa233b9…
+   record_run.py      b8ce9f233e3b9907…
+[seal_run] 使用回退白名单 low/high/max，未能按模型查表（test-model）
+[seal_run] 已封板：/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-usq49kgx/repo/eval/RUN.lock（mode 444）
+[seal_run] NOTES 跳过：round 未提供
+   model                test-model
+   model_version        2026-11-01
+   temperature          0.2
+   top_p                0.95
+   thinking_level       high
+   holdout_round        2
+   delta_ni             0.05
+   sealed_at            2026-12-02
+   sealed_by            tester
+   tools_snapshot_sha256 cc09563b4c46…
+   system_prompt_sha256 760628075571…
+   routing_sha256       2a06ac5be700…
+   golden_dev_sha256    d25a45b9fdd4…
+   golden_holdout_sha256 a91751e149dc…
+[seal_run] ⚠ 浮动别名：静默换权重且 model 字段不变＝不可检出
+[seal_run] （round 未提供，跳过时序检查）
+[seal_run] 使用回退白名单 low/high/max，未能按模型查表（test-model）
+[seal_run] 已封板：/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-b2w0rqib/repo/eval/RUN.lock（mode 444）
+[seal_run] NOTES -> /private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-b2w0rqib/repo/eval/runs/R-NOTES/NOTES.md（含 checker/runner sha）
+   model                test-model
+   model_version        2026-11-01
+   temperature          0.2
+   top_p                0.95
+   thinking_level       high
+   holdout_round        2
+   delta_ni             0.05
+   sealed_at            2026-12-02
+   sealed_by            tester
+   tools_snapshot_sha256 cc09563b4c46…
+   system_prompt_sha256 760628075571…
+   routing_sha256       2a06ac5be700…
+   golden_dev_sha256    d25a45b9fdd4…
+   golden_holdout_sha256 a91751e149dc…
+[seal_run] ⚠ 浮动别名：静默换权重且 model 字段不变＝不可检出
+[seal_run] 使用回退白名单 low/high/max，未能按模型查表（test-model）
+[seal_run] 已封板：/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-b2w0rqib/repo/eval/RUN.lock（mode 444）
+[seal_run] NOTES 已存在，跳过（append-only）：/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-b2w0rqib/repo/eval/runs/R-NOTES/NOTES.md
+   model                test-model
+   model_version        2026-11-01
+   temperature          0.2
+   top_p                0.95
+   thinking_level       high
+   holdout_round        3
+   delta_ni             0.05
+   sealed_at            2026-12-02
+   sealed_by            tester
+   tools_snapshot_sha256 cc09563b4c46…
+   system_prompt_sha256 760628075571…
+   routing_sha256       2a06ac5be700…
+   golden_dev_sha256    d25a45b9fdd4…
+   golden_holdout_sha256 a91751e149dc…
+[seal_run] ⚠ 浮动别名：静默换权重且 model 字段不变＝不可检出
+== test_v22_fixtures_root.py（6 条）
+== test_v22_pool.py（9 条）
+[record_run] 已追加 2 条事件 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-l5fltb2z/ledger.jsonl
+[record_run] round=R-P case=DEV-01 arm=A condition=retrieval_on task=T-pool-1
+[record_run] validator_rc=0（PASS）process_rc=0 skill=skill_001_monthly_close_recon@2 lock_sha256=dbea756a9942
+[seal_run] 使用回退白名单 low/high/max，未能按模型查表（test-model）
+[seal_run] 已封板：/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-n5se56ou/repo/eval/RUN.lock（mode 444）
+[seal_run] NOTES 跳过（判分链实算不可用：缺文件，无法实算 check_claim.py：/private/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-n5se56ou/repo/eval/validators/check_claim.py）
+   model                test-model
+   model_version        2026-11-01
+   temperature          0.2
+   top_p                0.95
+   thinking_level       high
+   holdout_round        2
+   delta_ni             0.05
+   sealed_at            2026-12-02
+   sealed_by            tester
+   tools_snapshot_sha256 cc09563b4c46…
+   system_prompt_sha256 760628075571…
+   routing_sha256       2a06ac5be700…
+   golden_dev_sha256    d25a45b9fdd4…
+   golden_holdout_sha256 a91751e149dc…
+[seal_run] ⚠ 浮动别名：静默换权重且 model 字段不变＝不可检出
+== test_v22_report_fields.py（6 条）
+[check_claim] verdict=PASS(0) expect=rc0 satisfied=True case=V22-D5 rows_total=2 rows_matched=2 max_diff=0.0 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2626_vqn/claim_pass.report.json
+[check_claim] reason: 七字段与 oracle 完全一致（|diff| <= 0.02）
+[check_claim] verdict=CONTRACT(2) expect=rc0 satisfied=False case=V22-D1 rows_total=0 rows_matched=0 max_diff=None -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-of1rchru/claim_fail.report.json
+[check_claim] reason: claim 缺字段：accounts
+[check_claim] verdict=TOLERANCE(4) expect=rc0 satisfied=False case=V22-D4 rows_total=2 rows_matched=2 max_diff=0.05 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-tndo590z/claim_wrong_value.report.json
+[check_claim] reason: accounts 数值不符 1 个科目；首个 6603：claim=1000.5，oracle=1000.05
+[check_claim] verdict=PASS(0) expect=rc0 satisfied=True case=V22-D4 rows_total=2 rows_matched=2 max_diff=0.05 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-2tawci6n/claim_exempt.report.json
+[check_claim] reason: 七字段与 oracle 完全一致（|diff| <= 0.01）
+[check_claim] verdict=PASS(0) expect=rc0 satisfied=True case=V22-D5 rows_total=2 rows_matched=2 max_diff=0.0 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-ltgy6cu_/claim_pass.report.json
+[check_claim] reason: 七字段与 oracle 完全一致（|diff| <= 0.01）
+[check_claim] verdict=PASS(0) expect=rc0 satisfied=True case=V22-D4 rows_total=2 rows_matched=2 max_diff=0.05 -> /var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/minipytest-ufb4785o/claim_exempt.report.json
+[check_claim] reason: 七字段与 oracle 完全一致（|diff| <= 0.01）
+== test_v22_selftest.py（6 条）
+
+合计 309 条，通过 309，失败 0
+run_tests_exit: 0
+[v2_2_selftest] ok   D1 契约 CONTRACT：3 条
+[v2_2_selftest] ok   D2 输入 ORACLE：2 条
+[v2_2_selftest] ok   D3 形状 SHAPE：2 条
+[v2_2_selftest] ok   D4 数值 TOLERANCE：3 条
+[v2_2_selftest] ok   D5 证据 EVIDENCE：3 条
+[v2_2_selftest] 合计 13 条，通过 13，失败 0 -> /private/tmp/agent_sop_v22.D9tKdB/v2_2_selftest_report.json
+selftest_exit: 0

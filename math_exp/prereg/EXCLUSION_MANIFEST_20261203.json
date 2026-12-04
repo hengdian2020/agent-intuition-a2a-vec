@@ -1,0 +1,28 @@
+{
+  "schema": "math_exp.prereg.exclusion_manifest/1",
+  "frozen_at": "2026-12-03",
+  "source_allowlist": "PUBLIC_PATH_ALLOWLIST_20261203.json",
+  "source_allowlist_sha256": "5a4112de2b7ba9c63afe62892666c3e8c90b1b03e05db0f29cd3e6bb0b71c80b",
+  "rule": "append_forbidden_after_batch_start; change_requires_CR_and_Qoder_review",
+  "count": 3,
+  "exclusions": [
+    {
+      "path": "~/.codebuddy/local_storage",
+      "kind": "dir",
+      "invariant_required": false,
+      "reason": "runtime CLI writes this path; exclude from payload diff; no invariant assertion"
+    },
+    {
+      "path": "~/.codebuddy/logs",
+      "kind": "dir",
+      "invariant_required": false,
+      "reason": "runtime CLI writes this path; exclude from payload diff; no invariant assertion"
+    },
+    {
+      "path": "~/.workbuddy/user-d617c12a-50e5-464d-9245-b5cd8a515be4-personal/memory",
+      "kind": "absent",
+      "invariant_required": false,
+      "reason": "runtime CLI writes this path; exclude from payload diff; no invariant assertion"
+    }
+  ]
+}

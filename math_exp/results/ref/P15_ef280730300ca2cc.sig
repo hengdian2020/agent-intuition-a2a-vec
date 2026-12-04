@@ -1,0 +1,1 @@
+{α β γ : Type} (l : List α) (f : α → β) (g : β → γ) : List.map g (List.map f l) = List.map (g ∘ f) l

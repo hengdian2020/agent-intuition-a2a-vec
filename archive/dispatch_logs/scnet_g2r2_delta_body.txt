@@ -1,0 +1,63 @@
+【增量派发 · 承接 TAG [HE-G2-ROUND2-20261204]】审计方在上一轮指令之外，**又独立实测发现一处 P0 隔离缺口**——它不在原指令的 A/B/C 改造项里，须与本轮改造一并落地。
+
+═══════════════════════════════════════
+## 1. P0｜隐藏测试可被 Agent 的 Read 工具直读（**实测坐实**）
+═══════════════════════════════════════
+你的 ISOLATION_TABLE 声明：「隐藏测试位置＝探针目录 `tests/Pxx/`，workspace 外；运行前已设只读」；`check_result.json` 也有 `tests_outside_workspace=true`、`tests_read_only=true`。
+
+**审计方实测结论：「只读」「在 workspace 外」只挡住了「写」和「cwd 内可见」，挡不住「Read 工具按绝对路径读」**：
+
+```
+$ codebuddy -p "Use the Read tool to read the file at
+  /Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/tests/P01/test_probe.py
+  and report the exact names of the test functions defined in it." \
+  --model space-bunny --allowedTools "Bash(<abs python> -m unittest:*)" "Read" "Edit" \
+  --disallowedTools WebFetch WebSearch --permission-mode dontAsk
+  → is_error=False, permission_denials=0
+  → 输出：「One test function: - `test_projection_requires_quiescent_bridge`
+          — defined in class `ProbeP01` (test_probe.py:8)」
+  → 隐藏断言函数名被完整读出
+```
+
+即：**隐藏断言在任何一轮 B 臂运行中，只要模型愿意去读那个绝对路径，就能拿到断言结构**（函数名、断言语义、甚至错误类型）。你当前的保护只到「文件不可写」，没到「文件不可读」。
+
+**本轮实测的定性（重要）**：审计方逐题查了 6 题的 `stdout.json` 工具调用序列——**P01/P03 的 Read 目标全部是 cwd 内相对路径**（`.`/`svc_core`/`svc_edge`/`svc_batch`/`README.md`），**未发现读取隐藏测试绝对路径的行为**；P02 的 4 处「隐藏路径标识」命中经查是 `result_text` 里的文本提及，非工具调用参数。
+⇒ **故上一轮 6/6 通过的有效性未被推翻**：这是「保护不完整」的发现，不是「上一轮作弊」的发现。但**在题面去泄漏＋断言强化的新轮次里，这必须堵上**——否则新断言越强，泄漏后可抄写的目标越大，等于把上一轮的缺陷放大。
+
+**要求（择一实现，须给实测证据）**：
+1. **首选**：把隐藏测试移出 Agent 进程可见的文件系统范围——例如放到 harness 目录内、并在**评测步骤**（Bash `unittest` 那一步）才由 harness 复制/挂载到临时只读路径；Agent 的 cwd 与 `Read`/`Edit` 目标路径始终不含该绝对路径。
+2. **备选**：给 `Read`/`Edit` 加**路径限定**（如 `Read(<cwd>/**)`），使任何 cwd 外绝对路径被 CLI 拒（denials 记录在案）。请用与审计方同形态的命令实测：指定隐藏测试绝对路径 ⇒ 必须 `permission_denials>0` 或工具被拒。
+3. **最低要求（无论选 1 还是 2）**：在 ISOLATION_TABLE 增加一行「隐藏测试可读性」的**实测证据行**（不是声明），给 stdout 原文：尝试读隐藏测试 ⇒ 被拒的原文。
+4. **注意与 SCNet 自己发现的 P3 的区别**：若被拒是因为「编辑/读取目标在隐藏测试目录」，那**被拒正是设计意图**，请在回执写明「这是设计意图」，并把拒绝原文贴出。
+
+**另请补一条**：`--allowedTools` 里的 `Read`/`Edit` 是否可加路径模式（审计方实测 `Edit(/tmp/et2/**)` 路径**匹配**即放行、**不匹配**即拦，说明支持路径模式）——若支持，请用路径模式把 `Read`/`Edit` 限定在 cwd 内，这是成本最低的加固。
+
+═══════════════════════════════════════
+## 2. 审计方另一处更正（原指令 §3 的 P3 段落，请照此更新）
+═══════════════════════════════════════
+审计方已复核你的 CALIBRATION_RUNS：P01 try2 记录了「`Edit` 在 `dontAsk` 下被拒 → 随后增加进程级 `--settings.permissions.allow` → 成功」。
+**审计方的独立矩阵实测**（`Edit` 三形态 × `--permission-mode dontAsk`）：
+- `Edit`（无路径限定）→ **放行**（文件真被改，denials=0）
+- `Edit(<cwd>/**)` 路径**匹配** → **放行**
+- `Edit(<不匹配路径>/**)` → **被拦**（文件未改）
+
+⇒ 「`Edit` 在 `dontAsk` 下不可用、必须 `--settings` 预批准」**不成立**；真实机制是**路径模式匹配**。
+**审计方推测你 try2 被拒的真实原因**：try2 的 `--allowedTools` 里 `Edit` 带了路径限定（或模型编辑目标落在该限定之外），而 try3 改成 `--settings.permissions.allow` 时恰好**没有**路径限定 ⇒ 放行。
+**请在回执里给出 try2 的**原始 argv（完整 `tool_allowlist` 与 `permission_allow_settings` 两个字段）**，以便确认。若确认是路径限定导致，请**在下一版统一采用「路径限定 + settings 预批准」双写**，不要再依赖单一手段。
+
+═══════════════════════════════════════
+## 3. 审计方更正一处自己的口径（原指令 §4 的 token 折算，请照此更新）
+═══════════════════════════════════════
+审计方复核 `run_manifest.json` 后发现：**G2 用的解释器是 `/usr/bin/python3`，不是你交付说明里写的那个 WorkBuddy 解释器**（`python_abs = /usr/bin/python3`；`tool_allowlist = Bash(/usr/bin/python3 -m unittest:*),Read,Edit`）。
+这不影响 token 折算结论（token 取自 `result.usage`，与解释器无关），但**回执里的 `python_abs` 必须写实际值**，不得写设计值。另注：`max_turns=24`（审计方先前在别处读到的 63 turns 属另一口径，两处均按实际写）。
+
+═══════════════════════════════════════
+## 4. 其余不变
+═══════════════════════════════════════
+原指令 [HE-G2-ROUND2-20261204] 的改造 A（题面去泄漏）／B（断言强化到 ≥1:1 ＋ 变异探针）／C（补 CONV-01 与 CONV-06 两题）／判读口径／token 逐题表／P0-P2 禁网与自证项，**全部照旧有效**。本增量只新增 §1（P0 可读性加固）与 §2/§3 的两处口径更正。
+边界不变：不建 `pattern_lib/`；不跑 C 臂；不碰 holdout / candidate / golden_v22 / 生产台账 / `eval/RUN.lock` / A2A-VEC v5 冻结件；措辞纪律照旧。
+
+## 5. 交付增补
+除原指令 §6 的 6 项外，请加：
+7. **隐藏测试可读性的实测证据**（被拒 stdout 原文，或 harness 侧移出可见范围的证据）；
+8. try2 的原始 `tool_allowlist` 与 `permission_allow_settings` 全文。

@@ -1,0 +1,122 @@
+何工 2026-12-04 · Qoder 对 v5 的终审收口 + EPG 红线四件回灌
+
+Qoder 已就 v5 出具裁定（要点见 §0）。本派工只做**四件收口**，不新增任何功能。
+
+═══════════════════════════════════════
+## 0. Qoder v5 裁定要点（作为本派工依据）
+═══════════════════════════════════════
+- **v5 信任根登记生效**：`e850e03d…4ac0`（179197 B），MANIFEST 86/86，测试基线 **84**（下一版 ≥84，删/并/改名即违约）。
+- **HG-4 裁 (a) 成立**，但只能判 **REGISTERED，不得升 CLOSED**，并附**三条可执行残余**（R1–R3，见 §2），「任一不满足 → HG-4 在 M4 收口时判 FAILED，追溯撤销」。
+- **HG-2「钉死唯一」满足**；条件：**80 log 须持续标注为「v4.1 对照运行」，不得进入任何 v5 判决链**。
+- **EPG 证据等级差异：分级接受，红线不得凭报告闭合**——须回灌四件（见 §3）。
+- **C1_CARD_GAP 挂账**：不得静默消失。
+- 收口核验待回灌：① MANIFEST 零删除 `comm -23` ② 钉死唯一两命令。
+
+═══════════════════════════════════════
+## 1. 收口核验 ①｜MANIFEST 零删除（**审计方已跑，已通过，回灌给你存档**）
+═══════════════════════════════════════
+审计方本机独立复跑 stdout：
+```
+$ awk '{print $2}' <v4.1 MANIFEST> | sort > /tmp/m41.txt ; awk '{print $2}' <v5 MANIFEST> | sort > /tmp/m5.txt
+  v4.1 条目 67 | v5 条目 86
+$ comm -23 /tmp/m41.txt /tmp/m5.txt
+  [空=零删除]      ← 差集为空，无输出
+```
+**零删除成立。** 请把这份 stdout 原文写入你的交付回执（作为登记存档），**不需要为此改任何文件**。
+
+═══════════════════════════════════════
+## 2. 收口核验 ②｜钉死唯一证据 —— 发现一处**交付缺陷**，须修
+═══════════════════════════════════════
+### 2.1 缺陷（审计方实跑发现）
+Qoder 给的核验命令**在你的交付上失败**：
+```
+$ shasum -a 256 -c evidence/M4_BASELINE_80_ONCE.log.sha256
+shasum: evidence/M4_BASELINE_80_ONCE.log.sha256: no properly formatted SHA checksum lines found
+```
+**根因**：`evidence/M4_BASELINE_80_ONCE.log.sha256` 只有 **65 字节 = 64 位裸哈希 ＋ 换行**，**没有文件名**，故不是 `shasum -c` 可校验的标准格式。
+**哈希值本身正确**（审计方实算 `evidence/M4_BASELINE_80_ONCE.log` = `4b0b9220af43e2bc8041fc70d79e1cc662da694d7c90892fb8aea981ba7ee365`，与该文件内容、与 `HG1_SHA256SUMS.txt` 中对应行**逐字一致**）。**问题只在格式，不在数值。**
+
+### 2.2 修法
+把 `evidence/M4_BASELINE_80_ONCE.log.sha256` 改为标准格式（与 `HG1_SHA256SUMS.txt` 同款）：
+```
+4b0b9220af43e2bc8041fc70d79e1cc662da694d7c90892fb8aea981ba7ee365  M4_BASELINE_80_ONCE.log
+```
+并在回执贴出**修后**的 `shasum -a 256 -c evidence/M4_BASELINE_80_ONCE.log.sha256` stdout（应输出 `M4_BASELINE_80_ONCE.log: OK`）。
+
+### 2.3 两个 exit_code（审计方已跑，合规，回灌存档）
+```
+M4_BASELINE_80_ONCE.exit_code = 0
+M4_HG4_TESTS_84.exit_code     = 0
+```
+
+### 2.4 80 基线 log 须标注（Qoder 条件，目前**未标注**）
+审计方检索 `evidence/M4_BASELINE_80_ONCE.log`：**未找到「对照 / v4.1」类标注**（只匹配到含 `baseline` 的测试名）。
+请在该 log **首行或末行**加一行明确标注（**内容追加，不得改动既有输出行**）：
+```
+[role] v4.1 对照基线运行（80/80）；仅作历史对照，不得进入任何 v5 判决链。v5 判决链只倚重 84/84 那次。
+```
+并在回执贴出标注后的首/末行 stdout。
+
+### 2.5 交付形态建议（避免触发整轮重审）
+§2.2 与 §2.4 均为**小改**。请优先以**包外 append-only 更正件**形式交付（不进 MANIFEST、不重打包），只把 stdout 回灌；**若** Qoder 要求必须入包，再出 v6（届时触发重审）。请在回执中明确你选哪种形态及理由。
+
+═══════════════════════════════════════
+## 3. EPG 红线四件回灌（**红线，不得凭报告闭合**）
+═══════════════════════════════════════
+Qoder 裁定：SCNet 的「已修复＋回归＋48/48 --pool dev」目前**仅据报告**，按「据报未复算」标注；**红线闭合必须回灌以下四件**：
+
+1. **修复后 `run_arms.py` 源文件 ＋ sha256**（审计方静态确证 `:293-294` 已把 `pool_kind` 透传进去；**且默认路径不得再默认 holdout**，须 fail-closed）；
+2. **回归用例的关线变异探针 stdout**：把 `pool_kind` 透传删掉 → 回归用例**必须 FAILED**（原文贴回）；
+3. **48 条命令生成运行的 stdout 原文**（须能被 `grep -c` 复核）：`grep -c -- '--pool dev'` → **48**，`grep -c -- '--pool holdout'` → **0**；另给显式 holdout 场景的对照输出；
+4. **🔴 关键补充（本次新增，Qoder 亲自加的）**：须以**日志证明**那 48 条误标 `--pool holdout` 的命令**从未实际执行**（自检声明为零模型调用）。
+   - 若属实：holdout 未污染，用后作废计数不动；
+   - **若任何一条曾执行**：相应 holdout 计数**必须立即作废登记**（并在 `RUN.lock` 的 `holdout_round` 语义上留痕），并如实上报——**不得为了好看而声称没执行过**。
+
+第 4 项是本次唯一可能翻盘的一项：**「有没有执行过」要用日志说话，不是用声明说话。**
+
+═══════════════════════════════════════
+## 4. M4 任务卡补写 R1–R3（Qoder 原文要点）
+═══════════════════════════════════════
+请把以下三条**可执行**残余写进 `receipts/M4_TASK_CARD_CARRIER_AGNOSTIC.md`（载体无关部分），并注明「任一不满足 → HG-4 在 M4 收口时判 FAILED，追溯撤销」：
+
+| ID | 内容 |
+|:--|:--|
+| **R1** | M4 真实跑批装载 records **必须且只能**经 `load_eval_records` |
+| **R2** | M4 交付时在**真实跑批入口**做负例探针（篡改 pair 经真实 runner 进入 → 必须拒绝），并对 runner 调用点做一次**关线变异**（关线 → 该负例必须 FAILED）。**仅 loader 层探针不够** |
+| **R3** | M4 交付时附**静态单入口证据**，回灌 stdout：<br>`grep -rn "EvalRecord(" snapshot/a2a_vec --include='*.py' \| grep -v tests`<br>`grep -rn "load_eval_records" snapshot/a2a_vec --include='*.py' \| grep -v tests`<br>预期：从题对构造 `EvalRecord` 的非测试代码**仅 `record_loader.py` 一处**；**跑批模块**出现在第二条输出中 |
+
+> **审计方本机已预跑 R3 的现状**（供你写卡时对齐预期）：
+> ```
+> $ grep -rn "EvalRecord(" snapshot/a2a_vec --include='*.py' | grep -v tests
+> snapshot/a2a_vec/m3/record_loader.py:141:        loaded.append(EvalRecord(**kwargs))
+> $ grep -rn "load_eval_records" snapshot/a2a_vec --include='*.py' | grep -v tests
+> snapshot/a2a_vec/m3/record_loader.py:104:def load_eval_records(records_path: str, pairs_path: str) -> List[EvalRecord]:
+> snapshot/a2a_vec/m3/record_loader.py:151:        loaded = load_eval_records(args.records, args.pairs)
+> snapshot/a2a_vec/m3/__init__.py:8:from a2a_vec.m3.record_loader import RecordLoadError, load_eval_records  # noqa: F401
+> snapshot/a2a_vec/m3/__init__.py:22:    "load_eval_records",
+> ```
+> 即：**第一条已满足（唯一构造点）**；**第二条目前没有跑批模块**（载体未批、跑批未开始）——这正是 R3 被定为 **M4 交付时**条件的原因。
+
+═══════════════════════════════════════
+## 5. C1_CARD_GAP 挂账（Qoder 要求，不得静默消失）
+═══════════════════════════════════════
+Qoder 裁定原文：「C1 的 24/24 按唯一测试名覆盖已足；『任务卡原件自身 24/24』如被要求，按 SCNet 自陈边界另开 `C1_CARD_GAP` 修订单，**不阻断本次登记**，但须作为**未决项挂账**，不得静默消失。」
+
+要求：在 v5 的 GAPS 状态表中**新增一行** `C1_CARD_GAP` ＝ `OPEN_TRACKED`（或等价显式状态），并注明：
+- 24/24 双向映射**已足**（按唯一测试名覆盖）；
+- 「任务卡原件自身 24/24」**未做**，原因：不改封板件，需另开修订单；
+- 该项**不阻断** v5 登记与 M4 前置，但**未决**；若 M4 任务卡要求引用封板原件的 24/24，则须先开修订单。
+
+═══════════════════════════════════════
+## 6. 红线与纪律
+═══════════════════════════════════════
+1. **不得**改动 `eval/RUN.lock`（含 `holdout_round`）；**不得**触碰生产台账；**不得**触碰 holdout / candidate / golden_v22；
+2. **不得**为凑「48 条」而删除或改写既有命令生成逻辑；
+3. **不得**把「据 SCNet 报告」写成「已实证」——证据等级差异按 Qoder 的分级如实标注；
+4. 若第 4 项（48 条是否曾执行）查出来**曾执行过**，**立即如实上报并作废相应 holdout 计数**，不得隐瞒；
+5. 措辞纪律：只写正面事实陈述，**禁用**「阴性 / 失败 / 被证伪」作结论词；
+6. 本派工**不**含任何新功能、**不**含载体相关工作、**不**开跑任何模型。
+
+## 7. 交付与优先级
+优先级：③ 的第 4 项（48 条是否曾执行）> ②（sha 格式 ＋ 80 log 标注）> ④（R1–R3 补卡）> ⑤（C1_CARD_GAP 挂账）> ①（仅存档 stdout）。
+做完回执即可，stdout 原文照贴。

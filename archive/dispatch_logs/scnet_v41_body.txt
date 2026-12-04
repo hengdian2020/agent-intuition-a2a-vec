@@ -1,0 +1,142 @@
+何工 23:15 批复后第 5 项派工 · A2A-VEC v4.1 补遗件（Qoder 终审裁定后）
+
+Qoder 已就 v4 出具**有条件 FINAL_PASS**（详见下方第 0 节）。剩余两项均为机械收口，其中第 (b) 项在当前包内**不可执行**（原因见第 2 节）。本派工只做这一件事，**不做任何其他改动**。
+
+═══════════════════════════════════════
+## 0. Qoder 终审裁定要点（原文要点，作为本派工依据）
+═══════════════════════════════════════
+- §A–§E 四组指定缺口 **全绿**：C2 R-A·R-B **CLOSED**；C5 **CLOSED**；FINAL_PASS＝**有条件通过**。
+- 剩余两项机械收口（不重开审计轮）：
+  - **(a)** §7③ 的 append-only 补遗落包；
+  - **(b)** **80/80 全量 pair_sha256 重算** —— Qoder 原文：「§E 只证了『非空＋单例可复现』，未证全部 80 条与规则一致——这是防『手填/漂移 sha』的最后一环，与『禁自证』原则同源，必须补。」
+- 信任根：`dd40ed43…252309` 现登记为 **V4_AUDIT_BASELINE（非 FINAL）**；**FINAL 信任根＝补遗落包后的新 zip sha**，待审计方回灌后逐字登记。
+- §7 处置：采 **③** —— 补遗限死口径（不改实现、不改原文）＋「加载路径真实调用 verify_pair_sha256 ＋ 覆盖加载路径的负例」写入 **M4 任务卡硬门槛**（届时计数 = 80 + N，只增不减）。
+- C2 闭合边界钉死：**结构夹具与记录完整性闭合，不含运行期篡改报警**。
+- M4 开工前置＝何工三硬门槛 ＋ 0.2 硬规则层 ＋ **新增第四硬门槛：加载器接线及其负例**。
+
+═══════════════════════════════════════
+## 1. 任务 (a)：append-only 补遗（新文件，不改任何原文件）
+═══════════════════════════════════════
+**新建** `receipts/C2_C3_C4_V4_1_APPENDIX_20261204.md`（新文件）。
+**严禁**改动 `receipts/C2_C3_C4_V4_RECEIPT.md` 一个字节（审计方已核过其 sha，改动即整包失效）。
+
+补遗须含三节：
+
+**§1 口径收紧（对应 Qoder §7③）**
+把 receipt §2 中该句的效力限定写清楚：
+> 原句「`verify_pair_sha256()` 在加载/校验时发现篡改即 `PAIR_SHA256_MISMATCH`」的**效力边界**为：
+> 本包**提供执行侧校验函数，并有单元负例覆盖**；**加载器接入尚未落地**。
+> 当前评测链路对已落盘 records 条目**只做非空门**（`PAIR_SHA_MISSING:<n>` 阻断），**不做内容比对**，
+> 因此**篡改已落盘的 records 条目在当前链路不会自动报警**。
+> 不得以原文表述宣称「加载/校验时发现篡改即抛错」已实现。
+
+**§2 永久记录**
+把「篡改已落盘不自动报警」这一事实写入永久记录，并声明 **C2 闭合边界＝结构夹具与记录完整性闭合，不含运行期篡改报警**。
+
+**§3 M4 任务卡硬门槛登记**
+登记 Qoder 新增的**第四硬门槛**：
+> 硬门槛④：加载路径**真实调用** `verify_pair_sha256`，且**有覆盖加载路径的负例**（变异后必 FAIL）。
+> 届时测试计数 = 80 + N，**只增不减**（Qoder 冻结基线规则）。
+
+═══════════════════════════════════════
+## 2. 任务 (b)：80/80 全量重算 —— 当前包不可执行，故须随补遗附「题对 fixture」
+═══════════════════════════════════════
+**审计方已实测确认的阻断事实**（原始 stdout 见附件 A）：
+- `records/EVAL_RECORDS.jsonl` 80 条中，字段覆盖为 `domain` 80/80、`problem_class` 80/80，但
+  **`question` 0/80、`reference_answer` 0/80**；
+- 即 **Qoder 给的复算脚本在本包上会直接 KeyError**，80/80 离线重算**无法执行**；
+- 已能验的部分：80 个 `pair_sha256` **全部为 64 位小写 hex**、**80 个互异无重复**；
+- `evidence/C2_V4_TRACE.json` 的 `example_pair`（sha `37b1af37…`）**不在 80 条之内**，是独立示例对。
+
+**这与「答案不入库」的设计不冲突，但要求题对实体随包提供，否则「防手填/漂移 sha」这一环永远无法闭环。**
+
+**要求**：
+**新建** `records/PAIRS_FIXTURE_80.jsonl`，80 行 JSONL，与 `records/EVAL_RECORDS.jsonl` 按 `request_id` 一一对应（第 i 行 ↔ 第 i 条记录），每行含：
+- `request_id`
+- `question`、`reference_answer`、`domain`、`problem_class`（**四字段原值，UTF-8，不得改写/省略/占位**）
+- `pair_sha256`（该对按 receipt §2 规范化规则算出的 sha，**必须与 `EVAL_RECORDS.jsonl` 同名 `request_id` 的 `pair_sha256` 逐字相同**）
+
+文件头（或首行前加一行 `_schema` 注释行，若你的 JSONL 读取器允许）须写明：
+> **审计专用件**：本文件含参考答案，**仅供审计方离线重算 pair_sha256**，**禁止**作为评测输入、禁止进入任何评测目录、禁止进入题面分发包。
+
+**并附可直接运行的复算脚本**（放 `evidence/PAIR_SHA_RECALC_80.py` 或补遗附录），读上述 fixture + `EVAL_RECORDS.jsonl`，输出：
+```
+80/80
+[]
+```
+（格式：匹配条数 + 不匹配列表前 5 条）
+
+**自检要求**：你交付前必须**自己跑一遍**这个脚本，并把**完整 stdout 原文**写进补遗 §4（作为交付自证）。
+审计方会**独立再跑一遍**，两边 stdout 必须一致。
+
+═══════════════════════════════════════
+## 3. 交付物清单
+═══════════════════════════════════════
+1. `receipts/C2_C3_C4_V4_1_APPENDIX_20261204.md` —— 补遗（§1 口径收紧 / §2 永久记录 / §3 M4 第四硬门槛 / §4 复算 stdout 自证）
+2. `records/PAIRS_FIXTURE_80.jsonl` —— 题对 fixture（审计专用）
+3. `evidence/PAIR_SHA_RECALC_80.py`（或附录中的等价脚本）—— 可运行复算脚本
+4. `M4_AUDIT_SNAPSHOT_v4_1_20261204.zip` —— 新快照
+5. **MANIFEST 条目数 = 66**（原 64 ＋ 补遗 1 ＋ fixture 1 ＋ 脚本 1 = **67**，请按下表取真实值并在回执里写明每个新增项的 sha）
+
+> **关于 Qoder 预期的 65**：Qoder 原话是「MANIFEST 全量复核（应 65/65，仅增补遗一行）」，
+> 那是**只算补遗一件**的预期。本派工因 (b) 必须附 fixture 与脚本，故实际条目数会**多于 65**。
+> **这是必要的增项，不是压缩违规**：Qoder 自身规则是「计数基线只增不减」「不得删除/合并/隐藏测试」。
+> 请在回执中**逐项列出新增成员的相对路径 + sha256 + 一句话作用**，并说明与 65 预期的差额构成。
+> 若你的 MANIFEST 生成器不便纳入脚本文件，可只登记 补遗 + fixture 两项（= 66），脚本随补遗附录给命令。
+
+6. 回执文件（append-only 新件，如 `receipts/V4_1_DELIVERY_RECEIPT_20261204.md`）须含：
+   - 新 zip 的 sha256
+   - MANIFEST 条目数 + 自校验结果（`shasum -a 256 -c MANIFEST.sha256` 全量 OK 数）
+   - 复算脚本 stdout 原文
+   - **未改动声明**：原 `receipts/C2_C3_C4_V4_RECEIPT.md`、`records/EVAL_RECORDS.jsonl`、80 条测试**逐字节未动**（给 sha 对照）
+
+═══════════════════════════════════════
+## 4. 禁止事项（红线）
+═══════════════════════════════════════
+1. **不得**修改 `receipts/C2_C3_C4_V4_RECEIPT.md` 任何字节（append-only）；
+2. **不得**修改 `records/EVAL_RECORDS.jsonl` 任何字节；
+3. **不得**删除/合并/改名任何既有测试（80 条基线只增不减；v4.1 测试数应仍为 80，本派工**不新增测试**）；
+4. **不得**把题对 fixture 混入评测输入路径；
+5. **不得**自行宣布 C2 CLOSED / FINAL_PASS —— 状态仍为 `REMEDIATION_IMPLEMENTED_PENDING_QODER_V4_1`，待审计方回灌 80/80 后由 Qoder 登记 FINAL 信任根；
+6. **不得**把 `PAIRS_FIXTURE_80.jsonl` 里的答案用于任何题面/评测产物；
+7. 措辞纪律：结论词只用「**结构夹具与记录完整性闭合，不含运行期篡改报警**」等**正面事实陈述**，**禁用**「阴性 / 失败 / 被证伪」。
+
+═══════════════════════════════════════
+## 5. 时间与优先级
+═══════════════════════════════════════
+这是当前**唯一**挡住 A2A-VEC C2 终审与 M4 开工的事项，优先级最高；Qoder 明确「两项 stdout 回灌即登记 FINAL 信任根，FINAL_PASS 生效，M4 可开」。
+请在完成上述 6 项交付后回执，**并把复算脚本 stdout 原文贴回**（审计方将独立复跑比对）。
+
+═══════════════════════════════════════
+## 附件 A｜审计方实测 stdout 原文（可复现，用于核对你跑出来的结果是否一致）
+═══════════════════════════════════════
+```
+$ cd /tmp/v4 && python3 - <<'PY'
+import json, re, collections
+rows=[json.loads(l) for l in open("records/EVAL_RECORDS.jsonl",encoding="utf-8") if l.strip()]
+hexre=re.compile(r"^[0-9a-f]{64}$")
+bad=[r.get("request_id") for r in rows if not hexre.match(str(r.get("pair_sha256","")))]
+print("总记录:",len(rows))
+print("sha 非 64 位小写 hex 的条数:",len(bad), bad[:5])
+c=collections.Counter(r.get("pair_sha256") for r in rows)
+dup=[(k,v) for k,v in c.items() if v>1]
+print("sha 唯一值数:",len(c),"| 重复 sha 组数:",len(dup), dup[:3])
+need=("question","reference_answer","domain","problem_class")
+have=collections.Counter()
+for r in rows:
+    for k in need:
+        if k in r: have[k]+=1
+print("四字段在 records 中的覆盖:",dict(have))
+print("→ 可离线重算 answer/question 的记录数:",sum(1 for r in rows if "question" in r and "reference_answer" in r))
+ep=json.load(open("evidence/C2_V4_TRACE.json",encoding="utf-8"))
+exsha=ep["example_pair_sha256"]
+hit=[r.get("request_id") for r in rows if r.get("pair_sha256")==exsha]
+print("example_pair 的 sha 在 records 中命中 request_id:",hit)
+PY
+总记录: 80
+sha 非 64 位小写 hex 的条数: 0 []
+sha 唯一值数: 80 | 重复 sha 组数: 0 []
+四字段在 records 中的覆盖: {'domain': 80, 'problem_class': 80}
+→ 可离线重算 answer/question 的记录数: 0
+example_pair 的 sha 在 records 中命中 request_id: []
+```

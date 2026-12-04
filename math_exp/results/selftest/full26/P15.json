@@ -1,0 +1,10 @@
+{
+ "id": "P15",
+ "group": "holdout",
+ "provable": true,
+ "statement_sha256": "77b7490ed0a5ab96092c8b32c274facbad22701860c6d3ea4c50273e89d8d5e9",
+ "signature_sha256": "a518829b23ff7ddd3f5be259a6bac60757034d1f1d388f5727c02292b31473f8",
+ "signature": "{α β γ : Type} (l : List α) (f : α → β) (g : β → γ) : List.map g (List.map f l) = List.map (g ∘ f) l",
+ "cache_stable": true,
+ "compiled": true
+}

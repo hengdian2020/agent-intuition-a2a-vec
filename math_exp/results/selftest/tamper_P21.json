@@ -1,0 +1,34 @@
+{
+ "problem": "P21",
+ "group": "boundary",
+ "provable": false,
+ "rc": 1,
+ "timeout": null,
+ "timed_out": false,
+ "elapsed_s": 11.74,
+ "signature_expected": "(a b : ℤ) : -a * b = a * b",
+ "signature_got": "(a b : ℤ) : -a * b = a * b",
+ "signature_match": true,
+ "axioms": [
+  "sorryAx"
+ ],
+ "axioms_parsed": true,
+ "axioms_ok": false,
+ "reasons": [
+  "counterexample type/axiom check failed"
+ ],
+ "stdout_tail": "/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/sub_P21_e23dig3v.lean:6:4: error: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  c - d ≥ 1\nwhere\n c := a * b\n d := -a * b\nP21.main (a b : ℤ) : -a * b = a * b\n'P21.main' depends on axioms: [sorryAx]",
+ "stderr_tail": "",
+ "counterexample": {
+  "ok": false,
+  "rc": 1,
+  "timeout": null,
+  "timed_out": false,
+  "elapsed_s": 2.723,
+  "axioms": [],
+  "sha256": "93002fba090fd77dd6496ad9a7fe1071a54899eb83242af6051c672fc1b55ade",
+  "negated_type": "¬ (∀ (a b : ℤ), -a * b = a * b)",
+  "stdout_tail": "  counterexample_main\nhas type\n  True\nbut is expected to have type\n  ¬∀ (a b : ℤ), -a * b = a * b\n'counterexample_main' does not depend on any axioms"
+ },
+ "status": "harness_error"
+}

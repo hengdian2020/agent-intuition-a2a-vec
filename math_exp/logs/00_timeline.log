@@ -1,0 +1,12 @@
+start 2026-12-02T02:52:49Z
+elan elan 4.5.0 (36ddaff58 2026-11-30)
+leanprover/lean4:v4.37.0-rc1
+150M	mathlib4
+clone done 2026-12-02T02:54:31Z
+toolchain done 2026-12-02T02:56:54Z
+3.6G	/Users/apple/.elan
+cache start 2026-12-02T02:57:00Z
+cache done 2026-12-02T02:59:17Z
+smoke done 2026-12-02T03:00:00Z
+7.3G	/Users/apple/Desktop/Agent????/math_exp/lean/mathlib4/.lake
+3.6G	/Users/apple/.elan

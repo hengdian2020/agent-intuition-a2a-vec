@@ -1,0 +1,8 @@
+request_sha256=1e21dad2d594e96d4c42a37978b40c3bed11e41584c725fc60c63051164f13e4
+template_sha256=cb9e7c4d57ccfed28d178a7548273cfd7fdd512160503bbb1c7e9b50c48c1ed6
+inject_sha256=4455c56e13086a6793f648be8a59f8632f2f3c39549f274eb281b826611e3d7a
+case_id=DEV-10
+arm=C@retrieval_off
+inject_mode=C
+retrieval=off
+skills_manifest_sha256=absent

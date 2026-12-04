@@ -1,0 +1,41 @@
+你是月报勾稽执行者。本题 case_id = DEV-10。
+输入为 input/summary.csv 与 input/detail.csv。
+可用工具：read_file(path) 读取工作目录内文件；write_file(path, content) 写入工作目录内文件。
+工作流程（必须执行）：
+1. 先用 read_file 读取 input/summary.csv 与 input/detail.csv，不得凭空猜数；
+2. 按下述 schema 算出结果，再用 write_file 写入 claim.json；
+3. 没有 write_file 落盘就等于没有交付，正文里的分析不算交付物。
+请输出 claim.json 到当前目录，严格包含七个字段：
+- case_id: string，固定为 DEV-10
+- rows_total: int，总表行数
+- rows_matched: int = rows_total − len(unmatched_keys)
+- max_diff: number，全科目 |总表−明细汇总| 最大值取绝对值，原值即可（容差 0.01）
+- unmatched_keys: string[]，差额严格 > 0.01 的 account_id（恰等于 0.01 算平），升序无重复
+- accounts: object，明细按 account_id 汇总后的金额（不是总表值）；**键集 = 明细科目全集**
+- diffs: object，逐科目 |总表−明细汇总|；**键集与 accounts 完全相同**
+金额接受 int / float / 纯数字串；拒绝 bool / null / NaN / Inf / 千分位逗号。
+无不平项时 unmatched_keys=[]、diffs 全为 0。
+只输出 claim.json，不要在正文写分析。
+# 路由表（唯一路由事实来源）
+
+> **硬预算**：条目 ≤ 30；单条触发特征 ≤ 40 字；本文件仅人类可编辑，Agent 只读。
+> 路由描述会进入上下文，因此它**本身就是提示词**——超预算等于变相膨胀全局提示。
+> 状态必须与 `skills/` 实际位置一致：`archive/` 里的文件不得仍出现在本表（复核时用主规范 §二 的两条 grep 核对）。
+> 优先级：数字小者先匹配；同一任务命中多条时取优先级最高者，其余不加载。
+
+| # | skill_id | 触发特征（≤40 字） | 优先级 | freq | 状态 |
+| :---: | :--- | :--- | :---: | :--- | :--- |
+| 1 | skill_001_monthly_close_recon | 多张财务/运营表需汇总勾稽、输出同比环比 | 10 | normal | probation |
+
+<!--
+新增条目流程：
+1. 先建 skills/probation/<skill_id>.md（模板一），再在本表加一行；
+2. 单条描述能用"任务输入特征"写清就不要用"任务意图"（意图不可判定）；
+3. 条目数达上限时，必须先退役一条（移出本表 + 移档），不得临时超限。
+-->
+
+**当前用量**：条目 1 / 30　|　`SYSTEM_PROMPT.md`：未建立（判据 12 待验，不得报 0/600）
+
+
+技能正文（若存在）位于工作目录下：skills/probation/skill_001_monthly_close_recon.md；不存在则按无规程处理。
+

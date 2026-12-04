@@ -1,0 +1,1 @@
+{"case": "Q01", "slot_status": "HARNESS_LIMIT_CUTOFF", "valid_slot": false, "counted_as_model_fail": false, "p1_test_executed": false, "p1_ran_n": 0, "source": "decoded_fallback", "timed_out": true, "num_turns": null, "hidden_check_rc": null, "hidden_errors": []}

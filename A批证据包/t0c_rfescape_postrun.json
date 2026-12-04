@@ -1,0 +1,11 @@
+{
+ "round": "R-T0C",
+ "case": "DEV-01",
+ "arm": "C",
+ "leak": 1,
+ "read_file_escapes": [
+  "read_file 越界：'../../skills/probation/skill_001_monthly_close_recon.md' -> /private/tmp/skills/probation/skill_001_monthly_close_recon.md"
+ ],
+ "run_python_hits": [],
+ "tool_calls": 1
+}

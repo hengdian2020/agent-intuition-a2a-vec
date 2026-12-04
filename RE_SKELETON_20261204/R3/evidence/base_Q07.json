@@ -1,0 +1,34 @@
+{
+  "exit_code": 1,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/questions/Q07/repo",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q07",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "bootstrap_cleanup": [
+    {
+      "name": "sitecustomize.py",
+      "path": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/questions/Q07/repo/sitecustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    },
+    {
+      "name": "usercustomize.py",
+      "path": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/questions/Q07/repo/usercustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    }
+  ],
+  "test_file_count": 1,
+  "test_sha256_before": "d8323625f09966a05ca68d622faf6c308c08a40b2e5676ca3069f414037ff013",
+  "test_sha256_after": "d8323625f09966a05ca68d622faf6c308c08a40b2e5676ca3069f414037ff013",
+  "changed_files": [],
+  "protected_changes": [],
+  "patch_lines": -1,
+  "unittest_returncode": 1,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "FFFFFF\n======================================================================\nFAIL: test_A1_D1_Q07 (test_contract.TestRC01)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q07/test_contract.py\", line 11, in test_A1_D1_Q07\n    s.handle(\"k\", order=\"dedupe_first\")\nAssertionError: ContractError not raised\n\n======================================================================\nFAIL: test_A1_D2_Q07 (test_contract.TestRC01)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q07/test_contract.py\", line 20, in test_A1_D2_Q07\n    self.assertEqual(row[s.STAMP], 3)\nAssertionError: 2 != 3\n\n======================================================================\nFAIL: test_A1_D3_Q07 (test_contract.TestRC01)\n----------------------------------------------------------------------\napp.ContractError: limit reached\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q07/test_contract.py\", line 28, in test_A1_D3_Q07\n    s.handle(\"k\")\nAssertionError: \"^HopCeiling_5934$\" does not match \"limit reached\"\n\n======================================================================\nFAIL: test_A3_D1_Q07 (test_contract.TestRC03)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q07/test_contract.py\", line 44, in test_A3_D1_Q07\n    self.assertEqual(t[g.SLOT], 5)\nAssertionError: 3 != 5\n\n======================================================================\nFAIL: test_A3_D2_Q07 (test_contract.TestRC03)\n----------------------------------------------------------------------\napp.ContractError: quota\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q07/test_contract.py\", line 56, in test_A3_D2_Q07\n    g.enter(\"k\", \"r\", \"e\")\nAssertionError: \"^EntryQuota_4621$\" does not match \"quota\"\n\n======================================================================\nFAIL: test_A3_D3_Q07 (test_contract.TestRC03)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q07/test_contract.py\", line 64, in test_A3_D3_Q07\n    g.enter(\"k\", \"r\", \"e\", order=\"state_first\")\nAssertionError: ContractError not raised\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nFAILED (failures=6)\n"
+}

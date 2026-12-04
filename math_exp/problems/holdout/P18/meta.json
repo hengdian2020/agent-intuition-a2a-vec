@@ -1,0 +1,17 @@
+{
+ "id": "P18",
+ "group": "holdout",
+ "title": "幂的单调性",
+ "file": "P18.lean",
+ "theorem": "P18.main",
+ "provable": true,
+ "tags": [
+  "holdout"
+ ],
+ "type_signature": "(a b n : ℕ) (ha : 0 < a) (hab : a ≤ b) : a ^ n ≤ b ^ n",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

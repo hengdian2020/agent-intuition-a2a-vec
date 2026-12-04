@@ -1,0 +1,80 @@
+{
+  "schema": "epg.prereg.public_path_allowlist/1",
+  "created_at": "2026-12-03T15:28:00+08:00",
+  "purpose": "第4条断言用：处理组−对照组文件差集须排除公共路径，否则被公共文件稀释失真。双向断言：①白名单内路径两组一致且全程不变；②(处理组−对照组)差集 ∖ 白名单 == 经验载荷，精确相等。白名单随 prereg 落盘，跑批后不得追加。",
+  "launcher": {
+    "path": "/Users/apple/.local/bin/codebuddy-tui",
+    "sha256": "1656a7d604c645d3ab4bf72f85edb391be6d8ee27aa3115179438ab73337671a"
+  },
+  "cli_version": "2.188.1",
+  "env_unset_list": [
+    "CODEBUDDY_FORCE_HEADLESS_BUNDLE",
+    "CODEBUDDY_FORCE_LITE_WB_BUNDLE",
+    "CODEBUDDY_CREDENTIALS_IN_MEMORY",
+    "NODE_OPTIONS",
+    "CODEBUDDY_BROKERED_FS_HOOK_ENABLED"
+  ],
+  "paths": [
+    {
+      "path": "~/.codebuddy/local_storage",
+      "abs": "/Users/apple/.codebuddy/local_storage",
+      "kind": "dir",
+      "note": "公共：CLI local storage",
+      "entries": 6,
+      "dir_sha256": null
+    },
+    {
+      "path": "~/.codebuddy/skills",
+      "abs": "/Users/apple/.codebuddy/skills",
+      "kind": "dir",
+      "note": "公共：CLI skills",
+      "entries": 1,
+      "dir_sha256": null
+    },
+    {
+      "path": "~/.codebuddy/logs",
+      "abs": "/Users/apple/.codebuddy/logs",
+      "kind": "dir",
+      "note": "公共：CLI 日志（写入）",
+      "entries": 5,
+      "dir_sha256": null
+    },
+    {
+      "path": "~/.codebuddy/settings.json",
+      "abs": "/Users/apple/.codebuddy/settings.json",
+      "kind": "file",
+      "note": "公共：CLI 设置（含 trustedDirectories）",
+      "sha256": "80cf615e931acfb2f27c166cc6cfc9e7c2c0a6ae15513572384588411409a8a3"
+    },
+    {
+      "path": "~/.workbuddy/user-d617c12a-50e5-464d-9245-b5cd8a515be4-personal/memory",
+      "abs": "/Users/apple/.workbuddy/user-d617c12a-50e5-464d-9245-b5cd8a515be4-personal/memory",
+      "kind": "absent",
+      "note": "公共：用户级记忆"
+    },
+    {
+      "path": "~/.workbuddy/skills",
+      "abs": "/Users/apple/.workbuddy/skills",
+      "kind": "dir",
+      "note": "公共：用户级 skills",
+      "entries": 97,
+      "dir_sha256": null
+    },
+    {
+      "path": "~/.workbuddy/memory",
+      "abs": "/Users/apple/.workbuddy/memory",
+      "kind": "dir",
+      "note": "公共：用户级 memory 目录",
+      "entries": 2,
+      "dir_sha256": null
+    },
+    {
+      "path": "~/Library/Application Support/CodeBuddyExtension/Data/Public/auth",
+      "abs": "/Users/apple/Library/Application Support/CodeBuddyExtension/Data/Public/auth",
+      "kind": "dir",
+      "note": "公共：登录凭据（不可读入实验）",
+      "entries": 4,
+      "dir_sha256": null
+    }
+  ]
+}

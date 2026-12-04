@@ -1,0 +1,1 @@
+{"case": "Q07", "slot_status": "ASSERT_FAIL", "valid_slot": true, "counted_as_model_fail": true, "p1_test_executed": true, "p1_ran_n": 2, "source": "tool_result_only", "timed_out": false, "hidden_check_rc": 1, "failure_kind": null, "elapsed_sec": 245.638, "recheck_of": "RETRY_Q07"}

@@ -1,0 +1,17 @@
+{
+ "id": "P02",
+ "group": "dev",
+ "title": "前 n 个自然数求和",
+ "file": "P02.lean",
+ "theorem": "P02.main",
+ "provable": true,
+ "tags": [
+  "dev"
+ ],
+ "type_signature": "(n : ℕ) : ∑ i ∈ Finset.range n, i = n * (n - 1) / 2",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

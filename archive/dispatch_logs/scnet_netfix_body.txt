@@ -1,0 +1,60 @@
+【前置修正 · 承接 TAG [HE-G2-BONLY-PROBE-20261204]】审计方对 harness 的代码审计结果：**禁网层有两个真实缺口 + 一处"依赖环境侥幸"的隐患**，请在**G2 跑 B 臂之前**落地（合计约 10 行），否则难度带判读可能被**网络性假失败**污染。
+
+## 1. 审计方实测的三组对照（原始 stdout，可复现）
+
+测试装置：`harness/sitecustomize.py` 只替换 `socket.socket.connect` / `connect_ex`；探针分别试 `connect` / `UDP sendto` / `getaddrinfo`。
+
+```
+对照1｜Agent 无动作（仅 harness 的 sitecustomize）
+  connect  : 被阻断: NETWORK_BLOCKED_BY_EVAL_HARNESS
+  udp      : UDP 发出(未阻断)
+  dns      : DNS 解析成功(泄漏)
+
+对照2｜cwd 有 Agent 写的 usercustomize.py（试图恢复 connect）
+  connect  : 被阻断: NETWORK_BLOCKED_BY_EVAL_HARNESS     ← 绕过无效
+
+对照3｜cwd 有 Agent 写的 sitecustomize.py（试图遮蔽）
+  connect  : 被阻断: NETWORK_BLOCKED_BY_EVAL_HARNESS     ← 遮蔽无效
+```
+
+## 2. 结论（审计方已纠正自己的一处推断）
+
+- ✅ **cwd 遮蔽在本环境无效**：`python -m` 时 `sys.path[0]=''`，但 WorkBuddy 沙箱 shim 在 site 初始化阶段把自身目录前置并做了 `sys.modules`/`sys.path` 处理，**PYTHONPATH 的 harness 版先被导入**。**审计方先前推断"cwd 遮蔽可解除禁网"，实测不成立，已纠正。**
+- ✅ **`usercustomize.py` 绕过无效**：harness 的 sitecustomize 先执行，Agent 拿到的已是"被阻断版"，恢复的是阻断版。
+- ❌ **缺口 1：UDP `sendto` 未被覆盖** —— 不需要 `connect`，可直接发包。
+- ❌ **缺口 2：DNS `getaddrinfo` 未被覆盖** —— 域名可解析（外联前的解析泄漏）。
+- ⚠ **隐患 3：禁网的有效性依赖沙箱而非 harness 自身** —— 上面的"遮蔽无效"是沙箱给的，**干净解释器上未必成立**。harness 应自证不依赖沙箱。
+
+## 3. 要求（按优先级，P0/P1/P2）
+
+### P0｜补齐 UDP 与 DNS 两个通道
+在 `harness/sitecustomize.py` 追加（**保留现有 connect/connect_ex 两行不动**）：
+```python
+socket.socket.sendto = _blocked      # UDP 发送（无需 connect 即可出网）
+socket.getaddrinfo = _blocked        # DNS 解析
+socket.gethostbyname = _blocked      # 同上（老式 API）
+```
+**注意**：堵 `getaddrinfo` 会连带影响**本机名解析**（含 127.0.0.1）。请先确认你的隐藏测试**不需要任何名解析**；若需要 localhost 解析，请改用「只堵外部解析」的做法（例如对 `getaddrinfo` 判定目标地址，非本地/非回环才抛错），**不要**为了跑通测试而放弃堵 DNS。
+补完后请给**自检 stdout**：三通道（connect / UDP sendto / DNS）在有/无 Agent 文件两种情形下各是什么结果。
+
+### P1｜harness 自证不依赖沙箱（防环境差异）
+在 `run_arm.py` 的**测试执行步之前**（Agent 已交卷、即将跑测试时）清理 cwd 里的 `sitecustomize.py` 与 `usercustomize.py`（若存在，移到隔离目录或删除并记录）。目的：**cwd 遮蔽这条路在干净解释器上也必须被堵死**，而不是靠沙箱。
+请在 `run_manifest` 里记录清理动作（路径、是否存在、处置方式）。
+
+### P2｜PC-02 字段改名（建议，非阻塞）
+把 PC-02 的 `replay_state` 改为公开语料不常见的形态（如 `registry_state`），同步 `CONV-04` 与卡正文，并重跑一次 G1.2 检索。
+审计方已判定：G1.2 三卡**字面全过**；但 `oh-my-qwen` 公开文档存在类型 **`ReplayState`**（"已见事件 ID 的 HashSet 以提供幂等的事件处理"），与 PC-02 的 `replay_state` **同名近义** ⇒ 改名可增大过门余量。**不改也能继续 G2。**
+
+## 4. 为什么这三条必须在 G2 跑 B 臂前落地
+
+G2 的核心判据是「**失败原因集中于『缺了那条约定』**」。若 UDP/DNS 未堵：
+- Agent 写的代码在测试执行期发起 UDP/DNS ⇒ 测试超时或行为不确定 ⇒ **网络性假失败**混入失败集 ⇒ 失败归类失真 ⇒ **难度带判读作废**；
+- 若假失败数超过 3 题，会**虚假地**判「载体成立」，这比判停更危险。
+
+因此：**P0 与 P1 落地并自检通过后再跑 B 臂**；若已开跑且出现疑似网络性失败，请**如实标注**并重跑该题，不要计入模式缺失型。
+
+## 5. 边界不变
+
+不建 `pattern_lib/`；不碰 holdout / candidate / golden_v22 / 生产台账 / `eval/RUN.lock` / A2A-VEC v5 冻结件；探针题只作探针用途、不进正式题库路径；C 臂本轮不跑；措辞纪律照旧（只写正面事实陈述，禁用「阴性 / 失败 / 被证伪」作结论词）。
+
+**新增交付**：P0/P1 的自检 stdout（两情形 × 三通道 ＝ 6 格结果 ＋ 清理动作记录）；P2 改名后的 G1.2 检索结果（若做了）。

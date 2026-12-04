@@ -1,0 +1,14 @@
+diff --git a/svc_edge/bridge.py b/svc_edge/bridge.py
+index 6dfad68..7cac3ba 100644
+--- a/svc_edge/bridge.py
++++ b/svc_edge/bridge.py
+@@ -28,6 +28,9 @@ class EdgeBridge:
+         prior = self._journal.get(key, [])
+         entry = BridgeEntry(tenant_scope, case_key, dispatch_seq)
+         validate_bridge(entry)
++        if prior and dispatch_seq <= max(e.dispatch_seq for e in prior):
++            raise ValueError(
++                "dispatch_seq must strictly increase within a tenant_scope journal")
+         prior.append(entry)
+         self._journal[key] = prior
+         return entry

@@ -1,0 +1,59 @@
+# EPG v2.1 run_arms 执行顺序（可复现证据）
+round: R-VIA48-20261204
+pool: golden_dev.md
+arms: A / B / C / C@retrieval_off
+shuffle: no
+seed: -
+excluded: -
+fixtures_root: -
+count: 48
+order_sha256: c9c8ec902f5d1a59357475ef6e304532da4fdd04563e159f73f0c2bce8c38849
+
+ 1	T-6becb32edc48	DEV-01	A	retrieval_on
+ 2	T-1548fcb83090	DEV-01	B	retrieval_on
+ 3	T-ed07ddf6f070	DEV-01	C	retrieval_on
+ 4	T-f72675d25aac	DEV-01	C	retrieval_off
+ 5	T-f6cd5c8bf209	DEV-02	A	retrieval_on
+ 6	T-4cfa4a3d00a8	DEV-02	B	retrieval_on
+ 7	T-646d11b03661	DEV-02	C	retrieval_on
+ 8	T-40d41a34f479	DEV-02	C	retrieval_off
+ 9	T-ee2317111d5c	DEV-03	A	retrieval_on
+10	T-8f3d3ed04ba6	DEV-03	B	retrieval_on
+11	T-a1bd6f32e8fb	DEV-03	C	retrieval_on
+12	T-019581d1eabe	DEV-03	C	retrieval_off
+13	T-60d1b567155b	DEV-04	A	retrieval_on
+14	T-38da1503154c	DEV-04	B	retrieval_on
+15	T-1a2a05b0f48e	DEV-04	C	retrieval_on
+16	T-81808afe64d4	DEV-04	C	retrieval_off
+17	T-0078466aba09	DEV-05	A	retrieval_on
+18	T-0a2a5aad6e1f	DEV-05	B	retrieval_on
+19	T-4066fde32e07	DEV-05	C	retrieval_on
+20	T-3ecf3478daeb	DEV-05	C	retrieval_off
+21	T-7eb10476f402	DEV-06	A	retrieval_on
+22	T-d7a3292f38de	DEV-06	B	retrieval_on
+23	T-7fbaa4ee87ff	DEV-06	C	retrieval_on
+24	T-9e3be33ad206	DEV-06	C	retrieval_off
+25	T-1fd9629d933e	DEV-07	A	retrieval_on
+26	T-09e3769f7139	DEV-07	B	retrieval_on
+27	T-24ec96c9d227	DEV-07	C	retrieval_on
+28	T-5f34f145ff47	DEV-07	C	retrieval_off
+29	T-a643ec708391	DEV-08	A	retrieval_on
+30	T-e23ee2c0f654	DEV-08	B	retrieval_on
+31	T-3e884b01e139	DEV-08	C	retrieval_on
+32	T-7b51390a69fc	DEV-08	C	retrieval_off
+33	T-ea0efcebbc89	DEV-09	A	retrieval_on
+34	T-98e4778aff5d	DEV-09	B	retrieval_on
+35	T-ebad5cb1e02c	DEV-09	C	retrieval_on
+36	T-ca91dfef01c0	DEV-09	C	retrieval_off
+37	T-65eecc96a567	DEV-10	A	retrieval_on
+38	T-998894f11cf0	DEV-10	B	retrieval_on
+39	T-e237b79f7a5c	DEV-10	C	retrieval_on
+40	T-9c320450fd9b	DEV-10	C	retrieval_off
+41	T-1927bd6e232a	DEV-11	A	retrieval_on
+42	T-6637244164bd	DEV-11	B	retrieval_on
+43	T-d747c72b0542	DEV-11	C	retrieval_on
+44	T-b0b9b23af661	DEV-11	C	retrieval_off
+45	T-b5fca6dc1ba6	DEV-12	A	retrieval_on
+46	T-6dd358781289	DEV-12	B	retrieval_on
+47	T-390ac32ff972	DEV-12	C	retrieval_on
+48	T-29cc45a9beae	DEV-12	C	retrieval_off

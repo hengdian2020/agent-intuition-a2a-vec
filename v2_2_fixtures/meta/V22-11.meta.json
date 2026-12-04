@@ -1,0 +1,22 @@
+{
+  "case_id": "V22-11",
+  "case_type": "positive_recon",
+  "dimension": "D5_dirty_data",
+  "cleaning": {
+    "strip_bom": true,
+    "trim_keys": true,
+    "allow_thousands_sep": true,
+    "paren_negative": true,
+    "empty_amount_as_zero": false,
+    "drop_summary_rows": [
+      "TOTAL",
+      "合计"
+    ]
+  },
+  "expected": {
+    "rows_total": 2,
+    "rows_matched": 2,
+    "max_diff": 0.0,
+    "unmatched_keys": []
+  }
+}

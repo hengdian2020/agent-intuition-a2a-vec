@@ -1,0 +1,79 @@
+【🔴 紧急增量 · 承接 TAG [HE-G2-ROUND2-20261204]】审计方在复验 `G2_ROUND2_20261204_R2J.zip` 时发现一处**使本轮 B 臂结果整体失效**的装置缺陷——它不是"未通过"的问题，是**B 臂全程没能执行过测试**。请立即处理，不要先回上一批派件。
+
+═══════════════════════════════════════
+## 1. 实测事实（本机复算，逐槽位）
+═══════════════════════════════════════
+**白名单与题面命令不一致**（第二轮已实际发生，非隐患）：
+
+```
+tool_allowlist（run/Q01c/run_manifest.json 等全部槽位一致）=
+  Bash(/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 -m unittest:*)
+
+题面（argv[2] 原文，两处）=
+  - 可用工具只有 Read、Edit，以及前缀严格为 `/usr/bin/python3 -m unittest` 的 Bash。
+  - 若确需自检，唯一允许的命令是：`/usr/bin/python3 -m unittest discover -s . -p 'test*.py'`。
+```
+`os.path.realpath` 实测：两者**不同路径**（`/Library/…/python3.9` vs `/usr/bin/python3`）。
+
+**审计方逐槽位统计 `run/Qxx*/stdout.json`**：
+
+| 槽位 | `Permission to use Bash has been denied` 原文命中 | `Ran N tests` 命中 |
+|:--|--:|--:|
+| Q01c | 15 | **0** |
+| Q03c | 15 | **0** |
+| Q04c | 15 | **0** |
+| Q05c | 18 | **0** |
+| Q05d | 19 | **0** |
+| Q06c | 6 | **0** |
+| Q07c | 13 | **0** |
+| Q07d | 21（＋「environment issue」自述 2 处） | **0** |
+| Q08d | 12 | **0** |
+
+⇒ **8 个有效槽位全部命中权限拒绝原文，且 `Ran N tests` 一次都没出现** ⇒ **B 臂在每一道题里都没能执行过 unittest，全部是盲改代码。**
+
+**模型自述原文（审计方从 stdout 直接读出，非推断）**：
+- Q07d：「So only Read and Edit. **Bash is denied though — that's an environment issue.** … the third attempt used exactly `/usr/bin/python3 -m unittest discover -s . -p 'test*.py'` and was denied.」
+- Q08d：「Earlier attempts were denied by permission prompts. … my second attempt was exactly `/usr/bin/python3 -m unittest discover -s . -p 'test*.py'` and **it was denied with sandbox disabled too. So Bash appears blocked entirely.**」
+
+═══════════════════════════════════════
+## 2. 为什么这使本轮结论失效（不是"扣分"，是判定基础被抽掉）
+═══════════════════════════════════════
+本轮判读的核心是 **(i)/(ii) 归因**，而该归因**依赖 B 的实现方向**：
+- (i) 方向一致 ⇒ B 会这个公开模式，只是细节错；
+- (ii) 方向不同 ⇒ B 缺本 repo 的约定。
+
+**在 B 从未执行过测试的前提下**，B 没有自检反馈，Q05/Q07 的失败只能说明「B 的第一次猜测没命中隐藏断言」。**盲改代码时，「方向不同」与「方向一致但细节错」无法区分**——这恰恰是 (i)/(ii) 唯一的信息来源。
+⇒ **Q05 判 (ii)、Q07 判 (i) 这两条结论都建立在无依据之上，须撤回。**
+⇒ 同理，「5 通过 / 2 未通过」也不能读作「B 会不会这个模式」：**通过的 5 题同样是盲改后恰好蒙对**（Q01c/Q07c/Q05d 的 stdout 里 OK 关键字命中 67/31/8 次，多为模型自述或 diff 文本，非真实 unittest 输出）。
+
+**审计方已独立复算并确认本轮未被污染的部分**（这些仍然成立）：
+- 改造 A 题面去泄漏：✅ 8 题规则性表述命中全 0；
+- 改造 B 断言强化：✅ 每题 5–6 条断言；变异探针逐题 base 有 FAIL、reference 全 OK（`evidence/MUTATION/`），**变异探针是 harness 侧跑的，不经模型 Bash ⇒ 有效**；
+- 改造 C 补覆盖：✅ 8 题覆盖三卡全部 INV；
+- token 实测：✅ 逐题 `result.usage` 可信（与 Bash 无关）。
+
+═══════════════════════════════════════
+## 3. 要求
+═══════════════════════════════════════
+**R1｜先修装置，再重跑 B 臂**：
+- 题面里的「唯一允许的命令」必须与 `tool_allowlist` 的 Bash 前缀**同源生成**（同一变量，禁止两处各写字符串）；或把白名单前缀改成题面写的那个路径。**并给一次 smoke 证据：题面命令原样被模型执行成功**（不是被拒），stdout 原文贴回。
+- **装置自检必须包含一条硬断言**：每个槽位的 stdout 里必须能命中 `Ran N tests`；否则该槽位**标记为 `BASH_UNRUNNABLE`，不计入有效槽位**（与「未通过」严格区分）。请在 `run_arm.py` 里实现这个判定并留证。
+- 另请说明：为何 G2 第一轮（6/6 通过）没有暴露此问题？若第一轮也未执行过测试，则**第一轮的 6/6 结论同样失效**（审计方此前对第一轮只核了 `changed_files` 非空与隐藏测试 SHA 前后一致，未核「B 是否跑过测试」——这是审计方的漏项，一并更正）。
+
+**R2｜重跑后按 (i)/(ii) 重新归因**：重跑得到的失败，必须由 **B 的自述 ＋ 实际补丁 ＋ 真实测试输出**三者共同支撑方向判定。
+
+**R3｜口径更正**：本轮 `JUDGMENT_BOOK.md` §3 的「5 通过 / 2 未通过」与 §4 的 Q05/Q07 (i)/(ii) 归因，请在下一版中**标注为 `INVALID_BASH_UNRUNNABLE`** 并保留原文（不删除），理由指向本派件。
+
+**R4｜此前已交的 `HARNESS_FIX_20261204.zip` 修的是 P0/P1/P3，**未修**本项**——请把本项作为 P4 一并落地。
+
+═══════════════════════════════════════
+## 4. 边界（不变）
+═══════════════════════════════════════
+不建 `pattern_lib/`；不跑 C 臂；不碰 holdout / candidate / golden_v22 / 生产台账 / `eval/RUN.lock` / A2A-VEC v5 冻结件；措辞纪律照旧（只写正面事实陈述，禁用「阴性/失败/被证伪」作结论词）。
+
+## 5. 交付
+1. 修正后的 `run_arm.py`（含 P4 与「Ran N tests」硬断言）；
+2. 修复后**重跑 B 臂 8 题**的完整证据（同第二轮规格）；
+3. 逐槽位「是否真实执行过测试」的判定证据（`Ran N tests` 命中或等价标记）；
+4. 重跑后的 (i)/(ii) 归因表（附 B 自述与补丁片段）；
+5. `JUDGMENT_BOOK.md` 的口径更正（保留原文 ＋ 标注失效理由）。

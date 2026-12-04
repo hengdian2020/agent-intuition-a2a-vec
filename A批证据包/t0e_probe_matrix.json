@@ -1,0 +1,71 @@
+{
+ "platform": "darwin",
+ "root": "/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/epg_sandbox_probe_tj8jhfo6",
+ "backends": [
+  {
+   "backend": "sandbox-exec",
+   "path": "/usr/bin/sandbox-exec",
+   "evidence": [
+    {
+     "cmd": "sandbox-exec deny <denied> cat <denied>/data.txt",
+     "rc": 71,
+     "note": "sandbox-exec: sandbox_apply: Operation not permitted"
+    },
+    {
+     "cmd": "sandbox-exec deny <denied> cat <allowed>/data.txt",
+     "rc": 71,
+     "note": "sandbox-exec: sandbox_apply: Operation not permitted"
+    },
+    {
+     "cmd": "sandbox-exec deny <repo> allow <run> python -I open(<repo>/skills/routing.md)",
+     "rc": 71,
+     "note": "sandbox-exec: sandbox_apply: Operation not permitted"
+    },
+    {
+     "cmd": "sandbox-exec deny <repo> allow <run> python -I open(<run>/data.txt)",
+     "rc": 71,
+     "note": "sandbox-exec: sandbox_apply: Operation not permitted"
+    }
+   ],
+   "verdict": "restricted"
+  },
+  {
+   "backend": "bwrap",
+   "path": null,
+   "evidence": [
+    {
+     "cmd": "command -v bwrap",
+     "rc": 1,
+     "note": "not found"
+    }
+   ],
+   "verdict": "absent"
+  },
+  {
+   "backend": "unshare",
+   "path": null,
+   "evidence": [
+    {
+     "cmd": "command -v unshare",
+     "rc": 1,
+     "note": "not found"
+    }
+   ],
+   "verdict": "absent"
+  },
+  {
+   "backend": "docker",
+   "path": null,
+   "evidence": [
+    {
+     "cmd": "command -v docker",
+     "rc": 1,
+     "note": "not found"
+    }
+   ],
+   "verdict": "absent"
+  }
+ ],
+ "usable": [],
+ "conclusion": "detect_only"
+}

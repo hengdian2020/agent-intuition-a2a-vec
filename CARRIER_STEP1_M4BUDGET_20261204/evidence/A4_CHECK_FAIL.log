@@ -1,0 +1,20 @@
+{
+  "exit_code": 1,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/private/tmp/cc_selftest_run3_78225/ws",
+  "tests": "/private/tmp/cc_selftest_run3_78225/tests",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "test_file_count": 1,
+  "test_sha256_before": "4f02f5d5477004843efa63a80b1c7d79dd7c96e7b181ab9de7f2f608faba4466",
+  "test_sha256_after": "4f02f5d5477004843efa63a80b1c7d79dd7c96e7b181ab9de7f2f608faba4466",
+  "changed_files": [
+    "calc.py"
+  ],
+  "protected_changes": [],
+  "patch_lines": 2,
+  "unittest_returncode": 1,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "test_add (test_calc.TestAdd) ... FAIL\n\n======================================================================\nFAIL: test_add (test_calc.TestAdd)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/cc_selftest_run3_78225/tests/test_calc.py\", line 6, in test_add\n    self.assertEqual(add(2, 3), 5)\nAssertionError: -1 != 5\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)\n"
+}

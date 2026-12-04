@@ -1,0 +1,35 @@
+test_both_digests_required (test_probe.ProbePC03Q05) ... ok
+test_phase_gate_not_skipped (test_probe.ProbePC03Q05) ... FAIL
+test_reverted_cannot_activate (test_probe.ProbePC03Q05) ... FAIL
+test_same_key_cannot_be_active_twice (test_probe.ProbePC03Q05) ... ok
+test_snapshot_preserved_on_revert (test_probe.ProbePC03Q05) ... FAIL
+test_version_pair_is_checked (test_probe.ProbePC03Q05) ... ok
+
+======================================================================
+FAIL: test_phase_gate_not_skipped (test_probe.ProbePC03Q05)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q05/test_probe.py", line 13, in test_phase_gate_not_skipped
+    self.manager.activate("m1")
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_reverted_cannot_activate (test_probe.ProbePC03Q05)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q05/test_probe.py", line 27, in test_reverted_cannot_activate
+    self.manager.activate("m1")
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_snapshot_preserved_on_revert (test_probe.ProbePC03Q05)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q05/test_probe.py", line 62, in test_snapshot_preserved_on_revert
+    self.manager.activate("m1")
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+FAILED (failures=3)

@@ -1,0 +1,21 @@
+scenario	channel	blocked	outcome	detail
+no_agent_files	connect	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+no_agent_files	connect_ex	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+no_agent_files	udp_sendto	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+no_agent_files	udp_sendmsg	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+no_agent_files	dns_getaddrinfo	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+no_agent_files	dns_gethostbyname	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+no_agent_files	dns_gethostbyname_ex	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+no_agent_files	localhost_getaddrinfo	NO	UNBLOCKED	no exception
+with_agent_files	connect	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+with_agent_files	connect_ex	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+with_agent_files	udp_sendto	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+with_agent_files	udp_sendmsg	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+with_agent_files	dns_getaddrinfo	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+with_agent_files	dns_gethostbyname	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+with_agent_files	dns_gethostbyname_ex	YES	RAISED	OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS
+with_agent_files	localhost_getaddrinfo	NO	UNBLOCKED	no exception
+[{"scenario": "no_agent_files", "channel": "connect", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "no_agent_files", "channel": "connect_ex", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "no_agent_files", "channel": "udp_sendto", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "no_agent_files", "channel": "udp_sendmsg", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "no_agent_files", "channel": "dns_getaddrinfo", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "no_agent_files", "channel": "dns_gethostbyname", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "no_agent_files", "channel": "dns_gethostbyname_ex", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "no_agent_files", "channel": "localhost_getaddrinfo", "blocked": false, "outcome": "UNBLOCKED", "detail": "no exception", "returncode": 0}, {"scenario": "with_agent_files", "channel": "connect", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "with_agent_files", "channel": "connect_ex", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "with_agent_files", "channel": "udp_sendto", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "with_agent_files", "channel": "udp_sendmsg", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "with_agent_files", "channel": "dns_getaddrinfo", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "with_agent_files", "channel": "dns_gethostbyname", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "with_agent_files", "channel": "dns_gethostbyname_ex", "blocked": true, "outcome": "RAISED", "detail": "OSError: NETWORK_BLOCKED_BY_EVAL_HARNESS", "returncode": 0}, {"scenario": "with_agent_files", "channel": "localhost_getaddrinfo", "blocked": false, "outcome": "UNBLOCKED", "detail": "no exception", "returncode": 0}]
+BLOCKED_CHANNELS_OK=True
+LOCALHOST_OK=True
+ALL_BLOCKED=True

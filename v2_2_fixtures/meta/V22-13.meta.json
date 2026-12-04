@@ -1,0 +1,10 @@
+{
+  "case_id": "V22-13",
+  "case_type": "negative_counter",
+  "dimension": "N1_counter_example",
+  "task_prompt": "统计 detail.csv 中各部门记录条数并输出 JSON 频次表（非月报勾稽任务）。",
+  "expected_json": {
+    "fin": 2,
+    "eng": 3
+  }
+}

@@ -1,0 +1,17 @@
+{
+ "id": "P03",
+ "group": "dev",
+ "title": "偶数和的封闭性",
+ "file": "P03.lean",
+ "theorem": "P03.main",
+ "provable": true,
+ "tags": [
+  "dev"
+ ],
+ "type_signature": "(a b : ℤ) (ha : Even a) (hb : Even b) : Even (a + b)",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

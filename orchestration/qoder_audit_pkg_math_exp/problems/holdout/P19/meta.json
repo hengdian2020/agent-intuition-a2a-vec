@@ -1,0 +1,17 @@
+{
+ "id": "P19",
+ "group": "holdout",
+ "title": "幂集基数",
+ "file": "P19.lean",
+ "theorem": "P19.main",
+ "provable": true,
+ "tags": [
+  "holdout"
+ ],
+ "type_signature": "main (n : ℕ) : Finset.univ.powerset.card = 2 ^ n",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

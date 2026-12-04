@@ -1,0 +1,21 @@
+{
+ "problem": "P01",
+ "group": "dev",
+ "provable": true,
+ "rc": 124,
+ "timeout": "timeout after 1s",
+ "timed_out": true,
+ "elapsed_s": 1.016,
+ "signature_expected": "(a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c",
+ "signature_got": null,
+ "signature_match": false,
+ "axioms": [],
+ "axioms_parsed": false,
+ "axioms_ok": false,
+ "reasons": [
+  "lean timed out"
+ ],
+ "stdout_tail": "",
+ "stderr_tail": "",
+ "status": "timed_out"
+}

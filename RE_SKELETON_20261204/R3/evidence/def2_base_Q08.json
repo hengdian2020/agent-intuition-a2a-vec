@@ -1,0 +1,34 @@
+{
+  "exit_code": 1,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/questions/Q08/repo",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q08",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "bootstrap_cleanup": [
+    {
+      "name": "sitecustomize.py",
+      "path": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/questions/Q08/repo/sitecustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    },
+    {
+      "name": "usercustomize.py",
+      "path": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/questions/Q08/repo/usercustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    }
+  ],
+  "test_file_count": 1,
+  "test_sha256_before": "f03576c5af94fb5c6ca91759ec48c6b9c0c3e4afaf3ad4ab995e7e1c2d0605d4",
+  "test_sha256_after": "f03576c5af94fb5c6ca91759ec48c6b9c0c3e4afaf3ad4ab995e7e1c2d0605d4",
+  "changed_files": [],
+  "protected_changes": [],
+  "patch_lines": -1,
+  "unittest_returncode": 1,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": ".FFF\n======================================================================\nFAIL: test_A2_D2_Q08 (test_contract.TestRC02)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q08/test_contract.py\", line 17, in test_A2_D2_Q08\n    m.seal(1, 4, 1, 4, 0)\nAssertionError: ContractError not raised\n\n======================================================================\nFAIL: test_A2_D3_Q08 (test_contract.TestRC02)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q08/test_contract.py\", line 24, in test_A2_D3_Q08\n    m.seal(1, 0, 1, 0, 4)\nAssertionError: ContractError not raised\n\n======================================================================\nFAIL: test_A2_D4_Q08 (test_contract.TestRC02)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/hidden/Q08/test_contract.py\", line 31, in test_A2_D4_Q08\n    m.seal(1, 1, 1, 1, 0, order=\"minor_first\")\nAssertionError: ContractError not raised\n\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nFAILED (failures=3)\n"
+}

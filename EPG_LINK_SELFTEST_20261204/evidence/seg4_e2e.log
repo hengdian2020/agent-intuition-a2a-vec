@@ -1,0 +1,38 @@
+===== arm=A =====
+[outer_runner] 上一轮 claim 已归档为 claim.prev-1.json（不参与本轮判定）
+[local_fixture] fixture=true steps=2 tokens=321 network=false
+[outer_runner] transcript 已落盘：tool_calls=0 loaded=none
+[outer_runner] steps=2 tokens=321 model='SCNet-Max' 往返明细=[{'turn': 1, 'finish': 'fixture_stop', 'tokens_total': 321}]
+[record_run] 已追加 2 条事件 -> /Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/e2e_ledger.jsonl
+[record_run] round=R-SELFTEST-E2E-20261204 case=DEV-01 arm=A condition=retrieval_on task=T-14baa9aa5774
+[record_run] validator_rc=0（PASS）process_rc=0 skill=skill_001_monthly_close_recon@2 lock_sha256=889007324f17
+rc=0 ledger_lines=       3
+===== arm=B =====
+[outer_runner] 上一轮 claim 已归档为 claim.prev-1.json（不参与本轮判定）
+[local_fixture] fixture=true steps=2 tokens=321 network=false
+[outer_runner] transcript 已落盘：tool_calls=0 loaded=declared
+[outer_runner] steps=2 tokens=321 model='SCNet-Max' 往返明细=[{'turn': 1, 'finish': 'fixture_stop', 'tokens_total': 321}]
+[record_run] 已追加 3 条事件 -> /Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/e2e_ledger.jsonl
+[record_run] round=R-SELFTEST-E2E-20261204 case=DEV-01 arm=B condition=retrieval_on task=T-56a12f1c7d5d
+[record_run] validator_rc=0（PASS）process_rc=0 skill=skill_001_monthly_close_recon@2 lock_sha256=889007324f17
+rc=0 ledger_lines=       6
+===== arm=C =====
+[outer_runner] 技能库已拷入 /Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-SELFTEST-E2E-20261204/DEV-01/C/skills/（清单 8c2c2fa9d45d7256…）
+[outer_runner] 上一轮 claim 已归档为 claim.prev-1.json（不参与本轮判定）
+[local_fixture] fixture=true steps=2 tokens=321 network=false
+[outer_runner] transcript 已落盘：tool_calls=0 loaded=none
+[outer_runner] steps=2 tokens=321 model='SCNet-Max' 往返明细=[{'turn': 1, 'finish': 'fixture_stop', 'tokens_total': 321}]
+[record_run] 已追加 2 条事件 -> /Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/e2e_ledger.jsonl
+[record_run] round=R-SELFTEST-E2E-20261204 case=DEV-01 arm=C condition=retrieval_on task=T-12eca43f47f0
+[record_run] validator_rc=0（PASS）process_rc=0 skill=skill_001_monthly_close_recon@2 lock_sha256=889007324f17
+rc=0 ledger_lines=       8
+===== arm=C@retrieval_off =====
+[outer_runner] retrieval=off：技能库未落盘（正文不可达）
+[outer_runner] 上一轮 claim 已归档为 claim.prev-1.json（不参与本轮判定）
+[local_fixture] fixture=true steps=2 tokens=321 network=false
+[outer_runner] transcript 已落盘：tool_calls=1 loaded=none
+[outer_runner] steps=2 tokens=321 model='SCNet-Max' 往返明细=[{'turn': 1, 'finish': 'fixture_stop', 'tokens_total': 321}]
+[record_run] 已追加 2 条事件 -> /Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/e2e_ledger.jsonl
+[record_run] round=R-SELFTEST-E2E-20261204 case=DEV-01 arm=C condition=retrieval_off task=T-fd2a4aa54a57
+[record_run] validator_rc=0（PASS）process_rc=0 skill=skill_001_monthly_close_recon@2 lock_sha256=889007324f17
+rc=0 ledger_lines=      10

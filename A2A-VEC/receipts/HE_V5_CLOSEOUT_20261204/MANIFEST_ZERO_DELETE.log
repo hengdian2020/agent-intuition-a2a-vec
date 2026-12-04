@@ -1,0 +1,12 @@
+=== Qoder-provided audit stdout (archived) ===
+$ awk '{print $2}' <v4.1 MANIFEST> | sort > /tmp/m41.txt ; awk '{print $2}' <v5 MANIFEST> | sort > /tmp/m5.txt
+  v4.1 条目 67 | v5 条目 86
+$ comm -23 /tmp/m41.txt /tmp/m5.txt
+  [空=零删除]
+
+=== local independent re-run ===
+v4.1_entries=      67
+v5_entries=      86
+$ comm -23 <(awk {print $2} v4.1/MANIFEST | sort) <(awk {print $2} v5/MANIFEST | sort)
+comm_rc=0
+[空=零删除]

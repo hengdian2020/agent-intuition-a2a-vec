@@ -1,0 +1,1 @@
+∑ i ∈ Finset.range 0, i = 1

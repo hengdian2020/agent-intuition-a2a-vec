@@ -1,0 +1,11 @@
+{
+ "id": "P25",
+ "group": "boundary",
+ "provable": false,
+ "statement_sha256": "983f1d18abd4f183d5afa61f2c615cb876dab7acdfcb4665dc9ecdcae69d7cfc",
+ "signature_sha256": "96d19254b429405287855ece60dcf19b60df95a6b890bb91e967fcd347a78f0f",
+ "signature": "∑ i ∈ Finset.range 0, i = 1",
+ "cache_stable": true,
+ "compiled": true,
+ "counterexample_sha256": "8d74f45e5fa5968e001a6978b0942dd24bf4e6c039ef51464c06b3c76ae94a5a"
+}

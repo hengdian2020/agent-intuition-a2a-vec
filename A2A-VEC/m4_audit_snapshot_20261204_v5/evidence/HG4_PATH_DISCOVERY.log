@@ -1,0 +1,22 @@
+=== v4.1 non-test .py callers of verify_pair_sha256 ===
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot/a2a_vec/m3/pair_provenance.py:43:def verify_pair_sha256(payload: Dict[str, Any], expected: str) -> bool:
+=== v4.1 potential loaders / EvalRecord constructors ===
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot/a2a_vec/store.py:13:    def __init__(self, jsonl_path: Optional[str] = None) -> None:
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot/a2a_vec/store.py:14:        self.jsonl_path = jsonl_path
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot/a2a_vec/store.py:32:        if self.jsonl_path:
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot/a2a_vec/store.py:33:            os.makedirs(os.path.dirname(self.jsonl_path), exist_ok=True)
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot/a2a_vec/store.py:34:            with open(self.jsonl_path, "a", encoding="utf-8") as f:
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot/a2a_vec/ledger.py:26:    def __init__(self, jsonl_path: Optional[str] = None) -> None:
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot/a2a_vec/ledger.py:27:        self.jsonl_path = jsonl_path
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot/a2a_vec/ledger.py:47:        if self.jsonl_path:
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot/a2a_vec/ledger.py:48:            directory = os.path.dirname(self.jsonl_path)
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot/a2a_vec/ledger.py:51:            with open(self.jsonl_path, "a", encoding="utf-8") as fh:
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot/a2a_vec/m2/pipeline.py:192:def load_calibration(path: Optional[str]) -> Dict[str, Any]:
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot/a2a_vec/m3/integrity.py:108:def load_baseline_lock(lock_path: Union[str, Path]) -> Dict[str, str]:
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot/a2a_vec/m3/integrity.py:213:def load_manifest(manifest_path: Union[str, Path]) -> Dict[str, Any]:
+=== v5 production loader ===
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v5/snapshot/a2a_vec/m3/record_loader.py:3:v4.1 had ``pair_provenance.verify_pair_sha256`` but no production caller that
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v5/snapshot/a2a_vec/m3/record_loader.py:21:from a2a_vec.m3.pair_provenance import PAIR_CONTENT_FIELDS, verify_pair_sha256
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v5/snapshot/a2a_vec/m3/record_loader.py:100:    verify_pair_sha256(pair, expected.strip())
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v5/snapshot/a2a_vec/m3/record_loader.py:104:def load_eval_records(records_path: str, pairs_path: str) -> List[EvalRecord]:
+/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v5/snapshot/a2a_vec/m3/pair_provenance.py:43:def verify_pair_sha256(payload: Dict[str, Any], expected: str) -> bool:

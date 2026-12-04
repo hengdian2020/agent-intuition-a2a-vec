@@ -1,0 +1,1 @@
+(n : ℕ) : ∑ i ∈ Finset.range n, i = n * (n - 1) / 2

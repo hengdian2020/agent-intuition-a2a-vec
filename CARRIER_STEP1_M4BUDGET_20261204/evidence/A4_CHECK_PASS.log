@@ -1,0 +1,18 @@
+{
+  "exit_code": 0,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/private/tmp/cc_selftest_run3_78225/ws",
+  "tests": "/private/tmp/cc_selftest_run3_78225/tests",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "test_file_count": 1,
+  "test_sha256_before": "4f02f5d5477004843efa63a80b1c7d79dd7c96e7b181ab9de7f2f608faba4466",
+  "test_sha256_after": "4f02f5d5477004843efa63a80b1c7d79dd7c96e7b181ab9de7f2f608faba4466",
+  "changed_files": [],
+  "protected_changes": [],
+  "patch_lines": 0,
+  "unittest_returncode": 0,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "test_add (test_calc.TestAdd) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n"
+}

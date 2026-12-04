@@ -1,0 +1,10 @@
+{
+ "id": "P05",
+ "group": "dev",
+ "provable": true,
+ "statement_sha256": "ca2f9048d68bc958f7bfe6739eaef75d7663868f0959ec28aa92890c7d94e82a",
+ "signature_sha256": "4985753b65af8f65a0b288409814676ee7992d2f6dba3a412a1b5fa9b79755b3",
+ "signature": "(p q : Polynomial ℤ) (hp : p ≠ 0) (hq : q ≠ 0) : (p * q).degree = p.degree + q.degree",
+ "cache_stable": true,
+ "compiled": true
+}

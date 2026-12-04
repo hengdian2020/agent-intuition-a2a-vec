@@ -1,0 +1,3 @@
+[run_arms] 拒绝执行：holdout 池必须显式 --pool-kind holdout（fail-closed）
+[run_arms] ⚠ 未给 --pool-kind，按文件名提示为 holdout（record_run 会显式记账）
+[provenance] 本日志由 run_arms.py sha256 = b27c633f8019d25f2c682a9f7706c952a157d26a789f7ebdfca887512eb16992 生成

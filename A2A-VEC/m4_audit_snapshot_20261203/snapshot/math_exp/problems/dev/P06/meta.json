@@ -1,0 +1,17 @@
+{
+ "id": "P06",
+ "group": "dev",
+ "title": "像与原像的包含关系",
+ "file": "P06.lean",
+ "theorem": "P06.main",
+ "provable": true,
+ "tags": [
+  "dev"
+ ],
+ "type_signature": "{α β : Type} (f : α → β) (s : Set β) : f '' f ⁻¹' s ⊆ s",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

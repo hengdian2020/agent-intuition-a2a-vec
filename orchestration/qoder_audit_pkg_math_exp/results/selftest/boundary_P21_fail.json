@@ -1,0 +1,6 @@
+{
+ "status": "harness_error",
+ "reasons": [
+  "reference compile failed rc=1 None\n/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/ref_P21_1vntra4u.lean:5:8: warning: declaration uses `sorry`\n/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/ref_P21_1vntra4u.lean:11:0: error: Unknown option `pp.width`\nP21.main (a b : ℤ) : -a * b = a * b\n/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/ref_P21_1vntra4u.lean:11:0: error: linter Mathlib.Linter.HashCommandLinter.hashCommandLinter✝ failed: Unknown option `pp.width`\n\n"
+ ]
+}

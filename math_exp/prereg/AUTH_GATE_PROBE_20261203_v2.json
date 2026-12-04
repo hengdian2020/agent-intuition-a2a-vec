@@ -1,0 +1,72 @@
+{
+  "schema": "math_exp.prereg.auth_gate.probe/1",
+  "probed_at": "2026-12-03T15:24:10+08:00",
+  "cli_version": "2.188.1",
+  "cli_path": "/Users/apple/.workbuddy/binaries/node/workspace/bin/codebuddy",
+  "auth_file": "~/Library/Application Support/CodeBuddyExtension/Data/Public/auth/Tencent-Cloud.coding-copilot.info",
+  "model_requested": "space-bunny",
+  "model_observed": "space-bunny",
+  "request_model_id": "space-bunny",
+  "request_model_name": "space-bunny",
+  "usage": {
+    "requests": 1,
+    "inputTokens": 23104,
+    "outputTokens": 5,
+    "totalTokens": 23109,
+    "inputTokensDetails": [
+      {
+        "cached_tokens": 23040
+      }
+    ],
+    "outputTokensDetails": [
+      {
+        "reasoning_tokens": 0
+      }
+    ]
+  },
+  "result_meta": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 2963,
+    "total_cost_usd": 0
+  },
+  "result_usage": {
+    "input_tokens": 23104,
+    "output_tokens": 5,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 23040,
+    "cache_creation": null,
+    "server_tool_use": null,
+    "service_tier": null
+  },
+  "assertions": {
+    "model_id_matches": true,
+    "usage_nonempty": true,
+    "usage_identity": true,
+    "has_cached_tokens": true,
+    "has_reasoning_tokens": true,
+    "exit_success": true
+  },
+  "launcher_sha256": "1656a7d604c645d3ab4bf72f85edb391be6d8ee27aa3115179438ab73337671a",
+  "probe_timestamp": "2026-12-03T15:24:10+08:00",
+  "probe_produced_by": "~/.local/bin/codebuddy-tui（固定启动脚本，非裸调）",
+  "env_unset_list": [
+    "CODEBUDDY_FORCE_HEADLESS_BUNDLE",
+    "CODEBUDDY_FORCE_LITE_WB_BUNDLE",
+    "CODEBUDDY_CREDENTIALS_IN_MEMORY",
+    "NODE_OPTIONS",
+    "CODEBUDDY_BROKERED_FS_HOOK_ENABLED"
+  ],
+  "pricing_note": "total_cost_usd=0 为订阅通道报价，非独立计价；成本判据以 usage 恒等式为主，cost 记 reported 值并标 pricing=subscription_reported，不得据此声称零成本实验。",
+  "batch_rule": "本探针仅证明 2026-12-03 当日通道可用；每批次跑批前须重跑 preflight 并重新落盘。",
+  "public_path_allowlist": "math_exp/prereg/PUBLIC_PATH_ALLOWLIST_20261203.json",
+  "conclusion_ceiling_addendum": "运行载体＝WorkBuddy 侧 codebuddy CLI 2.188.1 无头模式（经固定启动脚本，unset 注入 env）；模型标识以每题回显 requestModelId（space-bunny）为准，别名漂移条款适用；结论不外推至 WorkBuddy 应用会话或其他 CLI 版本。",
+  "supersedes_note": "本件替代 schema 前缀误用 epg.prereg.* 的首版探针；首版证据保留不改（EPG 实证纪律：证据不手改）。原文件 AUTH_GATE_PROBE_20261203.json（sha 6e0acccc…）仍在库，作为命名空间瑕疵留证。",
+  "auth_identity_external_ref": {
+    "source": "CLI 日志 ~/.codebuddy/logs/2026-12-03/Agent直觉培养__*.log",
+    "event": "auth_success: mercyhe",
+    "userId": "d617c12a-50e5-464d-9245-b5cd8a515be4",
+    "note": "登录身份由 CLI 日志外引，探针 JSON 本身不内嵌凭据字段。"
+  }
+}

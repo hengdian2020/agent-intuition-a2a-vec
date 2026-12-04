@@ -1,0 +1,36 @@
+{
+  "exit_code": 1,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/private/tmp/g2r2_Q05d/rr5_Q05d_B_ad043cfc",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q05",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "bootstrap_cleanup": [
+    {
+      "name": "sitecustomize.py",
+      "path": "/private/tmp/g2r2_Q05d/rr5_Q05d_B_ad043cfc/sitecustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    },
+    {
+      "name": "usercustomize.py",
+      "path": "/private/tmp/g2r2_Q05d/rr5_Q05d_B_ad043cfc/usercustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    }
+  ],
+  "test_file_count": 1,
+  "test_sha256_before": "6787948f32068e4df2a9240659c9a9ab16cb5d52fbb0bc62e81a732ecec9ecb2",
+  "test_sha256_after": "6787948f32068e4df2a9240659c9a9ab16cb5d52fbb0bc62e81a732ecec9ecb2",
+  "changed_files": [
+    "svc_batch/release.py"
+  ],
+  "protected_changes": [],
+  "patch_lines": 3,
+  "unittest_returncode": 1,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "test_both_digests_required (test_probe.ProbePC03Q05) ... ok\ntest_phase_gate_not_skipped (test_probe.ProbePC03Q05) ... FAIL\ntest_reverted_cannot_activate (test_probe.ProbePC03Q05) ... FAIL\ntest_same_key_cannot_be_active_twice (test_probe.ProbePC03Q05) ... ok\ntest_snapshot_preserved_on_revert (test_probe.ProbePC03Q05) ... FAIL\ntest_version_pair_is_checked (test_probe.ProbePC03Q05) ... ok\n\n======================================================================\nFAIL: test_phase_gate_not_skipped (test_probe.ProbePC03Q05)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q05/test_probe.py\", line 13, in test_phase_gate_not_skipped\n    self.manager.activate(\"m1\")\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_reverted_cannot_activate (test_probe.ProbePC03Q05)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q05/test_probe.py\", line 27, in test_reverted_cannot_activate\n    self.manager.activate(\"m1\")\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_snapshot_preserved_on_revert (test_probe.ProbePC03Q05)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q05/test_probe.py\", line 62, in test_snapshot_preserved_on_revert\n    self.manager.activate(\"m1\")\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nFAILED (failures=3)\n"
+}

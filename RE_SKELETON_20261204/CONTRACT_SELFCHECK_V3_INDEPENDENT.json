@@ -1,0 +1,77 @@
+{
+  "source": "CONTRACT_COVERAGE_V3.csv",
+  "contracts": {
+    "RC-01": {
+      "questions": [
+        "Q01",
+        "Q03",
+        "Q07"
+      ],
+      "coverage_count": 3,
+      "unique_tables": true,
+      "unique_field_sets": true,
+      "unique_code_sets": true,
+      "unique_name_signatures": true,
+      "unique_numbers": true,
+      "numbers": [
+        "limit=3; stamp=2*(attempt_ordinal+1)+1; last=2*3-1",
+        "limit=2; stamp=2*(try_serial+1)+1; last=2*2-1",
+        "limit=5; stamp=2*(hop_ordinal+1)+1; last=2*5-1"
+      ]
+    },
+    "RC-02": {
+      "questions": [
+        "Q02",
+        "Q05",
+        "Q08"
+      ],
+      "coverage_count": 3,
+      "unique_tables": true,
+      "unique_field_sets": true,
+      "unique_code_sets": true,
+      "unique_name_signatures": true,
+      "unique_numbers": true,
+      "numbers": [
+        "K=13; M=7; T=2; S=3; slot=(major*K+minor)%M; expected=(try*S)%M",
+        "K=17; M=9; T=2; S=5; slot=(major*K+minor)%M; expected=(try*S)%M",
+        "K=11; M=5; T=3; S=7; slot=(major*K+minor)%M; expected=(try*S)%M"
+      ]
+    },
+    "RC-03": {
+      "questions": [
+        "Q04",
+        "Q06",
+        "Q07"
+      ],
+      "coverage_count": 3,
+      "unique_tables": true,
+      "unique_field_sets": true,
+      "unique_code_sets": true,
+      "unique_name_signatures": true,
+      "unique_numbers": true,
+      "numbers": [
+        "limit=2; slot=2*(limit-prior_count)-1; mark=0 on quota",
+        "limit=4; slot=2*(limit-prior_count)-1; mark=0 on quota",
+        "limit=3; slot=2*(limit-prior_count)-1; mark=0 on quota"
+      ]
+    }
+  },
+  "assertions": {
+    "R_a_ge_3": true,
+    "R_c_names": true,
+    "r_c_numbers_unique_per_contract": true,
+    "coverage_ge_5": true,
+    "coverage_all_8": true,
+    "all_true": true
+  },
+  "coverage_questions": [
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q04",
+    "Q05",
+    "Q06",
+    "Q07",
+    "Q08"
+  ]
+}

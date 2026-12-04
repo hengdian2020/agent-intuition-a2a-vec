@@ -1,0 +1,16 @@
+=== A3 candidate card check (regenerated after receipt cleanup) ===
+--- files ---
+candidate_pattern_cards/PC-01_core_before_edge.md
+candidate_pattern_cards/PC-02_stable_opkey_replay.md
+candidate_pattern_cards/PC-03_manifest_freeze.md
+candidate_pattern_cards/README.md
+--- forbidden public-name scan ---
+FORBIDDEN_PUBLIC_NAMES_HITS=0
+--- required sections and counts ---
+candidate_pattern_cards/PC-01_core_before_edge.md: headings=8 steps=4 conv=CONV-01,CONV-02
+candidate_pattern_cards/PC-02_stable_opkey_replay.md: headings=8 steps=4 conv=CONV-04,CONV-05
+candidate_pattern_cards/PC-03_manifest_freeze.md: headings=8 steps=4 conv=CONV-03,CONV-06
+--- repo build/import ---
+COMPILE_RC=0
+IMPORT_OK
+IMPORT_RC=0

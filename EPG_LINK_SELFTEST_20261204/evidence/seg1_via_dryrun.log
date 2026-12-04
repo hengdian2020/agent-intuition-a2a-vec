@@ -1,0 +1,10 @@
+[run_arms] round=R-VIA-20261204 pool=golden_dev.md cases=1 arms=4 共 4 条记录
+[run_arms] 臂=A / B / C / C@retrieval_off
+[run_arms] 台账=/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/via_ledger.jsonl
+[run_arms] 模式=DRY-RUN（不写台账、不建目录）；目标=outer_runner（真实调模型）
+[run_arms] checker=check_recon.py claim=claim.json 顺序=固定（A B C C@retrieval_off） order_sha256=c07009b0d087c488 -> /Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/runs/R-VIA-20261204/ORDER.txt
+ 1. /Library/Developer/CommandLineTools/usr/bin/python3 /Users/apple/.sclaw/workspace/agent_sop/eval/validators/outer_runner.py --round R-VIA-20261204 --case DEV-01 --arm A --pool dev --class monthly_close --execute --ledger '/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/via_ledger.jsonl' --repo /Users/apple/.sclaw/workspace/agent_sop
+ 2. /Library/Developer/CommandLineTools/usr/bin/python3 /Users/apple/.sclaw/workspace/agent_sop/eval/validators/outer_runner.py --round R-VIA-20261204 --case DEV-01 --arm B --pool dev --class monthly_close --execute --ledger '/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/via_ledger.jsonl' --repo /Users/apple/.sclaw/workspace/agent_sop --inject-mode B
+ 3. /Library/Developer/CommandLineTools/usr/bin/python3 /Users/apple/.sclaw/workspace/agent_sop/eval/validators/outer_runner.py --round R-VIA-20261204 --case DEV-01 --arm C --pool dev --class monthly_close --execute --ledger '/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/via_ledger.jsonl' --repo /Users/apple/.sclaw/workspace/agent_sop --inject-mode C
+ 4. /Library/Developer/CommandLineTools/usr/bin/python3 /Users/apple/.sclaw/workspace/agent_sop/eval/validators/outer_runner.py --round R-VIA-20261204 --case DEV-01 --arm C@retrieval_off --pool dev --class monthly_close --execute --ledger '/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/via_ledger.jsonl' --repo /Users/apple/.sclaw/workspace/agent_sop --inject-mode C --retrieval off
+[run_arms] dry-run 结束：4 条命令，0 次写入。要真正记账请加 --i-know-this-writes-ledger（且 RUN.lock 必须已封板）

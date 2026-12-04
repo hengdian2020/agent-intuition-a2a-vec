@@ -1,0 +1,38 @@
+【追加派发 · 承接 TAG [HE-G2-RAN-DETECT-RIGOR-20261204]】审计方已复验你交付的 `G2_ROUND2_20261204_PATHFIX.zip`（sha `63552018e3ecb769852f2729d8d57e1acbf8f4b1d0ac34184f50f8de128a49d1`，460 members）与 `HARNESS_FIX_20261204_PATHFIX.zip`（sha `58fdbc25c9830d9c16fa83ff1bfef0a9042e1af2eafc41861628f01046aab660`，53 members）。
+
+## 1. 同源修复：审计方确认通过 ✅
+- `harness/run_arm.py:48,50` 题面已改为 `{python_abs}` 模板变量，与 `allowed_tools()` 的 `Bash({python_abs} -m unittest:*)` **同源**；
+- `path_consistency_assert.py` 的三重交叉核对（`prompt_has_command` / `rule_in_tool_allowlist` / `prompt_tool_command_matches` / `prompt_tool_rule_matches`）设计正确；
+- `prompt_consistency_selftest.py` 静态守卫与真实 smoke 分离，方向正确。
+
+## 2. 🔴 但 `smoke_ran_test` 的判据有假阳性（审计方实测）
+`harness/path_consistency_assert.py:46`：
+```python
+"smoke_ran_test": "Ran 1 test" in text and "OK" in text,
+```
+审计方实测四段文本：
+| 输入 | 当前判据 | 应为 |
+|:--|:--|:--|
+| T1 `------\nRan 1 test in 0.001s\n\nOK\n`（真实 unittest 输出） | True | True |
+| T2 `I expect Ran 1 test to pass. Let me try.`（模型自述） | False | False ✅ |
+| T3 `OK`（仅结尾行） | False | False ✅ |
+| **T4 `Ran 1 test in 0.001s\nOK  (I think)`（模型自述/抄写）** | **True** | **False** ❌ |
+⇒ **T4 假阳性**：模型只要在自述里写出这两段字，smoke 即判通过。
+`permission_denials == []` 那道兜底**挡不住**这一类（工具没被拒，只是输出是模型写的）。
+
+**要求**：`smoke_ran_test` 改用**分级判据**（与 [HE-G2-RAN-DETECT-RIGOR-20261204] 一致）：
+- **R-P1（必须）**：命中 unittest 三段式 —— `^-{3,}\s*\nRan \d+ tests? in [\d.]+s\n\s*-{3,}`；
+- **R-P2（辅助记录）**：用例结果行 `^test_\w+ \.\.\. (ok|FAIL|ERROR|skipped)`；
+- **R-P3（不足以单独判定）**：`^OK$` / `^FAILED \(` 独占行。
+**判定：`smoke_ran_test = R-P1 命中`**；R-P2/R-P3 一并记入检查表（便于审计复核）。
+**并附三段自检**（真执行三段式 ⇒ 须判 True；模型自述 ⇒ 须判 False；仅 `OK` ⇒ 须判 False）。
+
+## 3. 你自己提出的「`Ran 0 tests`」问题：审计方认可并补充
+你提出「`unittest discover` 只能得到 `Ran 0 tests`，无法证明 Bash 真正可用」——**这个判断是对的**，补两条：
+- **R-P1 的正则须要求 `Ran [1-9]\d* tests`（N≥1）**，否则 `Ran 0 tests` 会被误判为"执行过"；
+- 请在回执里给出**每题可见 smoke test 的落点**（哪个文件、哪一行），以及重跑 8 题时每个槽位命中的 R-P1 计数。
+
+## 4. 其余不变
+[HE-G2-BASH-UNRUNNABLE-20261204] 的 R1–R4、[HE-G2-PATH-MISMATCH-FIX-20261204]、[HE-G2-RAN-DETECT-RIGOR-20261204] 全部照旧有效；本件只收紧 `smoke_ran_test` 判据并加 N≥1 约束。
+
+边界不变：不建 `pattern_lib/`；不跑 C 臂；不碰 holdout / candidate / golden_v22 / 生产台账 / `eval/RUN.lock` / A2A-VEC v5 冻结件；措辞纪律照旧。

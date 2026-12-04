@@ -1,0 +1,10 @@
+{
+ "id": "P13",
+ "group": "holdout",
+ "provable": true,
+ "statement_sha256": "657e1ca9dc0264ea45d9b1ae9776d1115e86adbe5ee41421881e2f61841629c8",
+ "signature_sha256": "2b0342cb266924fe0ac5398c91b9fbba0056d636d89c4a844d6b84f7bb21a8b4",
+ "signature": "(p q : Polynomial ℤ) : (p + q).degree ≤ max p.degree q.degree",
+ "cache_stable": true,
+ "compiled": true
+}

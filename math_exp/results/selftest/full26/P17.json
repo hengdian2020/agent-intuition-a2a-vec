@@ -1,0 +1,10 @@
+{
+ "id": "P17",
+ "group": "holdout",
+ "provable": true,
+ "statement_sha256": "efc169b4f226facfdcebb742bb20405c18de2e7303b02452cf5bdf0fe88aa0e8",
+ "signature_sha256": "7f8ebebbcd74cb962512c50dea9d5465f2d4bdd217ba8bdbbbf3b6d5beab09c5",
+ "signature": "(a b c d n : ℕ) (h1 : a ≡ b [MOD n]) (h2 : c ≡ d [MOD n]) : a + c ≡ b + d [MOD n]",
+ "cache_stable": true,
+ "compiled": true
+}

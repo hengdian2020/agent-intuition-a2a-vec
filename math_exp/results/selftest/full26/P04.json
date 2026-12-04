@@ -1,0 +1,10 @@
+{
+ "id": "P04",
+ "group": "dev",
+ "provable": true,
+ "statement_sha256": "96b026f1f8566ae3464cf647a39576efd789757a3baad1dcbdf9a8f84801a642",
+ "signature_sha256": "4c77e1b91767c97704f60dcc6fdd179e73159422d939ce43535845e58977b735",
+ "signature": "(x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) : √x ≤ √y",
+ "cache_stable": true,
+ "compiled": true
+}

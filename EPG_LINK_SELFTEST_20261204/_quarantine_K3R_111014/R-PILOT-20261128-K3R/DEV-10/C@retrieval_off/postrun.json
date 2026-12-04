@@ -1,0 +1,19 @@
+{
+ "round": "R-PILOT-20261128-K3R",
+ "case": "DEV-10",
+ "arm": "C@retrieval_off",
+ "retrieval": "off",
+ "leak": 0,
+ "read_file_escapes": [],
+ "run_python_hits": [],
+ "tool_calls": 9,
+ "sandbox": "sandbox-exec",
+ "skills_dir_exists": false,
+ "manifest_match": "na",
+ "manifest_files_ok": "na",
+ "unexpected_files": [],
+ "meta_files": [],
+ "skills_variants": [],
+ "read_failures": 1,
+ "retrieval_off_effective": true
+}

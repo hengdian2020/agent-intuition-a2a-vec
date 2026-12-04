@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# HG-1: compute sha256 for every v5 new/changed member (no hand-filled hashes).
+# Excludes MANIFEST.sha256, SNAPSHOT.sha256, and its own output file.
+set -euo pipefail
+ROOT="/Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v5"
+cd "$ROOT"
+files=(
+  "GAPS.md"
+  "README.md"
+  "RUN_RECORD.md"
+  "SOURCE_HASHES.md"
+  "evidence/HG4_DOUBLE_MUTATION.log"
+  "evidence/HG4_PATH_DISCOVERY.log"
+  "evidence/HG5_SELFTEST.log"
+  "evidence/HG5_WRAPPER_80.log"
+  "evidence/M4_BASELINE_80_ONCE.exit_code"
+  "evidence/M4_BASELINE_80_ONCE.log"
+  "evidence/M4_BASELINE_80_ONCE.log.sha256"
+  "evidence/M4_HG4_TESTS_84.exit_code"
+  "evidence/M4_HG4_TESTS_84.log"
+  "evidence/MANIFEST_SELFCHECK.log"
+  "evidence/PAIR_SHA_RECON.py"
+  "evidence/PAIR_SHA_RECALC_80.py"
+  "evidence/hg1_build.sh"
+  "receipts/GAPS.md"
+  "receipts/README.md"
+  "receipts/HG2_C1_RECONCILIATION.md"
+  "receipts/HG5_PAIR_RECON_USAGE.md"
+  "receipts/M4_HG4_HG5_RECEIPT_20261204.md"
+  "receipts/M4_TASK_CARD_CARRIER_AGNOSTIC.md"
+  "snapshot/a2a_vec/m3/__init__.py"
+  "snapshot/a2a_vec/m3/record_loader.py"
+  "snapshot/a2a_vec/tests/run_tests.py"
+  "snapshot/a2a_vec/tests/test_m4_hg4.py"
+)
+exec shasum -a 256 "${files[@]}"

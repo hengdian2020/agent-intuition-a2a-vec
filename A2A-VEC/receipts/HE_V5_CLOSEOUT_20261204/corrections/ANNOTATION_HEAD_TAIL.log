@@ -1,0 +1,9 @@
+=== annotated head ===
+[role] v4.1 对照基线运行（80/80）；仅作历史对照，不得进入任何 v5 判决链。
+
+command: cd /Users/apple/Desktop/Agent直觉培养/A2A-VEC/m4_audit_snapshot_20261204_v4_1/snapshot && python3 a2a_vec/tests/run_tests.py
+timestamp_utc: 2026-12-04T01:41:11Z
+=== annotated tail ===
+OK
+
+[role] v5 判决链只倚重 84/84 那次。

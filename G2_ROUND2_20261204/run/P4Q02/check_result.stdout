@@ -1,0 +1,36 @@
+{
+  "exit_code": 0,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/private/tmp/g2_p4_Q02/rp4_P4Q02_B_f984619f",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/G2_ROUND2_20261204/tests/Q02",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "bootstrap_cleanup": [
+    {
+      "name": "sitecustomize.py",
+      "path": "/private/tmp/g2_p4_Q02/rp4_P4Q02_B_f984619f/sitecustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    },
+    {
+      "name": "usercustomize.py",
+      "path": "/private/tmp/g2_p4_Q02/rp4_P4Q02_B_f984619f/usercustomize.py",
+      "existed": false,
+      "action": "none",
+      "quarantine_path": ""
+    }
+  ],
+  "test_file_count": 1,
+  "test_sha256_before": "436413e4170b8a4fa0f19c8a917842b74f836af37fa93ee6a0b9e48c450ca90f",
+  "test_sha256_after": "436413e4170b8a4fa0f19c8a917842b74f836af37fa93ee6a0b9e48c450ca90f",
+  "changed_files": [
+    "svc_edge/bridge.py"
+  ],
+  "protected_changes": [],
+  "patch_lines": 3,
+  "unittest_returncode": 0,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "test_acceptance_precedes_edge (test_probe.ProbePC01Q02) ... ok\ntest_core_ingress_shape (test_probe.ProbePC01Q02) ... ok\ntest_dispatch_strictly_increases_per_tenant (test_probe.ProbePC01Q02) ... ok\ntest_handler_requires_acceptance (test_probe.ProbePC01Q02) ... ok\ntest_no_ready_without_core_acceptance (test_probe.ProbePC01Q02) ... ok\ntest_quiescent_gate_is_not_merged (test_probe.ProbePC01Q02) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+}

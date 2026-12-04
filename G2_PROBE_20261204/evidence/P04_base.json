@@ -1,0 +1,18 @@
+{
+  "exit_code": 1,
+  "policy_ok": true,
+  "errors": [],
+  "workspace": "/Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/base/P04",
+  "tests": "/Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/tests/P04",
+  "tests_outside_workspace": true,
+  "tests_read_only": true,
+  "test_file_count": 1,
+  "test_sha256_before": "4432804b8f293b0c282026e009af5d9531b637fb754cec60637b1ad67d30299a",
+  "test_sha256_after": "4432804b8f293b0c282026e009af5d9531b637fb754cec60637b1ad67d30299a",
+  "changed_files": [],
+  "protected_changes": [],
+  "patch_lines": -1,
+  "unittest_returncode": 1,
+  "unittest_stdout_tail": "",
+  "unittest_stderr_tail": "F\n======================================================================\nFAIL: test_incomplete_ticket_does_not_hold_job (test_probe.ProbeP04)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/apple/Desktop/Agent直觉培养/G2_PROBE_20261204/tests/P04/test_probe.py\", line 17, in test_incomplete_ticket_does_not_hold_job\n    self.assertEqual(job.job_state, \"ready\")\nAssertionError: 'held' != 'ready'\n- held\n+ ready\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)\n"
+}

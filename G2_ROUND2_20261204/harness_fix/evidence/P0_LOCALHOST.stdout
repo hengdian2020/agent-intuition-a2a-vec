@@ -1,0 +1,1 @@
+{"localhost_getaddrinfo": ["::1", 80, 0, 0], "localhost_gethostbyname": "127.0.0.1", "loopback_getaddrinfo": ["127.0.0.1", 80], "ok": true}

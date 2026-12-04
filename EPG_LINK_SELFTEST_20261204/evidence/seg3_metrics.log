@@ -1,0 +1,8 @@
+===== run1 log=/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/fixture_ledger.jsonl out=/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/metrics/run1 =====
+[eval] rounds=R-SEG2-20261204 n=1 verdict=PASS failed=无
+[eval] 产出：/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/metrics/run1/eval_report.json / /Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/metrics/run1/eval_report.md
+rc=0
+===== run2 log=/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/logs/fixture_ledger.jsonl out=/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/metrics/run2 =====
+[eval] rounds=R-SEG2-20261204 n=1 verdict=PASS failed=无
+[eval] 产出：/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/metrics/run2/eval_report.json / /Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204/metrics/run2/eval_report.md
+rc=0

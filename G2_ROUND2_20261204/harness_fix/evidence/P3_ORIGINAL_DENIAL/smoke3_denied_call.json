@@ -1,0 +1,27 @@
+{
+  "tool_uses": [
+    {
+      "type": "tool_use",
+      "id": "call_01a23f2085d77239916ab91b",
+      "name": "Edit",
+      "input": {
+        "file_path": "/private/tmp/cb_smoke3.wWcrgl/README.md",
+        "new_string": "new",
+        "old_string": "old"
+      }
+    }
+  ],
+  "tool_results": [
+    {
+      "type": "tool_result",
+      "tool_use_id": "call_01a23f2085d77239916ab91b",
+      "content": [
+        {
+          "type": "text",
+          "text": "Error: Permission to use Edit has been denied because this tool requires approval but permission prompts are not available in non-interactive mode. IMPORTANT: You *may* try to reach the same goal with other tools that would naturally fit it, but you *should not* get around this denial in malicious ways. Any workaround has to be reasonable and must respect the intent behind the denial. If this capability is truly required to complete the user's request, STOP, explain to the user what you were trying to do and why you need this permission, and let the user decide how to proceed. To allow this tool, the user can either: (1) re-run with codebuddy -p -y \"<prompt>\" or codebuddy -p --permission-mode bypassPermissions \"<prompt>\" to bypass all permission checks, or (2) add \"Edit\" to the \"permissions.allow\" list in settings to permanently allow this tool."
+        }
+      ],
+      "is_error": true
+    }
+  ]
+}

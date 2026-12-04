@@ -1,0 +1,17 @@
+{
+ "id": "P16",
+ "group": "holdout",
+ "title": "gcd 整除左元",
+ "file": "P16.lean",
+ "theorem": "P16.main",
+ "provable": true,
+ "tags": [
+  "holdout"
+ ],
+ "type_signature": "main (a b : ℕ) : a.gcd b ∣ a",
+ "budget": {
+  "wall_seconds": 900,
+  "tokens": 30000,
+  "turns": 20
+ }
+}

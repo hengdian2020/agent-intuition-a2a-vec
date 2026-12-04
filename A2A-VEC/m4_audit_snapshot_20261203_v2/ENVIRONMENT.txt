@@ -1,0 +1,7 @@
+snapshot_id: m4_audit_snapshot_20261203_v2
+created_at: 2026-12-03 (Asia/Shanghai)
+python: 3.9.6
+stdlib_only: true
+os: macOS (darwin)
+canonical_cwd: <snapshot>/snapshot
+canonical_command: python3 a2a_vec/tests/run_tests.py

@@ -1,0 +1,20 @@
+{
+  "case_id": "V22-10",
+  "case_type": "positive_recon",
+  "dimension": "D4_tolerance_exempt",
+  "tolerance": {
+    "default": 0.01,
+    "exempt_accounts": {
+      "6603": 0.05
+    }
+  },
+  "expected": {
+    "rows_total": 4,
+    "rows_matched": 2,
+    "max_diff": 18.0,
+    "unmatched_keys": [
+      "1122",
+      "2221"
+    ]
+  }
+}

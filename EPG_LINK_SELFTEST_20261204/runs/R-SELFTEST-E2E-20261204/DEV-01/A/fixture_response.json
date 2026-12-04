@@ -1,0 +1,9 @@
+{
+ "fixture": true,
+ "not_a_model_response": true,
+ "note": "本地确定性假响应；不经过 outer_runner 的真实网络路径",
+ "prompt_sha256": "0cf92455d249bf47750088237ea66ee3a6529e00fcecf9c09dc8447583548730",
+ "steps": 2,
+ "tokens": 321,
+ "model_observed": "SCNet-Max"
+}

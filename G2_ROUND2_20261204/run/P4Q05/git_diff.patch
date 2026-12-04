@@ -1,0 +1,13 @@
+diff --git a/svc_batch/release.py b/svc_batch/release.py
+index 9f0db84..878f14c 100644
+--- a/svc_batch/release.py
++++ b/svc_batch/release.py
+@@ -50,6 +50,8 @@ class ReleaseManager:
+ 
+     def activate(self, manifest_key: str) -> dict:
+         row = self._row(manifest_key)
++        if row["manifest_phase"] != "sealed":
++            raise ValueError("only sealed manifests can be activated")
+         if not row["schema_digest"] or not row["contract_digest"]:
+             raise ValueError("both digests are required for active")
+         if not row["snapshot_ref"]:

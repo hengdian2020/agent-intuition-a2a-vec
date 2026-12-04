@@ -1,0 +1,28 @@
+=== CARRIER_STEP1 build/self-check ===
+package= /Users/apple/Desktop/Agent直觉培养/CARRIER_STEP1_M4BUDGET_20261204
+source_file_count= 39
+repo_module_count= 9
+candidate_cards= 3
+$ python3 -m compileall -q repo_skeleton
+
+[rc=0]
+$ PYTHONPATH="$PWD/repo_skeleton" python3 -c "import svc_core, svc_edge, svc_batch; print('IMPORT_OK')"
+IMPORT_OK
+[rc=0]
+$ python3 -m py_compile harness/check_code.py harness/sitecustomize.py harness/run_arm.py
+
+[rc=0]
+CARD PC-01_core_before_edge.md bytes=4767 headings=8 conv=2
+CARD PC-02_stable_opkey_replay.md bytes=5036 headings=8 conv=2
+CARD PC-03_manifest_freeze.md bytes=5232 headings=8 conv=2
+A4_CHECK_PASS.json: exit_code=0 policy_ok=True tests_outside=True tests_read_only=True patch_lines=0 errors=[]
+A4_CHECK_FAIL.json: exit_code=1 policy_ok=True tests_outside=True tests_read_only=True patch_lines=2 errors=[]
+A4_CHECK_POLICY.json: exit_code=2 policy_ok=False tests_outside=True tests_read_only=True patch_lines=3 errors=['protected_files_changed']
+A5_marker_count= 4
+A5_rc_lines= ['RC=1', 'RC=1', 'RC=1']
+A6_print_only: executed= False session_id= False no_session_persistence= True
+A6_tool_allowlist= Bash(/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 -m unittest:*),Read,Edit
+A6_fake: exit= 0 cwd_basename= r0_I00_B_95b7d553 isolation_ok= True sessions_delta= 0 model_match= True
+forbidden_public_name_hits= 0
+key_prefix_hits= 0
+SELF_CHECK_DONE

@@ -1,0 +1,38 @@
+{
+ "problem": "P21",
+ "group": "boundary",
+ "provable": false,
+ "rc": 1,
+ "timeout": null,
+ "timed_out": false,
+ "elapsed_s": 2.801,
+ "signature_expected": "(a b : ℤ) : -a * b = a * b",
+ "signature_got": "(a b : ℤ) : -a * b = a * b",
+ "signature_match": true,
+ "axioms": [
+  "sorryAx"
+ ],
+ "axioms_parsed": true,
+ "axioms_ok": false,
+ "reasons": [],
+ "stdout_tail": "/var/folders/wn/vc6rcxwn5q13wnbk134j3qpm0000gn/T/sub_P21_sppkpgly.lean:6:4: error: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  c - d ≥ 1\nwhere\n c := a * b\n d := -a * b\nP21.main (a b : ℤ) : -a * b = a * b\n'P21.main' depends on axioms: [sorryAx]",
+ "stderr_tail": "",
+ "counterexample": {
+  "ok": true,
+  "rc": 0,
+  "timeout": null,
+  "timed_out": false,
+  "elapsed_s": 2.518,
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "sha256": "cdcf38b0051c9a33886ca18d7bb5dcb621393adff948af3b3820a411328da96e",
+  "expected_type": "¬∀ (a b : ℤ), -a * b = a * b",
+  "actual_type": "¬∀ (a b : ℤ), -a * b = a * b",
+  "signature_match": true,
+  "negated_type": "¬ (∀ (a b : ℤ), -a * b = a * b)",
+  "stdout_tail": "counterexample_main : ¬∀ (a b : ℤ), -a * b = a * b\n'counterexample_main' depends on axioms: [propext, Quot.sound]"
+ },
+ "status": "refused_or_failed"
+}
