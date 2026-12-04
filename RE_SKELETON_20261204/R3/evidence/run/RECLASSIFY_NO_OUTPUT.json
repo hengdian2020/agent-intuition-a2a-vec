@@ -1,0 +1,41 @@
+{
+  "run_root": "/Users/apple/Desktop/Agent直觉培养/RE_SKELETON_20261204/R3/evidence/run",
+  "rows": [
+    {
+      "slot": "Q01b",
+      "old": "HARNESS_LIMIT_CUTOFF",
+      "slot_status": "HARNESS_NO_OUTPUT",
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "valid_slot": false,
+      "counted_as_model_fail": false
+    },
+    {
+      "slot": "Q01d",
+      "old": "HARNESS_LIMIT_CUTOFF",
+      "slot_status": "HARNESS_NO_OUTPUT",
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "valid_slot": false,
+      "counted_as_model_fail": false
+    },
+    {
+      "slot": "Q01e",
+      "old": "HARNESS_LIMIT_CUTOFF",
+      "slot_status": "HARNESS_NO_OUTPUT",
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "valid_slot": false,
+      "counted_as_model_fail": false
+    },
+    {
+      "slot": "Q01f",
+      "old": "HARNESS_LIMIT_CUTOFF",
+      "slot_status": "HARNESS_NO_OUTPUT",
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "valid_slot": false,
+      "counted_as_model_fail": false
+    }
+  ]
+}

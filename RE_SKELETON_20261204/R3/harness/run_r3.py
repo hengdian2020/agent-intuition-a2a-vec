@@ -17,6 +17,38 @@ PYTHON_ABS = "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.fra
 CODEBUDDY = "/Users/apple/.local/bin/codebuddy"
 
 
+def _file_bytes(path: Path) -> int:
+    try:
+        return path.stat().st_size
+    except OSError:
+        return 0
+
+
+def _slot_bytes(manifest: dict, out: Path) -> tuple[int, int]:
+    """Read fact fields; for legacy manifests fall back to the stream files."""
+    sb = manifest.get("stdout_bytes")
+    eb = manifest.get("stderr_bytes")
+    if not isinstance(sb, int) or isinstance(sb, bool):
+        sb = _file_bytes(out / "stdout.stream")
+    if not isinstance(eb, int) or isinstance(eb, bool):
+        eb = _file_bytes(out / "stderr.stream")
+    return sb, eb
+
+
+def _classify_slot(*, stdout_bytes: int, stderr_bytes: int, timed_out: bool,
+                   num_turns, max_turns: int, p1: bool, source: str):
+    """Five mutually exclusive states; zero output is checked before cutoff."""
+    if stdout_bytes == 0 and stderr_bytes == 0:
+        return "HARNESS_NO_OUTPUT", False, False, None
+    if timed_out:
+        return "HARNESS_LIMIT_CUTOFF", False, False, None
+    if isinstance(num_turns, int) and num_turns >= max_turns:
+        return "HARNESS_LIMIT_CUTOFF", False, False, None
+    if not p1 or source != "tool_result_only":
+        return "BASH_UNRUNNABLE", False, False, None
+    return None, None, None, "run_hidden"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--case", required=True)
@@ -69,21 +101,19 @@ def main() -> int:
     p1 = bool(manifest.get("p1_test_executed"))
     source = manifest.get("source")
 
+    stdout_bytes, stderr_bytes = _slot_bytes(manifest, out)
     hidden = None
     check_rc = None
-    if timed_out:
-        slot_status = "HARNESS_LIMIT_CUTOFF"
-        valid_slot = False
-        model_fail = False
-    elif isinstance(num_turns, int) and num_turns >= args.max_turns:
-        slot_status = "HARNESS_LIMIT_CUTOFF"
-        valid_slot = False
-        model_fail = False
-    elif not p1 or source != "tool_result_only":
-        slot_status = "BASH_UNRUNNABLE"
-        valid_slot = False
-        model_fail = False
-    else:
+    slot_status, valid_slot, model_fail, action = _classify_slot(
+        stdout_bytes=stdout_bytes,
+        stderr_bytes=stderr_bytes,
+        timed_out=timed_out,
+        num_turns=num_turns,
+        max_turns=args.max_turns,
+        p1=p1,
+        source=source,
+    )
+    if action == "run_hidden":
         check_json = out / "hidden_check.json"
         check_cmd = [
             sys.executable, str(CHECK_CODE),
@@ -114,6 +144,9 @@ def main() -> int:
         "valid_slot": valid_slot,
         "counted_as_model_fail": model_fail,
         "pass": slot_status == "EXECUTED",
+        "stdout_bytes": stdout_bytes,
+        "stderr_bytes": stderr_bytes,
+        "partial_output_bytes": stdout_bytes + stderr_bytes,
         "hidden_check_rc": check_rc,
         "hidden_check": hidden,
         "runner_returncode": proc.returncode,
@@ -128,6 +161,12 @@ def main() -> int:
         "p1_test_executed": p1,
         "p1_ran_n": manifest.get("p1_ran_n"),
         "source": source,
+        "stdout_bytes": stdout_bytes,
+        "stderr_bytes": stderr_bytes,
+        "partial_output_bytes": stdout_bytes + stderr_bytes,
+        "status_family": ("device_limited" if slot_status in
+                          ("HARNESS_LIMIT_CUTOFF", "HARNESS_NO_OUTPUT")
+                          else "harness_or_model"),
         "timed_out": timed_out,
         "num_turns": num_turns,
         "hidden_check_rc": check_rc,
@@ -135,7 +174,11 @@ def main() -> int:
         "failure_kind": manifest.get("failure_kind"),
         "elapsed_sec": manifest.get("elapsed_sec"),
     }, ensure_ascii=False))
-    return 0 if slot_status in ("EXECUTED", "ASSERT_FAIL", "HARNESS_LIMIT_CUTOFF") else 1
+    # HARNESS_NO_OUTPUT is a device-level condition, like CUTOFF; it must not
+    # abort a batch, so it shares the non-model-failure rc=0 policy.
+    return 0 if slot_status in (
+        "EXECUTED", "ASSERT_FAIL", "HARNESS_LIMIT_CUTOFF", "HARNESS_NO_OUTPUT"
+    ) else 1
 
 
 if __name__ == "__main__":

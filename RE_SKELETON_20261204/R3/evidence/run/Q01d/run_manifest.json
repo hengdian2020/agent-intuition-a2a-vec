@@ -137,11 +137,18 @@
   "p3_failed_line": false,
   "permission_denial_count": 0,
   "bash_unrunnable": true,
-  "slot_status": "HARNESS_LIMIT_CUTOFF",
+  "slot_status": "HARNESS_NO_OUTPUT",
   "valid_slot": false,
   "counted_as_model_fail": false,
   "pass": false,
   "hidden_check_rc": null,
   "hidden_check": null,
-  "runner_returncode": 2
+  "runner_returncode": 2,
+  "stdout_bytes": 0,
+  "stderr_bytes": 0,
+  "partial_output_bytes": 0,
+  "status_family": "device_limited",
+  "reclassified_from": "HARNESS_LIMIT_CUTOFF",
+  "reclassified_at": "2026-12-04T11:51:48.101162+00:00",
+  "reclassify_reason": "zero-byte stdout.stream and stderr.stream"
 }
