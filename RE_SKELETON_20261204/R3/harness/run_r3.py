@@ -88,9 +88,15 @@ def main() -> int:
     ap.add_argument("--round", default="G2R3")
     ap.add_argument("--arm", default="B")
     ap.add_argument("--work-root", required=True, type=Path)
-    ap.add_argument("--timeout", type=int, default=895)
-    ap.add_argument("--max-turns", type=int, default=173)
+    ap.add_argument("--timeout", type=int, default=300)
+    ap.add_argument("--max-turns", type=int, default=32)
+    ap.add_argument("--calibration", choices=("main", "q07-long-tail"), default=None,
+                    help="explicit calibration profile; default remains 300s/32 turns")
     args = ap.parse_args()
+    if args.calibration == "main":
+        args.timeout, args.max_turns = 320, 24
+    elif args.calibration == "q07-long-tail":
+        args.timeout, args.max_turns = 900, 200
 
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -112,6 +118,8 @@ def main() -> int:
         "--timeout", str(args.timeout),
         "--max-turns", str(args.max_turns),
     ]
+    # The calibration choice is an explicit per-invocation opt-in; it is
+    # recorded by run_arm through the actual timeout_sec/max_turns fields.
     child_env = dict(os.environ)
     child_env["R3_SKIP_GIT"] = "1"
     proc = subprocess.run(cmd, text=True, capture_output=True, check=False, env=child_env)
@@ -204,6 +212,7 @@ def main() -> int:
         "failure_kind": manifest.get("failure_kind"),
         "elapsed_sec": manifest.get("elapsed_sec"),
         "status_counts": status_counts,
+        "calibration": args.calibration,
     }, ensure_ascii=False))
     # HARNESS_NO_OUTPUT is a device-level condition, like CUTOFF; it must not
     # abort a batch, so it shares the non-model-failure rc=0 policy.

@@ -444,8 +444,8 @@ def main() -> int:
     parser.add_argument("--codebuddy", default=shutil.which("codebuddy") or "codebuddy")
     parser.add_argument("--python", default=sys.executable)
     parser.add_argument("--model", default="space-bunny")
-    parser.add_argument("--timeout", type=int, default=895)
-    parser.add_argument("--max-turns", type=int, default=173)
+    parser.add_argument("--timeout", type=int, default=300)
+    parser.add_argument("--max-turns", type=int, default=24)
     parser.add_argument("--print-only", action="store_true",
                         help="print the exact command/manifest and do not call the model")
     args = parser.parse_args()
