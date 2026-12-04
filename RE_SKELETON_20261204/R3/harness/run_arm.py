@@ -483,6 +483,10 @@ def main() -> int:
         "disallowed_tools": ["WebFetch", "WebSearch"],
         "permission_mode": "dontAsk",
         "max_turns": args.max_turns,
+        "timeout_sec": args.timeout,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0,
+        "partial_output_bytes": 0,
         "permission_settings_used": False,
         "setting_sources": "default",
         "cwd_policy": "unique basename = r<round>_<case>_<arm>_<sha256[:8]>",
@@ -592,12 +596,17 @@ def main() -> int:
     ran_tests = bool(detect["p1_test_executed"])
     ran_matches = [str(detect["p1_ran_n"])] if ran_tests else []
     permission_denials = len(re.findall(r"Permission to use Bash has been denied", execution_text))
+    stdout_bytes = stdout_stream.stat().st_size if stdout_stream.exists() else 0
+    stderr_bytes = stderr_stream.stat().st_size if stderr_stream.exists() else 0
     manifest.update({
         "mode": "execute",
         "executed": True,
         "exit_code": rc,
         "timed_out": timed_out,
         "elapsed_sec": round(time.time() - started, 3),
+        "stdout_bytes": stdout_bytes,
+        "stderr_bytes": stderr_bytes,
+        "partial_output_bytes": stdout_bytes + stderr_bytes,
         "cwd": str(repo_copy),
         "cwd_basename": repo_copy.name,
         "after": {"skills": after_skills, "memory": after_memory,
