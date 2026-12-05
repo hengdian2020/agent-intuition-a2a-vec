@@ -30,6 +30,7 @@ from __future__ import annotations
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -133,12 +134,18 @@ def main() -> int:
         for case in CASES:
             for arm, cond in ARMS:
                 if (rd, case, arm, cond) in have:
-                    print("  [skip] %s/%s/%s 已记账" % (rd, case, arm), flush=True)
+                    print("  [skip] %s/%s/%s:%s 已记账" % (rd, case, arm, "on" if cond == "retrieval_on" else "off"), flush=True)
                     continue
 
-                label = arm if cond == "retrieval_on" else "%s@%s" % (arm, cond)
+                # [FIX-ARM-LABEL-20261204] 短标签：显式带 condition，
+                # 避免两个 C 臂在日志中显示为同一条 ".../C"（何工 2026-12-04
+                # 21:55 指出人工扫日志容易看重）。台账 task_id 仍按原
+                # ARM_MAP 传参，不变。
+                short_cond = "on" if cond == "retrieval_on" else "off"
+                label = "%s:%s" % (arm, short_cond)
+                arg_label = arm if cond == "retrieval_on" else "%s@%s" % (arm, cond)
                 cmd = [PY, os.path.join(S, "eval/validators/outer_runner.py"),
-                       "--round", rd, "--case", case, "--arm", label,
+                       "--round", rd, "--case", case, "--arm", arg_label,
                        "--pool", "dev", "--class", CLASS_OF[case],
                        "--execute", "--ledger", LEDGER, "--repo", S]
                 if arm == "B":
@@ -160,7 +167,22 @@ def main() -> int:
                     except subprocess.TimeoutExpired:
                         out, rc = "TIMEOUT", 124
                     dt = time.time() - t0
-                    is429 = "429" in out
+                    # [FIX-429-DETECT-20261204] 定向匹配限流特征，避免裸 "429"
+                    # 子串误伤（实测误报例：tokens=10429 / task_id=T-429abc /
+                    # stdout_bytes=14290 会被原判定误认为限流；何工 2026-12-04
+                    # 21:55 实证该误报无害：rc=0 分支先行短路，未误触发退避、
+                    # 记账 rc/steps/tokens 完整）。
+                    # 真实 429 形态（本轮 K6/DEV-01/C@retrieval_off 实测，rc=3）：
+                    #   API 失败：第 2 轮失败：http=429 {"error":{"message":
+                    #   "Request Rate Reaches Maximum Limit (request_id: ...
+                    is429 = bool(re.search(r"http[ =]?429", out, re.I)) or \
+                        ("Request Rate Reaches Maximum Limit" in out)
+                    # rc!=0 且输出含裸 "429" ⇒ 可疑但未确证：不触发退避，仅标注，
+                    # 避免静默丢失限流线索。
+                    suspect429 = (not is429) and (rc != 0) and ("429" in out)
+                    if suspect429:
+                        print("    [warn] 输出含裸 '429' 但无 http=429 特征（rc=%d）"
+                              "，按非限流处理" % rc, flush=True)
                     step_line = [l for l in out.splitlines() if "steps=" in l and "tokens=" in l]
                     detail = step_line[-1].strip()[:120] if step_line else (
                         out.strip().splitlines()[-1][:120] if out.strip() else "")
