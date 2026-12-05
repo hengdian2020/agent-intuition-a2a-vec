@@ -73,3 +73,9 @@ nohup.out
 # EPG 跑批运行日志（动态产物，不入版本控制；事故留痕见 EPG_RUN_LOGS/*.md）
 EPG_RUN_LOGS/epg_run_*.log
 EPG_LINK_SELFTEST_20261204/.epg_run.lock
+
+# 巡检器自有状态与告警日志（动态产物，不入版本控制）
+EPG_RUN_LOGS/.epg_watchdog_state.json
+EPG_RUN_LOGS/epg_alerts.log
+EPG_RUN_LOGS/wd_scheduler*.log
+EPG_RUN_LOGS/launchd_watchdog*.log

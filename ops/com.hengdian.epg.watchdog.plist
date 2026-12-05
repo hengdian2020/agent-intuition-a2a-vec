@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  EPG 跑批只读巡检守护（launchd）
+  每 900 秒（15 分钟）跑一次巡检器，僵死时追加告警记录。
+  🔴 只读：不执行任何 kill / restart / 重启跑批的动作。
+  加载： launchctl load ~/Library/LaunchAgents/com.hengdian.epg.watchdog.plist
+  卸载： launchctl unload ~/Library/LaunchAgents/com.hengdian.epg.watchdog.plist
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.hengdian.epg.watchdog</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Library/Developer/CommandLineTools/usr/bin/python3</string>
+        <string>/Users/apple/Desktop/Agent直觉培养/math_exp/epg_watchdog_scheduler.py</string>
+        <string>--once</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/apple/Desktop/Agent直觉培养</string>
+
+    <key>StartInterval</key>
+    <integer>900</integer>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/apple/Desktop/Agent直觉培养/EPG_RUN_LOGS/launchd_watchdog.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/apple/Desktop/Agent直觉培养/EPG_RUN_LOGS/launchd_watchdog.err</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <!-- 剥离沙箱 shim，避免继承劫持（见事故报告 2026-12-05） -->
+        <key>PYTHONPATH</key>
+        <string></string>
+        <key>PYTHONNOUSERSITE</key>
+        <string>1</string>
+    </dict>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+</dict>
+</plist>

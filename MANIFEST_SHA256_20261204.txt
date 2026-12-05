@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：1936
+# 文件总数：1938
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -414,6 +414,8 @@ e879bf8e81d5cff18f4d5be7c119da7feed37fabfce453a06a813045e4ddbcbc  644  448  /Use
 5e2013e2256813e8671bddbfbb51706d37786020341cfafce9885d3ef1b3ab99  644  5011  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K6/DEV-10/C/transcript.json
 067f6cabf124d026c870113b34fc2d89ae63a0c89613a1b66fb6ff263690fff0  644  309  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K6/DEV-10/C@retrieval_off/input/detail.csv
 0841647f73c24183d78979b6e649384b3d055b2d2fba31a22ca7fed3a1ee4403  644  196  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K6/DEV-10/C@retrieval_off/input/summary.csv
+0f815e958c3834d848c943ac5c4315c07bcecc53d42f005d37d5e4c506322e3d  644  333  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K6/DEV-10/C@retrieval_off/request.sha256
+1e21dad2d594e96d4c42a37978b40c3bed11e41584c725fc60c63051164f13e4  644  2680  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K6/DEV-10/C@retrieval_off/request.txt
 3225369be055c452b00864f636c550cfb25dd919e585a6c4f91641a261a5620b  644  1799  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K6/INSTRUMENT.sha256
 276e5f2d52f9cada8cbb6ef9087fd0be2ca6add533bc156449aefaf9e582874d  644  261  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K7/DEV-01/A/input/detail.csv
 b4ccf1ba356cda1f6edfa3976e362192a7a1cb522274b69eb92f6aaae878aa79  644  195  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K7/DEV-01/A/input/summary.csv
@@ -1451,7 +1453,7 @@ b2a5799f6ce9ab6ed73443e551235261e0597986f3b260f19264441cd095fa07  644  3686  EPG
 6ed958b25bd356b7f484b6ebb57b398cf79765421ed044c856511d804ebdf42f  644  40265  EPG_v2_1_规范.md
 2ee94d197edf2a4af1ba50b1ccfef99ba1b1956431bb51e7489d1aaf4570e894  644  9225  EPG_装置缺陷审计_sandbox全局失效_20261204.md
 30f852c090b35611793c1aeb7035b15ae8f956d6065165931604d41124785dd7  644  45873  EPG工程手册_合并版_v2.md
-499ad55fcf305f0d41cd8dc1be8286bf0a22b373126647544240b2303431bf68  644  8934  EPG跑批僵死事故报告与修复_20261205.md
+cbdc19a39f9e3d83a74173a0de267d7328d6683e345700129b32ff5234f7303a  644  11269  EPG跑批僵死事故报告与修复_20261205.md
 bffd950700a2a999bdcb827938329d60bab3fb0d0ce4ea2b535b9b8fb61ebc63  644  3905  Gemini第三方审核报告_原文.md
 5d82cfd852c4d7a384d5795aa2c73cfe2342ce7a27d2a393119df3f7deff95a4  644  3387  K3治理修改单_GM-20261201-01.md
 edf3845477dd3106a5b72d2f12b237fcacf4a7e40b968e02812352d96f44b137  644  10113  M4预算尾项清零回执_20261204.md
