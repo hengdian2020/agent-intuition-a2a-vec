@@ -108,7 +108,13 @@ def main() -> int:
         "EPG_API_BASE": "https://api.scnet.cn/api/llm/v1",
         "EPG_MODEL": "SCNet-Max",
     })
-    env.pop("NODE_OPTIONS", None)
+    # 不继承父会话的沙箱代理：代理端口会轮换，失效端口会让 outer_runner
+    # 在第一次 HTTP 请求时直接 Connection refused。跑批只访问 api.scnet.cn。
+    # NO_PROXY 也清掉：它描述的是已失效代理的绕过规则，留着只会误导后续排查。
+    for k in ("NODE_OPTIONS", "HTTP_PROXY", "HTTPS_PROXY", "http_proxy",
+              "https_proxy", "ALL_PROXY", "all_proxy",
+              "NO_PROXY", "no_proxy"):
+        env.pop(k, None)
 
     print("=== 起跑前基线 ===")
     print("  生产台账 : %d 行 / sha %s" % (nlines(PROD), sha(PROD)))

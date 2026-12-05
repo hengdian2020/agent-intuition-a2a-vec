@@ -79,3 +79,11 @@ EPG_RUN_LOGS/.epg_watchdog_state.json
 EPG_RUN_LOGS/epg_alerts.log
 EPG_RUN_LOGS/wd_scheduler*.log
 EPG_RUN_LOGS/launchd_watchdog*.log
+
+# 何工 2026-12-05 15:57 裁定：不纳入 git
+# ① WorkBuddy 工作区数据（.workbuddy/）
+.workbuddy/
+# ② EPG 运行日志与锁（含动态产物）
+EPG_RUN_LOGS/
+# ③ 事故留证压缩包：仅登记 SHA（395ec4c3a5271a8c…，见 EPG跑批僵死事故报告与修复_20261205.md），不入库
+deliverables/
