@@ -20,10 +20,11 @@ EPG 跑批加固启动器（2026-12-05）
      彻底绕开回读窗口溢出。
   C. **真·脱离会话**：`setsid` 不可用时用 `os.setsid`（通过 `start_new_session=True`
      在 preexec_fn 中调用），使跑批不随 WorkBuddy 会话结束而被回收；
-     同时 `subprocess.run` 加 `timeout` 兜底，避免任何一格永久挂死。
+     单格超时由跑批脚本自身的 `subprocess.run(..., timeout=3600)` 兜底，
+     本启动器只负责拉起与互斥，不做前台守护（见下方"用法"）。
 
 用法：
-    python3 math_exp/epg_runner_guard.py --run          # 前台守护式启动（推荐）
+    python3 math_exp/epg_runner_guard.py --run          # 拉起跑批（后台独立会话）后立即返回
     python3 math_exp/epg_runner_guard.py --check        # 只查锁状态与进程
     python3 math_exp/epg_runner_guard.py --status       # 查台账进度
 """
@@ -47,8 +48,13 @@ ARMS = (("A", "retrieval_on"), ("B", "retrieval_on"),
         ("C", "retrieval_on"), ("C", "retrieval_off"))
 
 
-def acquire_lock():
-    """独占锁；已被占用则返回 None。"""
+def acquire_lock(write_info=True):
+    """独占锁；已被占用则返回 None。
+
+    `write_info=False` 时**只做 LOCK_NB 试探，不改写锁文件内容**，
+    供 --status / --check 这类只读查询使用 —— 否则查询本身就会把
+    锁文件里的真实跑批 PID 覆盖成查询进程的 PID（已退出的假信息）。
+    """
     os.makedirs(os.path.dirname(LOCKFILE), exist_ok=True)
     fh = open(LOCKFILE, "a+")
     try:
@@ -56,10 +62,11 @@ def acquire_lock():
     except OSError:
         fh.close()
         return None
-    fh.seek(0)
-    fh.truncate()
-    fh.write("pid=%d start=%s\n" % (os.getpid(), time.strftime("%Y-%m-%d %H:%M:%S")))
-    fh.flush()
+    if write_info:
+        fh.seek(0)
+        fh.truncate()
+        fh.write("pid=%d start=%s\n" % (os.getpid(), time.strftime("%Y-%m-%d %H:%M:%S")))
+        fh.flush()
     return fh
 
 
@@ -92,7 +99,7 @@ def cmd_status():
     print("=== EPG 跑批状态 %s ===" % time.strftime("%Y-%m-%d %H:%M:%S"))
     print("  台账进度 : %d/40 格（待跑 %d）" % (n_done, n_todo))
     print("  rc 统计  : 共 %d 条，rc≠0 有 %d 条" % (extra["rc_total"], extra["rc_nonzero"]))
-    lock_free = acquire_lock()
+    lock_free = acquire_lock(write_info=False)
     if lock_free is None:
         print("  锁状态   : 🔴 已有实例持锁（正在跑）")
     else:
@@ -115,7 +122,7 @@ def cmd_status():
 
 def cmd_check():
     print("=== 单实例锁检查 ===")
-    fh = acquire_lock()
+    fh = acquire_lock(write_info=False)
     if fh is None:
         print("  🔴 已有实例持锁 ⇒ 拒绝启动（这正是本轮僵死的根因之一）")
         return 1
@@ -148,13 +155,23 @@ def cmd_run():
     # ⇒ 这正是 2026-12-04 22:23 跑批僵死 10 小时的真正根因（**不是限流叠加**）。
     # 处置：清空 NODE_OPTIONS 与 PYTHONPATH，并显式剔除 PYTHONHOME/PYTHONSTARTUP，
     # 让子进程以干净环境运行（跑批不依赖沙箱 broker，只走本机 python3 + SCNet API）。
+    # 代理变量也必须剥离：WorkBuddy 沙箱代理会轮换，父会话继承的旧端口
+    # （如 127.0.0.1:56958）失效后，urllib 会直接 Connection refused。
+    # 跑批只走 api.scnet.cn；直连已验证可达，因此不继承父会话代理。
+    # 🔴 这是 2026-12-05 上午 85 分钟零产出的根因：跑批是跨会话长跑进程，
+    # 而沙箱代理是**会话级**的 ⇒ 会话一换端口就没了 ⇒ 逐格 giveup、零产出。
     for k in ("NODE_OPTIONS", "PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP",
+              "HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy",
+              "ALL_PROXY", "all_proxy",
               "CODEBUDDY_BROKERED_SHELL_ENV", "CODEBUDDY_SAFE_DELETE_BULK_THRESHOLD",
               "CODEBUDDY_SAFE_DELETE_BULK_STATE_DIR", "CODEBUDDY_SAFE_DELETE_BROKER_DELETE"):
         env.pop(k, None)
     # PYTHONPATH 置空串而非删除：确保 sitecustomize 不被从任何路径搜到
     env["PYTHONPATH"] = ""
     env["PYTHONNOUSERSITE"] = "1"
+    # NO_PROXY 也清掉：它描述的是已失效代理的绕过规则，留着只会误导后续排查。
+    env.pop("NO_PROXY", None)
+    env.pop("no_proxy", None)
 
     logfh = open(LOGFILE, "a", buffering=1)
     logfh.write("\n\n===== 启动 %s | 起跑 %d/40 | PID %d =====\n" % (
@@ -170,6 +187,17 @@ def cmd_run():
         start_new_session=True,   # 子进程独立会话（等价 setsid），不随父进程/会话被回收
         pass_fds=(lock_fd,),
     )
+    # 🔴 回写真实跑批 PID：acquire_lock() 写的是**启动器自身**的 os.getpid()，
+    # 而启动器随即退出 ⇒ 锁文件里留下一个已死进程的 PID，人工/脚本查看会误判。
+    # 此处用 proc.pid 覆盖 ⇒ 锁文件里的 PID 始终指向真正在跑的跑批进程。
+    # （锁本身由 flock 绑定在 open file description 上，与文件内容无关，回写不影响互斥。）
+    lock.seek(0)
+    lock.truncate()
+    lock.write("pid=%d start=%s\n" % (proc.pid, time.strftime("%Y-%m-%d %H:%M:%S")))
+    lock.flush()
+    # 日志里也补一行真实跑批 PID，便于人工把「启动器 PID」与「跑批 PID」对上。
+    logfh.write("  跑批 PID : %d (锁文件已回写此 PID)\n" % proc.pid)
+    logfh.flush()
     print("  跑批 PID : %d" % proc.pid)
     print("  互斥保证 : 锁 fd %d 已移交子进程继承 ⇒ 父进程退出后仍互斥" % lock_fd)
     print("  监控命令 : python3 math_exp/epg_runner_guard.py --status")

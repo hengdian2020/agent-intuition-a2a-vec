@@ -62,7 +62,6 @@ ARMS = (("A", "retrieval_on"), ("B", "retrieval_on"),
 STALL_THRESHOLD_S = 1500          # 25 分钟：无进展告警阈值（下限，不得下调）
 COOLDOWN_GRACE_S = 300             # 300s 格间冷却 ⇒ 合理等待窗口
 BACKOFF_429_GRACE_S = 600          # 600s 429 退避 ⇒ 合理等待窗口
-SESSION_GRACE_S = 180              # 单格会话自身耗时余量
 LOG_TAIL_LINES = 40                # 读日志尾部行数
 LOG_TAIL_BYTES = 32768             # 读日志尾部字节上限
 
@@ -137,8 +136,8 @@ def read_log_tail(path):
 
     返回 (尾部行, 文件 mtime, 当前段行数, 内容指纹)
       · 内容指纹 = 当前段的行数 + 末行内容摘要的哈希
-        ⇒ 用于判断「日志内容是否还在推进」；比 mtime 更抗干扰
-        （文件被读取/触碰不会改变指纹）。
+        ⇒ 仅用于诊断留痕；**不作为** STALLED 判据（重试/冷却会改写它）。
+        真实进展以台账 validator 新增为准。
     """
     if not path or not os.path.exists(path):
         return [], None, 0, None
@@ -259,10 +258,15 @@ def load_state():
 
 
 def save_state(st):
-    """写巡检器自己的状态文件（**不影响跑批**，与跑批台账/锁完全隔离）。"""
+    """写巡检器自己的状态文件（**不影响跑批**，与跑批台账/锁完全隔离）。
+
+    🔴 2026-12-05 修正：临时文件名原先是**固定**的 `STATEFILE + ".tmp"`，
+    主进程与同伴进程同时写时会互相抢占同一个 tmp ⇒ 内容可被撕裂/丢失。
+    现改为按 pid 命名（`os.replace` 仍是原子替换，不会出现半截文件）。
+    """
     try:
         os.makedirs(os.path.dirname(STATEFILE), exist_ok=True)
-        tmp = STATEFILE + ".tmp"
+        tmp = "%s.%d.tmp" % (STATEFILE, os.getpid())
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(st, f, ensure_ascii=False, indent=2)
         os.replace(tmp, STATEFILE)
@@ -279,28 +283,26 @@ def watchdog():
     log_path = latest_log()
     tail, log_mtime, seg_lines, fingerprint = read_log_tail(log_path)
 
-    # ── 进展信号（以「日志内容指纹变化」为主判据） ──────────────
-    # 指纹变化 = 跑批在当前启动段内产生了新输出（记账行 / 冷却行 / 重试行）
-    # 比 mtime 更抗干扰：文件被读取/触碰不会改变指纹。
+    # ── 进展信号：日志仅用于诊断；真实进展以台账完成数为准 ──────
+    # 日志指纹仍保存用于排查，但不再作为 STALLED 判据（重试/冷却会改写日志）。
     prev = load_state()
-    prev_fp = prev.get("fingerprint")
+    prev_done = prev.get("done")
     last_progress_at = prev.get("last_progress_at")
     ledger_signal = prog["ledger_mtime"]
     log_signal = log_mtime
 
-    if fingerprint is None:
-        # 无日志可判（跑批从未启动）
-        last_progress_at = ledger_signal
-    elif prev_fp is None:
-        # 首次观察：无从判断变化时点，保守用台账 mtime
-        last_progress_at = ledger_signal or t_now
-    elif fingerprint != prev_fp:
-        # 指纹变化 ⇒ 刚刚（本次巡检前的某个时刻）有实质进展
+    # 主判据必须是「台账新增一条 validator」：
+    # 重试/冷却也会改写日志指纹，若用日志指纹判进展，since 会被反复归零，
+    # 导致 STALLED 永远不触发（2026-12-05 已实证）。
+    if prev_done is None:
+        # 首次观察（含旧版状态无 done）：从当前时刻起算，避免升级即误报。
         last_progress_at = t_now
-    else:
-        # 指纹未变 ⇒ 自上次变化以来无进展，**保持**原 last_progress_at
-        if last_progress_at is None:
-            last_progress_at = ledger_signal or log_signal or t_now
+    elif prog["done"] > prev_done:
+        # 新增完成格 = 真实进展。
+        last_progress_at = t_now
+    elif last_progress_at is None:
+        # 旧状态没有时间戳时才退回台账/日志 mtime。
+        last_progress_at = ledger_signal or log_signal or t_now
 
     since = (t_now - last_progress_at) if last_progress_at else None
 
@@ -308,6 +310,7 @@ def watchdog():
     save_state({"fingerprint": fingerprint,
                 "last_progress_at": last_progress_at,
                 "done": prog["done"],
+                "ledger_mtime": ledger_signal,
                 "ts": time.strftime("%Y-%m-%d %H:%M:%S")})
 
     marker, last_run = classify_state(tail, pid_alive, prog)
@@ -323,8 +326,13 @@ def watchdog():
             grace = COOLDOWN_GRACE_S
         elif marker[0] == "cooldown":
             grace = COOLDOWN_GRACE_S
-    # 无进展阈值：取「何工指定下限」与「合法等待窗口」的较大者
-    threshold = max(STALL_THRESHOLD_S, grace + SESSION_GRACE_S)
+    # 无进展阈值 = 基线 1500s + 当前合法等待窗口（**加法**，不是 max）。
+    # ⚠ 2026-12-05 修正：原式 `max(STALL_THRESHOLD_S, grace + SESSION_GRACE_S)`
+    #   因 grace+180 最大仅 780 < 1500 ⇒ max() 恒等于 1500，
+    #   文件头声称的「在冷却/退避态下额外放宽」**从未生效**。
+    #   现改为加法：冷却/网络重试 → 1800s；429 退避 → 2100s；
+    #   无等待标记 → 仍为基线 1500s（绝不下调，符合何工「≥25 分钟」硬约束）。
+    threshold = STALL_THRESHOLD_S + grace
 
     reasons = []
     status = STATUS_UNK
@@ -339,8 +347,9 @@ def watchdog():
         reasons.append("锁已释放但仍有 %d 格待跑 ⇒ 跑批非自然结束" % prog["todo"])
     elif since is not None and since > threshold:
         status = "STALLED"
-        reasons.append("已 %.0f 分钟无任何进展（阈值 %.0f 分钟）⇒ 疑似真僵死"
-                       % (since / 60.0, threshold / 60.0))
+        reasons.append("台账完成数停在 %d/40，已 %.0f 分钟无新增记账"
+                       "（阈值 %.0f 分钟）⇒ 疑似真僵死"
+                       % (prog["done"], since / 60.0, threshold / 60.0))
     elif pid_alive and lock_held_now:
         if marker and marker[0] in ("cooldown", "429_backoff", "net_retry"):
             status = "WAITING"
