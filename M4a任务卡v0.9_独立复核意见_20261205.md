@@ -63,7 +63,7 @@ C3 明确标注「覆盖矩阵 + 负例预注册 ⇒ **DRAFT 本卡配套**」�
 
 | 文件 | 内容 | 条数 |
 |:--|:--|--:|
-| `RE_SKELETON_20261204/CONTRACT_COVERAGE_V3.csv` | 3 契约 × 3 题 = **9 行**，每行含 `error_codes` 字段（RC-01/03 每题 3 个、**RC-02 每题 5 个**） | **9** |
+| `RE_SKELETON_20261204/CONTRACT_COVERAGE_V3.csv` | 3 契约 × 3 题 = **9 行**（`wc -l` 输出 10，含 1 行表头），每行含 `error_codes` 字段（RC-01/03 每题 3 个、**RC-02 每题 5 个**） | **9** |
 | `RE_SKELETON_20261204/R3/evidence/ASSERTION_INDEX.tsv` | 30 行，字段 `question / contract / assertion / method` | **30** |
 | `RE_SKELETON_20261204/CONTRACT_COVERAGE_V3.md` | 同 CSV 的 Markdown 版 | 9 行 |
 | `RE_SKELETON_20261204/CONTRACT_COVERAGE.md` / `.csv` | 早期版 | 23 行 / 9 行 |
