@@ -1,0 +1,66 @@
+{
+  "delivery": "M4a T2-1",
+  "version": "v1.0-rc1",
+  "status": "RELEASE_CANDIDATE_1",
+  "final_v1_0": false,
+  "c1_signed": false,
+  "hard_rule_created": false,
+  "files": [
+    {
+      "name": "M4a_任务卡_20261204.md",
+      "sha256": "e0fab89fba98ce7a082d1c49142d75bad696b2e6d0267d53914b0ca51bf15da6"
+    },
+    {
+      "name": "M4a_覆盖矩阵_20261204.md",
+      "sha256": "4b8f0a0e5c4570a62417feaae0bc8a31b6aad89b8a19acac149f26433d083bb5"
+    },
+    {
+      "name": "M4a_交付说明_v1.0-rc1_20261205.md",
+      "sha256": "d5d13eceaf760cbbc495cc7948abb6fba77c59f1d8a16b71069268dd21171fff"
+    }
+  ],
+  "sources_read_only": [
+    {
+      "name": "CONTRACT_COVERAGE_V3.csv",
+      "sha256": "22fb14eb52484f16de66ffb408110881917e72dc82945a37a16c835c1e7609d4"
+    },
+    {
+      "name": "ASSERTION_INDEX.tsv",
+      "sha256": "c8b6173307cc2b7e759741fd0ff2a76d41ce2be7443dd07758462c5d6084ddbc"
+    },
+    {
+      "name": "GATE_SUMMARY.tsv",
+      "sha256": "8983cc20622a01ab06bcb97d1300919498d68ab19ba41a03e058e9a82e13f663"
+    }
+  ],
+  "assertion_index": {
+    "rows": 30,
+    "unique_methods": 30,
+    "patterns": 10,
+    "A1": 9,
+    "A2": 12,
+    "A3": 9,
+    "Q07_contracts": [
+      "A1",
+      "A3"
+    ]
+  },
+  "mandatory_changes": {
+    "source_correction": "ASSERTION_INDEX.tsv 为断言编号唯一来源；CSV 仅提供契约/载体/错误码",
+    "family_mapping": "A1->RC-01; A2->RC-02; A3->RC-03",
+    "two_layers": "断言维度层 A*/D*/question 与契约路径层 RC-*/table/error_codes 分离"
+  },
+  "gates": {
+    "C1": "PENDING",
+    "C2": "PENDING_T2-8",
+    "C3": "RC1",
+    "C4": "PENDING_T2-9",
+    "C5": "PENDING_T2-10",
+    "C6": "S1_CLOSED"
+  },
+  "not_included": [
+    "a2a_vec/hard_rule/",
+    "S2 code",
+    "formal batch"
+  ]
+}
