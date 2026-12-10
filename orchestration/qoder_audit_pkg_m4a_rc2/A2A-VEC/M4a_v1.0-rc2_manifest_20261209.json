@@ -1,0 +1,86 @@
+{
+  "delivery": "A2A-VEC M4a T2-1",
+  "version": "M4A-TASK-20261205-v1.0-rc2",
+  "status": "RELEASE_CANDIDATE_2",
+  "final_v1_0": false,
+  "c1_signed": false,
+  "hard_rule_created": false,
+  "commit": {
+    "main": "78b2054b0b87520cd352e18c3b9c848e0a4c2e28",
+    "author": "SCNet <scnet@local>"
+  },
+  "files": [
+    {
+      "name": "M4a_任务卡_20261204.md",
+      "sha256": "8701af3f4ee01ea3fd8408880ad2f4e22673ef42b58eccd199fabdb9fcd79dfa"
+    },
+    {
+      "name": "M4a_覆盖矩阵_20261204.md",
+      "sha256": "30091ab79352fe5e8a7d42690e79ddb2fce2fa45bef293700f36372d13ffe14a"
+    },
+    {
+      "name": "M4a_交付说明_v1.0-rc2_20261209.md",
+      "sha256": "7da38c2d690fd530a21d0a034bf94f4d9ba694f86da37b373c68a0e0c2b155ea"
+    }
+  ],
+  "evidence_sources": [
+    {
+      "name": "CONTRACT_COVERAGE_V3.csv",
+      "sha256": "22fb14eb52484f16de66ffb408110881917e72dc82945a37a16c835c1e7609d4"
+    },
+    {
+      "name": "ASSERTION_INDEX.tsv",
+      "sha256": "c8b6173307cc2b7e759741fd0ff2a76d41ce2be7443dd07758462c5d6084ddbc"
+    },
+    {
+      "name": "GATE_SUMMARY.tsv",
+      "sha256": "8983cc20622a01ab06bcb97d1300919498d68ab19ba41a03e058e9a82e13f663"
+    },
+    {
+      "name": "PC-01R_odd_stamp_ceiling.md",
+      "sha256": "373bf1f93d29a3204b5726c03c049dd69e2a79ff1b53bd09228a011e8339b014"
+    },
+    {
+      "name": "PC-02R_modslot_pair.md",
+      "sha256": "fee2fde64add27632a02cef65865d095f5f5ce65d367ae4aa0facbbbed92f1fd"
+    },
+    {
+      "name": "PC-03R_reverse_quota.md",
+      "sha256": "047b4cc50153848b9a9c629b0139dd238e8e2e028d8247fa4bb2833b767746dc"
+    }
+  ],
+  "assertion_index": {
+    "rows": 30,
+    "unique_methods": 30,
+    "patterns": 10,
+    "A1": 9,
+    "A2": 12,
+    "A3": 9,
+    "triple_order": "contract, assertion, question",
+    "q07": [
+      "A1 D1-D3",
+      "A3 D1-D3"
+    ]
+  },
+  "r_items": {
+    "R1": "任务卡 §4.1.1 本地独立映射表 + 三元组/跨题复用说明",
+    "R2": "覆盖矩阵 N-B5-05 精确错误码已披露，何工追认，负例冻结单次例外",
+    "R3_scope": "ScopeRef.assertion_ids 已披露，何工追认",
+    "R3_section8": "签认行版本同步已披露，何工追认",
+    "R3_section5": "恢复 v0.9 原句，T2-2 可写代码但不得正式跑批",
+    "R4": "RC-02 Q08 五码已补，措辞为两层口径差异非缺断言"
+  },
+  "gates": {
+    "C1": "PENDING",
+    "C2": "PENDING_T2-8",
+    "C3": "RC2",
+    "C4": "PENDING_T2-9",
+    "C5": "PENDING_T2-10",
+    "C6": "S1_CLOSED"
+  },
+  "not_included": [
+    "a2a_vec/hard_rule/",
+    "T2-2 implementation",
+    "M4 formal batch"
+  ]
+}
