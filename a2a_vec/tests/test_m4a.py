@@ -6,6 +6,7 @@
 
 import ast
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -42,6 +43,24 @@ from a2a_vec.hard_rule.registry import (
 from a2a_vec.hard_rule.match import (
     RuleMatcher,
     match_snapshot,
+)
+
+from a2a_vec.hard_rule.anchor_checks import (
+    AnchorCheckResult,
+    DEFAULT_ASSERTION_INDEX_PATH,
+    DEFAULT_GATE_SUMMARY_PATH,
+    DEFAULT_HIDDEN_ROOT,
+    VersionPins,
+    check_anchor,
+    check_applicability,
+    check_dependency_overflow,
+    check_granularity,
+    check_version_drift,
+    collect_hidden_methods,
+    file_sha256,
+    load_assertion_catalog,
+    read_gate_summary,
+    read_version_facts,
 )
 
 INDEX_PATH = PROJECT_ROOT / "RE_SKELETON_20261204" / "R3" / "evidence" / "ASSERTION_INDEX.tsv"
@@ -1950,6 +1969,620 @@ class TestMatchIsolation(HardRuleTestCase):
         self.expect_code(
             "MATCH_KEY_NOT_FOUND", matcher_b.match, rule_a.rule_key, request_scope()
         )
+
+
+# ---------------------------------------------------------------------------
+# T2-5：anchor_checks.py —— 四条假锚 fail-closed + 真读索引/隐藏测试/GATE
+# 锁死依据：M4a 任务卡 §4 B5；覆盖矩阵 行 17 / §4.2 / 行 62–75 / 行 115–119
+# ---------------------------------------------------------------------------
+
+ANCHOR_SOURCE = PROJECT_ROOT / "a2a_vec" / "hard_rule" / "anchor_checks.py"
+CHECK_CODE_PATH = PROJECT_ROOT / "RE_SKELETON_20261204" / "R3" / "harness" / "check_code.py"
+PROMPT_Q01_PATH = (
+    PROJECT_ROOT / "RE_SKELETON_20261204" / "R3" / "questions" / "Q01" / "prompt.md"
+)
+HIDDEN_ROOT = PROJECT_ROOT / "RE_SKELETON_20261204" / "R3" / "hidden"
+GATE_SUMMARY_PATH = (
+    PROJECT_ROOT / "RE_SKELETON_20261204" / "R3" / "evidence" / "GATE_SUMMARY.tsv"
+)
+
+
+def anchor_catalog():
+    return load_assertion_catalog(str(INDEX_PATH))
+
+
+def anchor_evidence(scope):
+    return make_evidence(ids=scope.assertion_ids)
+
+
+def make_facts():
+    return read_version_facts(str(CHECK_CODE_PATH), str(PROMPT_Q01_PATH), "3.9.6")
+
+
+def make_pins(facts=None):
+    facts = make_facts() if facts is None else facts
+    return VersionPins(
+        check_code_sha256=facts.check_code_sha256,
+        python_version=facts.python_version,
+        question_sha256=facts.question_sha256,
+    )
+
+
+class TestAnchorIndexDiscipline(HardRuleTestCase):
+    """真读 ASSERTION_INDEX.tsv：30 行、9/12/9、三元组唯一、二元组 10。"""
+
+    def _write(self, text):
+        handle, path = tempfile.mkstemp(suffix=".tsv")
+        os.close(handle)
+        self.addCleanup(os.unlink, path)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        return path
+
+    def test_catalog_really_reads_thirty_rows(self):
+        catalog = anchor_catalog()
+        self.assertEqual(30, len(catalog.methods))
+        self.assertEqual(30, len(set(catalog.methods)))
+        self.assertEqual(30, len(set(catalog.triples)))
+        self.assertEqual(10, len(catalog.pairs))
+        self.assertEqual(str(INDEX_PATH), catalog.path)
+
+    def test_family_counts_9_12_9(self):
+        self.assertEqual({"A1": 9, "A2": 12, "A3": 9}, anchor_catalog().counts)
+        catalog = anchor_catalog()
+        self.assertEqual(9, len(catalog.methods_for("RC-01")))
+        self.assertEqual(12, len(catalog.methods_for("RC-02")))
+        self.assertEqual(9, len(catalog.methods_for("RC-03")))
+
+    def test_a1_d1_three_questions_not_deduped(self):
+        catalog = anchor_catalog()
+        hits = [m for m in catalog.methods if m.startswith("test_A1_D1_")]
+        self.assertEqual(3, len(hits))
+        self.assertEqual(
+            {"test_A1_D1_Q01", "test_A1_D1_Q03", "test_A1_D1_Q07"}, set(hits)
+        )
+
+    def test_q07_six_methods_two_families(self):
+        catalog = anchor_catalog()
+        q07 = [m for m in catalog.methods if catalog.question_of(m) == "Q07"]
+        self.assertEqual(6, len(q07))
+        self.assertEqual({"A1", "A3"}, {catalog.family_of_method(m) for m in q07})
+
+    def test_temp_index_wrong_row_count_rejected(self):
+        lines = INDEX_PATH.read_text(encoding="utf-8").splitlines()
+        path = self._write("\n".join(lines[:-1]) + "\n")
+        self.expect_code("SCHEMA_INDEX_ROW_COUNT", load_assertion_catalog, path)
+
+    def test_temp_index_bad_header_rejected(self):
+        path = self._write("question\tcontract\tassertion\n")
+        self.expect_code("SCHEMA_INDEX_HEADER_INVALID", load_assertion_catalog, path)
+
+    def test_catalog_uses_given_path(self):
+        text = INDEX_PATH.read_text(encoding="utf-8")
+        path = self._write(text)
+        catalog = load_assertion_catalog(path)
+        self.assertEqual(path, catalog.path)
+        self.assertEqual(30, len(catalog.methods))
+
+    def test_default_paths_point_to_r3_evidence(self):
+        self.assertEqual(str(INDEX_PATH), DEFAULT_ASSERTION_INDEX_PATH)
+        self.assertTrue(os.path.isfile(DEFAULT_GATE_SUMMARY_PATH))
+        self.assertTrue(os.path.isdir(DEFAULT_HIDDEN_ROOT))
+
+
+class TestAnchorDependencyOverflow(HardRuleTestCase):
+    """N-B5-01：隐藏测试实际断言集超出 scope 即拒。"""
+
+    def setUp(self):
+        self.catalog = anchor_catalog()
+        self.scope = make_scope(questions=("Q01",))
+        self.actual = collect_hidden_methods(str(HIDDEN_ROOT), "Q01")
+
+    def test_real_hidden_q01_has_three_methods(self):
+        self.assertEqual(
+            ("test_A1_D1_Q01", "test_A1_D2_Q01", "test_A1_D3_Q01"), self.actual
+        )
+
+    def test_real_hidden_q07_has_six_methods(self):
+        actual = collect_hidden_methods(str(HIDDEN_ROOT), "Q07")
+        self.assertEqual(6, len(actual))
+        self.assertEqual(
+            {"test_A1_D1_Q07", "test_A1_D2_Q07", "test_A1_D3_Q07",
+             "test_A3_D1_Q07", "test_A3_D2_Q07", "test_A3_D3_Q07"},
+            set(actual),
+        )
+
+    def test_positive_exact_match(self):
+        result = check_dependency_overflow(self.scope, self.catalog, self.actual)
+        self.assertIs(type(result), AnchorCheckResult)
+        self.assertEqual("N-B5-01", result.anchor)
+        self.assertEqual(3, result.checked)
+
+    def test_positive_scope_superset(self):
+        scope = make_scope(questions=("Q01", "Q03", "Q07"))
+        result = check_dependency_overflow(scope, self.catalog, self.actual)
+        self.assertEqual(3, result.checked)
+
+    def test_overflow_one_extra_method(self):
+        actual = self.actual + ("test_A1_D1_Q03",)
+        self.expect_code(
+            "ANCHOR_DEPENDENCY_OVERFLOW",
+            check_dependency_overflow,
+            self.scope,
+            self.catalog,
+            actual,
+        )
+
+    def test_overflow_full_family(self):
+        self.expect_code(
+            "ANCHOR_DEPENDENCY_OVERFLOW",
+            check_dependency_overflow,
+            self.scope,
+            self.catalog,
+            methods("A1"),
+        )
+
+    def test_unknown_method_rejected(self):
+        self.expect_code(
+            "ANCHOR_DEPENDENCY_OVERFLOW",
+            check_dependency_overflow,
+            self.scope,
+            self.catalog,
+            ("RetryOrder_3118",),
+        )
+
+    def test_empty_actual_rejected(self):
+        self.expect_code(
+            "SCHEMA_VALUE_INVALID",
+            check_dependency_overflow,
+            self.scope,
+            self.catalog,
+            (),
+        )
+
+    def test_scope_method_not_in_catalog_rejected(self):
+        scope = ScopeRef(
+            domain="m4a.code_fix",
+            contract_id="RC-01",
+            carrier_shape=("svc_retry.slot",),
+            assertion_ids=("test_A1_D4_Q01",),
+        )
+        self.expect_code(
+            "SCHEMA_VALUE_INVALID",
+            check_dependency_overflow,
+            scope,
+            self.catalog,
+            self.actual,
+        )
+
+    def test_collect_is_ast_not_comment_or_string(self):
+        with tempfile.TemporaryDirectory() as root:
+            qdir = os.path.join(root, "Q01")
+            os.makedirs(qdir)
+            with open(os.path.join(qdir, "test_contract.py"), "w", encoding="utf-8") as fh:
+                fh.write(
+                    "# def test_A1_D1_Q01(self):\n"
+                    'NOTE = "test_A1_D2_Q01"\n'
+                    "def test_A1_D3_Q01():\n"
+                    "    pass\n"
+                )
+            collected = collect_hidden_methods(root, "Q01")
+        self.assertEqual(("test_A1_D3_Q01",), collected)
+
+    def test_collect_missing_file_rejected(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "Q01"))
+            self.expect_code(
+                "SCHEMA_VALUE_INVALID", collect_hidden_methods, root, "Q01"
+            )
+
+    def test_collect_cross_question_method_rejected(self):
+        with tempfile.TemporaryDirectory() as root:
+            qdir = os.path.join(root, "Q01")
+            os.makedirs(qdir)
+            with open(os.path.join(qdir, "test_contract.py"), "w", encoding="utf-8") as fh:
+                fh.write("def test_A1_D1_Q03():\n    pass\n")
+            self.expect_code(
+                "SCHEMA_VALUE_INVALID", collect_hidden_methods, root, "Q01"
+            )
+
+
+class TestAnchorVersionDrift(HardRuleTestCase):
+    """N-B5-02：check_code sha / Python 版本 / 题面 sha 三件逐一比对。"""
+
+    def setUp(self):
+        self.facts = make_facts()
+        self.pins = make_pins(self.facts)
+
+    def test_positive_all_three_equal(self):
+        result = check_version_drift(self.pins, self.facts)
+        self.assertEqual("N-B5-02", result.anchor)
+        self.assertEqual(3, result.checked)
+
+    def test_check_code_sha_drift(self):
+        pins = VersionPins(
+            sha("a"), self.facts.python_version, self.facts.question_sha256
+        )
+        self.expect_code(
+            "ANCHOR_VERSION_DRIFT", check_version_drift, pins, self.facts
+        )
+
+    def test_python_version_drift(self):
+        pins = VersionPins(
+            self.facts.check_code_sha256, "3.11.15", self.facts.question_sha256
+        )
+        self.expect_code(
+            "ANCHOR_VERSION_DRIFT", check_version_drift, pins, self.facts
+        )
+
+    def test_question_sha_drift(self):
+        pins = VersionPins(
+            self.facts.check_code_sha256, self.facts.python_version, sha("b")
+        )
+        self.expect_code(
+            "ANCHOR_VERSION_DRIFT", check_version_drift, pins, self.facts
+        )
+
+    def test_all_three_drift(self):
+        pins = VersionPins(sha("a"), "3.11.15", sha("b"))
+        self.expect_code(
+            "ANCHOR_VERSION_DRIFT", check_version_drift, pins, self.facts
+        )
+
+    def test_pins_type_rejected(self):
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH", check_version_drift, {"pins": 1}, self.facts
+        )
+
+    def test_invalid_sha_rejected(self):
+        self.expect_code(
+            "SCHEMA_VALUE_INVALID", VersionPins, "NOT-A-SHA", "3.9.6", sha("a")
+        )
+
+    def test_read_version_facts_real_files(self):
+        facts = make_facts()
+        self.assertEqual(str(CHECK_CODE_PATH), str(CHECK_CODE_PATH))
+        self.assertEqual(str(file_sha256(str(CHECK_CODE_PATH))), facts.check_code_sha256)
+        self.assertEqual(
+            str(file_sha256(str(PROMPT_Q01_PATH))), facts.question_sha256
+        )
+        self.assertEqual("3.9.6", facts.python_version)
+
+    def test_read_version_facts_changes_with_content(self):
+        with tempfile.TemporaryDirectory() as root:
+            check = os.path.join(root, "check_code.py")
+            prompt = os.path.join(root, "prompt.md")
+            with open(check, "w", encoding="utf-8") as fh:
+                fh.write("x = 1\n")
+            with open(prompt, "w", encoding="utf-8") as fh:
+                fh.write("prompt\n")
+            first = read_version_facts(check, prompt, "3.9.6")
+            with open(prompt, "a", encoding="utf-8") as fh:
+                fh.write("changed\n")
+            second = read_version_facts(check, prompt, "3.9.6")
+        self.assertNotEqual(first.question_sha256, second.question_sha256)
+        self.assertEqual(first.check_code_sha256, second.check_code_sha256)
+
+
+class TestAnchorGranularity(HardRuleTestCase):
+    """N-B5-03 / N-B5-05：集合相等 1:1 且覆盖该题全维度。"""
+
+    def setUp(self):
+        self.catalog = anchor_catalog()
+
+    def test_positive_q01_three(self):
+        scope = make_scope(questions=("Q01",))
+        result = check_granularity(scope, anchor_evidence(scope), self.catalog)
+        self.assertEqual("N-B5-03", result.anchor)
+        self.assertEqual(3, result.checked)
+
+    def test_positive_a1_nine(self):
+        scope = make_scope(questions=("Q01", "Q03", "Q07"))
+        result = check_granularity(scope, anchor_evidence(scope), self.catalog)
+        self.assertEqual(9, result.checked)
+
+    def test_positive_q07_both_families(self):
+        a1 = make_scope(questions=("Q07",))
+        a3 = make_scope(
+            contract="RC-03",
+            family="A3",
+            questions=("Q07",),
+            carrier=("hop.slot",),
+        )
+        self.assertEqual(3, check_granularity(a1, anchor_evidence(a1), self.catalog).checked)
+        self.assertEqual(3, check_granularity(a3, anchor_evidence(a3), self.catalog).checked)
+
+    def test_evidence_single_rejected(self):
+        scope = make_scope(questions=("Q01",))
+        evidence = make_evidence(ids=(scope.assertion_ids[0],))
+        self.expect_code(
+            "ANCHOR_GRANULARITY_MISMATCH",
+            check_granularity,
+            scope,
+            evidence,
+            self.catalog,
+        )
+
+    def test_evidence_two_of_three_rejected(self):
+        scope = make_scope(questions=("Q01",))
+        evidence = make_evidence(ids=scope.assertion_ids[:2])
+        self.expect_code(
+            "ANCHOR_GRANULARITY_MISMATCH",
+            check_granularity,
+            scope,
+            evidence,
+            self.catalog,
+        )
+
+    def test_evidence_extra_question_rejected(self):
+        scope = make_scope(questions=("Q01",))
+        evidence = make_evidence(ids=scope.assertion_ids + methods("A1", ("Q03",)))
+        self.expect_code(
+            "ANCHOR_GRANULARITY_MISMATCH",
+            check_granularity,
+            scope,
+            evidence,
+            self.catalog,
+        )
+
+    def test_scope_single_dimension_rejected(self):
+        scope = ScopeRef(
+            domain="m4a.code_fix",
+            contract_id="RC-01",
+            carrier_shape=("svc_retry.slot",),
+            assertion_ids=("test_A1_D1_Q01",),
+        )
+        self.expect_code(
+            "ANCHOR_GRANULARITY_MISMATCH",
+            check_granularity,
+            scope,
+            anchor_evidence(scope),
+            self.catalog,
+        )
+
+    def test_q07_single_dimension_rejected(self):
+        scope = ScopeRef(
+            domain="m4a.code_fix",
+            contract_id="RC-01",
+            carrier_shape=("hop.slot",),
+            assertion_ids=("test_A1_D1_Q07",),
+        )
+        self.expect_code(
+            "ANCHOR_GRANULARITY_MISMATCH",
+            check_granularity,
+            scope,
+            anchor_evidence(scope),
+            self.catalog,
+        )
+
+    def test_evidence_wrong_family_rejected(self):
+        scope = make_scope(questions=("Q01",))
+        evidence = make_evidence(ids=methods("A2", ("Q02",)))
+        self.expect_code(
+            "ANCHOR_GRANULARITY_MISMATCH",
+            check_granularity,
+            scope,
+            evidence,
+            self.catalog,
+        )
+
+    def test_symmetric_difference_rejected(self):
+        scope = make_scope(questions=("Q01",))
+        evidence = make_evidence(
+            ids=(scope.assertion_ids[0], scope.assertion_ids[1], "test_A1_D1_Q03")
+        )
+        self.expect_code(
+            "ANCHOR_GRANULARITY_MISMATCH",
+            check_granularity,
+            scope,
+            evidence,
+            self.catalog,
+        )
+
+    def test_error_code_text_masquerade_rejected_by_schema(self):
+        self.expect_code(
+            "SCHEMA_ASSERTION_ID_INVALID",
+            make_evidence,
+            ids=("RetryOrder_3118",),
+        )
+
+
+class TestAnchorApplicability(HardRuleTestCase):
+    """N-B5-04：真读 GATE_SUMMARY.tsv 的 base_rc/ref_rc 双向门。"""
+
+    def _gate(self, rows, header="case\tbase_rc\tref_rc\n"):
+        handle, path = tempfile.mkstemp(suffix=".tsv")
+        os.close(handle)
+        self.addCleanup(os.unlink, path)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(header + rows)
+        return path
+
+    def test_real_gate_summary_has_eight_cases(self):
+        rows = read_gate_summary(str(GATE_SUMMARY_PATH))
+        self.assertEqual(8, len(rows))
+        self.assertEqual({"Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08"},
+                         {row.case for row in rows})
+
+    def test_positive_real_q01(self):
+        result = check_applicability(str(GATE_SUMMARY_PATH), "Q01")
+        self.assertEqual("N-B5-04", result.anchor)
+        self.assertEqual(2, result.checked)
+
+    def test_positive_temp_row_is_read(self):
+        path = self._gate("Q01\t1\t0\n")
+        self.assertEqual("N-B5-04", check_applicability(path, "Q01").anchor)
+
+    def test_base_passed_rejected(self):
+        path = self._gate("Q01\t0\t0\n")
+        self.expect_code(
+            "ANCHOR_APPLICABILITY_ONE_WAY", check_applicability, path, "Q01"
+        )
+
+    def test_ref_failed_rejected(self):
+        path = self._gate("Q01\t1\t1\n")
+        self.expect_code(
+            "ANCHOR_APPLICABILITY_ONE_WAY", check_applicability, path, "Q01"
+        )
+
+    def test_missing_case_rejected(self):
+        path = self._gate("Q99\t1\t0\n")
+        self.expect_code("SCHEMA_VALUE_INVALID", check_applicability, path, "Q01")
+
+    def test_malformed_rc_rejected(self):
+        path = self._gate("Q01\tx\t0\n")
+        self.expect_code("SCHEMA_VALUE_INVALID", check_applicability, path, "Q01")
+
+    def test_duplicate_case_rejected(self):
+        path = self._gate("Q01\t1\t0\nQ01\t1\t0\n")
+        self.expect_code("SCHEMA_VALUE_INVALID", check_applicability, path, "Q01")
+
+    def test_bad_header_rejected(self):
+        path = self._gate("Q01\t1\t0\n", header="case\tbase\tref\n")
+        self.expect_code("SCHEMA_VALUE_INVALID", read_gate_summary, path)
+
+
+class TestAnchorComposite(HardRuleTestCase):
+    """四锚一次过：顺序 N-B5-01 → 02 → 03/05 → 04。"""
+
+    def setUp(self):
+        self.catalog = anchor_catalog()
+        self.scope = make_scope(questions=("Q01",))
+        self.evidence = anchor_evidence(self.scope)
+        self.facts = make_facts()
+        self.pins = make_pins(self.facts)
+
+    def _run(self, scope=None, evidence=None, pins=None, gate=None):
+        return check_anchor(
+            self.scope if scope is None else scope,
+            self.evidence if evidence is None else evidence,
+            self.catalog,
+            str(HIDDEN_ROOT),
+            str(GATE_SUMMARY_PATH) if gate is None else gate,
+            self.pins if pins is None else pins,
+            self.facts,
+        )
+
+    def test_positive_returns_four_results(self):
+        results = self._run()
+        self.assertEqual(4, len(results))
+        self.assertEqual(
+            ["N-B5-01", "N-B5-02", "N-B5-03", "N-B5-04"],
+            [result.anchor for result in results],
+        )
+
+    def test_multi_question_checks_each_gate(self):
+        scope = make_scope(questions=("Q01", "Q03", "Q07"))
+        results = check_anchor(
+            scope,
+            anchor_evidence(scope),
+            self.catalog,
+            str(HIDDEN_ROOT),
+            str(GATE_SUMMARY_PATH),
+            self.pins,
+            self.facts,
+        )
+        self.assertEqual(6, len(results))
+        self.assertEqual(
+            ["Q01", "Q03", "Q07"],
+            [result.case for result in results if result.anchor == "N-B5-04"],
+        )
+
+    def test_version_drift_only(self):
+        pins = VersionPins(
+            self.facts.check_code_sha256, "3.11.15", self.facts.question_sha256
+        )
+        self.expect_code(
+            "ANCHOR_VERSION_DRIFT", self._run, None, None, pins, None
+        )
+
+    def test_granularity_only(self):
+        evidence = make_evidence(ids=(self.scope.assertion_ids[0],))
+        self.expect_code(
+            "ANCHOR_GRANULARITY_MISMATCH", self._run, None, evidence, None, None
+        )
+
+    def test_overflow_only(self):
+        scope = ScopeRef(
+            domain="m4a.code_fix",
+            contract_id="RC-01",
+            carrier_shape=("svc_retry.slot",),
+            assertion_ids=("test_A1_D1_Q01",),
+        )
+        self.expect_code(
+            "ANCHOR_DEPENDENCY_OVERFLOW",
+            self._run,
+            scope,
+            anchor_evidence(scope),
+            None,
+            None,
+        )
+
+    def test_one_way_only(self):
+        handle, path = tempfile.mkstemp(suffix=".tsv")
+        os.close(handle)
+        self.addCleanup(os.unlink, path)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("case\tbase_rc\tref_rc\nQ01\t0\t0\n")
+        self.expect_code(
+            "ANCHOR_APPLICABILITY_ONE_WAY", self._run, None, None, None, path
+        )
+
+
+class TestAnchorStructure(HardRuleTestCase):
+    """结构性纪律：只依赖 schema、无硬编码断言、无布尔返回。"""
+
+    def _source(self):
+        return ANCHOR_SOURCE.read_text(encoding="utf-8")
+
+    def _tree(self):
+        return ast.parse(self._source())
+
+    def test_no_isinstance(self):
+        self.assertNotIn("isinstance(", self._source())
+
+    def test_imports_do_not_cross_into_match_or_store(self):
+        modules = []
+        for node in ast.walk(self._tree()):
+            if type(node) is ast.ImportFrom:
+                modules.append(node.module or "")
+            elif type(node) is ast.Import:
+                modules.extend(alias.name for alias in node.names)
+        self.assertIn("schema", modules)
+        for module in modules:
+            self.assertNotIn("match", module)
+            self.assertNotIn("registry", module)
+            self.assertNotIn("store", module)
+            self.assertNotIn("ledger", module)
+
+    def test_no_hardcoded_assertion_methods(self):
+        pattern = re.compile(r"^test_A[1-3]_D[1-4]_Q0[1-8]$")
+        hardcoded = [
+            node.value
+            for node in ast.walk(self._tree())
+            if type(node) is ast.Constant
+            and type(node.value) is str
+            and pattern.match(node.value)
+        ]
+        self.assertEqual([], hardcoded)
+
+    def test_no_boolean_returns(self):
+        boolean_returns = [
+            node
+            for node in ast.walk(self._tree())
+            if type(node) is ast.Return
+            and type(node.value) is ast.Constant
+            and type(node.value.value) is bool
+        ]
+        self.assertEqual([], boolean_returns)
+
+    def test_success_returns_result_object_not_bool(self):
+        scope = make_scope(questions=("Q01",))
+        result = check_dependency_overflow(
+            scope, anchor_catalog(), collect_hidden_methods(str(HIDDEN_ROOT), "Q01")
+        )
+        self.assertIs(type(result), AnchorCheckResult)
+        self.assertIsNot(type(result), bool)
 
 
 if __name__ == "__main__":
