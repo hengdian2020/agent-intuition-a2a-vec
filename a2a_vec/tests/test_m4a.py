@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from dataclasses import FrozenInstanceError, replace
 from pathlib import Path
+from types import MappingProxyType
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -36,6 +37,11 @@ from a2a_vec.hard_rule.registry import (
     RuleRegistry,
     default_assertion_index_path,
     verify_adapter_chain,
+)
+
+from a2a_vec.hard_rule.match import (
+    RuleMatcher,
+    match_snapshot,
 )
 
 INDEX_PATH = PROJECT_ROOT / "RE_SKELETON_20261204" / "R3" / "evidence" / "ASSERTION_INDEX.tsv"
@@ -1285,6 +1291,665 @@ class TestRegistryFailClosedAndT24Interface(HardRuleTestCase):
 
     def test_try_get_rejects_non_rulekey(self):
         self.expect_code("SCHEMA_TYPE_MISMATCH", make_registry().try_get, "not-a-key")
+
+
+# ---------------------------------------------------------------------------
+# T2-4：match.py —— 精确键四态 + scope_schema 强校验 + B1 AST 结构性负例
+# 锁死依据：M4a 任务卡 §4 B1；覆盖矩阵 行 13 / N-B1-01 / N-B1-02
+# ---------------------------------------------------------------------------
+
+MATCH_SOURCE = PROJECT_ROOT / "a2a_vec" / "hard_rule" / "match.py"
+HARD_RULE_DIR = PROJECT_ROOT / "a2a_vec" / "hard_rule"
+
+B1_FORBIDDEN_MODULE = "simhash"
+B1_FORBIDDEN_CALL = "hamming_distance"
+
+
+def request_scope(**overrides):
+    scope = {"window": "daily", "retry_ceiling_max": 3}
+    scope.update(overrides)
+    return scope
+
+
+def make_matcher(registry):
+    return RuleMatcher(registry)
+
+
+def _call_has_literal(call, literal):
+    for arg in call.args:
+        if type(arg) is ast.Constant and arg.value == literal:
+            return True
+    return False
+
+
+def scan_b1_source(source, filename="<b1-inline>"):
+    """AST 结构性扫描：禁用相似哈希 import 与距离函数调用。
+
+    只解析语法树，不做字符串/正则匹配；字符串常量不算违规。
+    """
+    tree = ast.parse(source, filename=filename)
+    for node in ast.walk(tree):
+        if type(node) is ast.Import:
+            for alias in node.names:
+                if alias.name == B1_FORBIDDEN_MODULE or alias.name.endswith(
+                    "." + B1_FORBIDDEN_MODULE
+                ):
+                    raise HardRuleError(
+                        "MATCH_SIMHASH_IMPORT",
+                        "%s: line %d imports %r"
+                        % (filename, node.lineno, alias.name),
+                    )
+        elif type(node) is ast.ImportFrom:
+            module = node.module or ""
+            if module == B1_FORBIDDEN_MODULE or module.endswith(
+                "." + B1_FORBIDDEN_MODULE
+            ):
+                raise HardRuleError(
+                    "MATCH_SIMHASH_IMPORT",
+                    "%s: line %d imports from %r" % (filename, node.lineno, module),
+                )
+            for alias in node.names:
+                if alias.name == B1_FORBIDDEN_MODULE:
+                    raise HardRuleError(
+                        "MATCH_SIMHASH_IMPORT",
+                        "%s: line %d imports %r from %r"
+                        % (filename, node.lineno, alias.name, module),
+                    )
+        elif type(node) is ast.Call:
+            func = node.func
+            if type(func) is ast.Name:
+                if func.id == B1_FORBIDDEN_CALL:
+                    raise HardRuleError(
+                        "MATCH_HAMMING_DISTANCE_CALL",
+                        "%s: line %d calls %r" % (filename, node.lineno, func.id),
+                    )
+                if func.id == "__import__" and _call_has_literal(
+                    node, B1_FORBIDDEN_MODULE
+                ):
+                    raise HardRuleError(
+                        "MATCH_SIMHASH_IMPORT",
+                        "%s: line %d dynamically imports %r"
+                        % (filename, node.lineno, B1_FORBIDDEN_MODULE),
+                    )
+            elif type(func) is ast.Attribute:
+                if func.attr == B1_FORBIDDEN_CALL:
+                    raise HardRuleError(
+                        "MATCH_HAMMING_DISTANCE_CALL",
+                        "%s: line %d calls .%s" % (filename, node.lineno, func.attr),
+                    )
+                if func.attr == "import_module" and _call_has_literal(
+                    node, B1_FORBIDDEN_MODULE
+                ):
+                    raise HardRuleError(
+                        "MATCH_SIMHASH_IMPORT",
+                        "%s: line %d dynamically imports %r"
+                        % (filename, node.lineno, B1_FORBIDDEN_MODULE),
+                    )
+    return True
+
+
+class TestMatchExactHit(HardRuleTestCase):
+    """四态之一：命中（键全等 ∧ ACTIVE ∧ scope 覆盖）。"""
+
+    def test_hit_returns_same_stored_rule(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        matcher = make_matcher(reg)
+        matched = matcher.match(rule.rule_key, request_scope())
+        self.assertIs(rule, matched)
+
+    def test_hit_accepts_mappingproxy_scope(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        matched = make_matcher(reg).match(
+            rule.rule_key, MappingProxyType(request_scope())
+        )
+        self.assertIs(rule, matched)
+
+    def test_hit_key_order_does_not_matter(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        matched = make_matcher(reg).match(
+            rule.rule_key, {"retry_ceiling_max": 3, "window": "daily"}
+        )
+        self.assertIs(rule, matched)
+
+    def test_match_snapshot_pure_function(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        matched = match_snapshot(reg.snapshot(), rule.rule_key, request_scope())
+        self.assertIs(rule, matched)
+
+    def test_matcher_sees_later_registration(self):
+        reg = make_registry()
+        matcher = make_matcher(reg)
+        rule = reg.register(make_rule())
+        self.assertIs(rule, matcher.match(rule.rule_key, request_scope()))
+
+    def test_match_does_not_mutate_registry(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        before = reg.snapshot()
+        matcher = make_matcher(reg)
+        matcher.match(rule.rule_key, request_scope())
+        self.assertEqual(before, reg.snapshot())
+        self.assertEqual(1, len(reg))
+
+    def test_hit_with_none_value(self):
+        reg = make_registry()
+        rule = reg.register(make_rule(scope_schema={"window": None}))
+        matched = make_matcher(reg).match(rule.rule_key, {"window": None})
+        self.assertIs(rule, matched)
+
+
+class TestMatchKeyMissing(HardRuleTestCase):
+    """四态之二：键缺失（任一键分量不等或无此规则）。"""
+
+    def setUp(self):
+        self.reg = make_registry()
+        self.rule = self.reg.register(make_rule())
+        self.matcher = make_matcher(self.reg)
+        self.base = self.rule.rule_key
+
+    def test_domain_mismatch(self):
+        key = RuleKey(
+            domain="other.domain", claim=self.base.claim, scope=self.base.scope
+        )
+        self.expect_code(
+            "MATCH_KEY_NOT_FOUND", self.matcher.match, key, request_scope()
+        )
+
+    def test_claim_mismatch(self):
+        key = RuleKey(
+            domain=self.base.domain, claim="other claim", scope=self.base.scope
+        )
+        self.expect_code(
+            "MATCH_KEY_NOT_FOUND", self.matcher.match, key, request_scope()
+        )
+
+    def test_contract_mismatch(self):
+        scope = make_scope(
+            contract="RC-02", family="A2", questions=("Q02",), carrier=("packet.bin",)
+        )
+        key = RuleKey(domain=self.base.domain, claim=self.base.claim, scope=scope)
+        self.expect_code(
+            "MATCH_KEY_NOT_FOUND", self.matcher.match, key, request_scope()
+        )
+
+    def test_carrier_mismatch(self):
+        scope = ScopeRef(
+            domain="m4a.code_fix",
+            contract_id="RC-01",
+            carrier_shape=("other.slot",),
+            assertion_ids=methods("A1", ("Q01",)),
+        )
+        key = RuleKey(domain=self.base.domain, claim=self.base.claim, scope=scope)
+        self.expect_code(
+            "MATCH_KEY_NOT_FOUND", self.matcher.match, key, request_scope()
+        )
+
+    def test_assertion_set_mismatch(self):
+        scope = make_scope(questions=("Q03",))
+        key = RuleKey(domain=self.base.domain, claim=self.base.claim, scope=scope)
+        self.expect_code(
+            "MATCH_KEY_NOT_FOUND", self.matcher.match, key, request_scope()
+        )
+
+    def test_empty_snapshot(self):
+        matcher = RuleMatcher(make_registry(adapters=None))
+        self.assertEqual(0, len(matcher.registry))
+        self.expect_code(
+            "MATCH_KEY_NOT_FOUND", matcher.match, self.base, request_scope()
+        )
+
+
+class TestMatchScopeCoverage(HardRuleTestCase):
+    """四态之三：scope 越界（键集或值不严格相等）。"""
+
+    def _matcher_with(self, scope_schema):
+        reg = make_registry()
+        rule = reg.register(make_rule(scope_schema=scope_schema))
+        return make_matcher(reg), rule
+
+    def test_missing_key(self):
+        matcher, rule = self._matcher_with(request_scope())
+        self.expect_code(
+            "SCHEMA_SCOPE_MISMATCH", matcher.match, rule.rule_key, {"window": "daily"}
+        )
+
+    def test_extra_key(self):
+        matcher, rule = self._matcher_with(request_scope())
+        self.expect_code(
+            "SCHEMA_SCOPE_MISMATCH",
+            matcher.match,
+            rule.rule_key,
+            request_scope(extra="uncovered"),
+        )
+
+    def test_value_mismatch(self):
+        matcher, rule = self._matcher_with(request_scope())
+        self.expect_code(
+            "SCHEMA_SCOPE_MISMATCH",
+            matcher.match,
+            rule.rule_key,
+            request_scope(window="weekly"),
+        )
+
+    def test_int_bool_mismatch_both_directions(self):
+        matcher, rule = self._matcher_with({"flag": 1})
+        self.expect_code(
+            "SCHEMA_SCOPE_MISMATCH",
+            matcher.match,
+            rule.rule_key,
+            {"flag": True},
+        )
+        matcher2, rule2 = self._matcher_with({"flag": True})
+        self.expect_code(
+            "SCHEMA_SCOPE_MISMATCH",
+            matcher2.match,
+            rule2.rule_key,
+            {"flag": 1},
+        )
+
+    def test_python_version_drift(self):
+        matcher, rule = self._matcher_with({"python_version": "3.9.6"})
+        self.expect_code(
+            "SCHEMA_SCOPE_MISMATCH",
+            matcher.match,
+            rule.rule_key,
+            {"python_version": "3.11.15"},
+        )
+
+    def test_check_code_sha_drift(self):
+        matcher, rule = self._matcher_with({"check_code_sha256": sha("a")})
+        self.expect_code(
+            "SCHEMA_SCOPE_MISMATCH",
+            matcher.match,
+            rule.rule_key,
+            {"check_code_sha256": sha("b")},
+        )
+
+    def test_tuple_element_type_and_length_mismatch(self):
+        matcher, rule = self._matcher_with({"modes": (1, 2)})
+        self.expect_code(
+            "SCHEMA_SCOPE_MISMATCH",
+            matcher.match,
+            rule.rule_key,
+            {"modes": (True, 2)},
+        )
+        self.expect_code(
+            "SCHEMA_SCOPE_MISMATCH",
+            matcher.match,
+            rule.rule_key,
+            {"modes": (1, 2, 3)},
+        )
+
+    def test_task_output_key_rejected(self):
+        matcher, rule = self._matcher_with(request_scope())
+        self.expect_code(
+            "SCHEMA_SCOPE_OUTPUT_LEAK",
+            matcher.match,
+            rule.rule_key,
+            {"line_count": 42},
+        )
+
+    def test_claim_json_key_rejected(self):
+        matcher, rule = self._matcher_with(request_scope())
+        self.expect_code(
+            "SCHEMA_SCOPE_OUTPUT_LEAK",
+            matcher.match,
+            rule.rule_key,
+            {"claim.json": "rows"},
+        )
+
+    def test_nested_mapping_rejected(self):
+        matcher, rule = self._matcher_with(request_scope())
+        self.expect_code(
+            "SCHEMA_SCOPE_OUTPUT_LEAK",
+            matcher.match,
+            rule.rule_key,
+            {"window": {"rows": 1}},
+        )
+
+    def test_non_mapping_rejected(self):
+        matcher, rule = self._matcher_with(request_scope())
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH",
+            matcher.match,
+            rule.rule_key,
+            "window=daily",
+        )
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH",
+            matcher.match,
+            rule.rule_key,
+            [("window", "daily")],
+        )
+
+    def test_empty_scope_rejected(self):
+        matcher, rule = self._matcher_with(request_scope())
+        self.expect_code(
+            "SCHEMA_VALUE_INVALID", matcher.match, rule.rule_key, {}
+        )
+
+    def test_non_str_key_rejected(self):
+        matcher, rule = self._matcher_with(request_scope())
+        self.expect_code(
+            "SCHEMA_VALUE_INVALID", matcher.match, rule.rule_key, {1: "daily"}
+        )
+
+    def test_untrimmed_key_rejected(self):
+        matcher, rule = self._matcher_with(request_scope())
+        self.expect_code(
+            "SCHEMA_VALUE_INVALID",
+            matcher.match,
+            rule.rule_key,
+            {" window": "daily"},
+        )
+
+    def test_list_value_rejected(self):
+        matcher, rule = self._matcher_with(request_scope())
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH",
+            matcher.match,
+            rule.rule_key,
+            {"window": ["daily"]},
+        )
+
+    def test_nested_tuple_value_rejected(self):
+        matcher, rule = self._matcher_with(request_scope())
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH",
+            matcher.match,
+            rule.rule_key,
+            {"window": ("daily", {"rows": 1})},
+        )
+
+
+class TestMatchRuleStatus(HardRuleTestCase):
+    """四态之四：状态非 ACTIVE（FROZEN / REVOKED 终态）。"""
+
+    def test_active_hit_control(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        self.assertIs(rule, make_matcher(reg).match(rule.rule_key, request_scope()))
+
+    def test_frozen_rejected(self):
+        reg = make_registry()
+        rule = reg.register(make_rule(status=RuleStatus.FROZEN))
+        self.expect_code(
+            "MATCH_RULE_FROZEN",
+            make_matcher(reg).match,
+            rule.rule_key,
+            request_scope(),
+        )
+
+    def test_revoked_rejected(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        reg.revoke(rule.rule_key)
+        self.expect_code(
+            "MATCH_RULE_REVOKED",
+            make_matcher(reg).match,
+            rule.rule_key,
+            request_scope(),
+        )
+
+    def test_matcher_sees_later_revoke(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        matcher = make_matcher(reg)
+        self.assertIs(rule, matcher.match(rule.rule_key, request_scope()))
+        reg.revoke(rule.rule_key)
+        self.expect_code(
+            "MATCH_RULE_REVOKED", matcher.match, rule.rule_key, request_scope()
+        )
+
+    def test_revoked_is_terminal_then_still_rejected(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        reg.revoke(rule.rule_key)
+        self.expect_code(
+            "SCHEMA_TERMINAL_STATE", reg.transition, rule.rule_key, RuleStatus.ACTIVE
+        )
+        self.expect_code(
+            "MATCH_RULE_REVOKED",
+            make_matcher(reg).match,
+            rule.rule_key,
+            request_scope(),
+        )
+
+    def test_frozen_conflict_rule_rejected(self):
+        reg = make_registry()
+        first = reg.register(make_rule())
+        against = make_rule_key(claim="opposite retry ceiling")
+        reg.freeze(first.rule_key, against)
+        reg.register(
+            make_rule(
+                rule_key=against,
+                status=RuleStatus.FROZEN,
+                conflict_with=(first.rule_key,),
+            )
+        )
+        self.expect_code(
+            "MATCH_RULE_FROZEN",
+            make_matcher(reg).match,
+            first.rule_key,
+            request_scope(),
+        )
+
+    def test_forged_status_fails_closed(self):
+        rule = make_rule()
+        object.__setattr__(rule, "status", "REVOKED")
+        self.expect_code(
+            "MATCH_RULE_NOT_ACTIVE",
+            match_snapshot,
+            (rule,),
+            rule.rule_key,
+            request_scope(),
+        )
+
+
+class TestMatchFailClosed(HardRuleTestCase):
+    """类型严格性：dict/str 不得冒充 ScopeRef；失败不返回半有效对象。"""
+
+    def test_non_rulekey_rejected(self):
+        reg = make_registry()
+        reg.register(make_rule())
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH",
+            make_matcher(reg).match,
+            {"domain": "m4a.code_fix"},
+            request_scope(),
+        )
+
+    def test_scope_dict_masquerade_rejected(self):
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH",
+            RuleKey,
+            domain="m4a.code_fix",
+            claim="claim",
+            scope={"domain": "m4a.code_fix", "line_count": 42},
+        )
+
+    def test_scope_str_masquerade_rejected(self):
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH",
+            RuleKey,
+            domain="m4a.code_fix",
+            claim="claim",
+            scope="RC-01",
+        )
+
+    def test_scope_output_object_rejected(self):
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH",
+            RuleKey,
+            domain="m4a.code_fix",
+            claim="claim",
+            scope=_ClaimOutput(),
+        )
+
+    def test_snapshot_must_be_tuple(self):
+        rule = make_rule()
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH",
+            match_snapshot,
+            [rule],
+            rule.rule_key,
+            request_scope(),
+        )
+
+    def test_snapshot_element_must_be_hardrule(self):
+        rule = make_rule()
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH",
+            match_snapshot,
+            ({"rule": 1},),
+            rule.rule_key,
+            request_scope(),
+        )
+
+    def test_snapshot_duplicate_key_rejected(self):
+        rule = make_rule()
+        self.expect_code(
+            "MATCH_SNAPSHOT_DUPLICATE",
+            match_snapshot,
+            (rule, rule),
+            rule.rule_key,
+            request_scope(),
+        )
+
+    def test_matcher_requires_registry(self):
+        self.expect_code("SCHEMA_TYPE_MISMATCH", RuleMatcher, object())
+
+    def test_no_half_valid_object_on_failure(self):
+        reg = make_registry()
+        matcher = make_matcher(reg)
+        holder = []
+        with self.assertRaises(HardRuleError):
+            holder.append(matcher.match({"bad": "key"}, request_scope()))
+        self.assertEqual([], holder)
+
+
+class TestB1AstStructuralNegative(HardRuleTestCase):
+    """N-B1-01 / N-B1-02：真 AST 扫描，注入样本必须被捕获（非空转）。"""
+
+    def test_n_b1_01_import_simhash_injection_rejected(self):
+        samples = [
+            "import simhash\n",
+            "import simhash as sh\n",
+            "from simhash import Simhash\n",
+            "import a2a_vec.simhash\n",
+            "from a2a_vec import simhash\n",
+            "from . import simhash\n",
+        ]
+        for sample in samples:
+            self.expect_code("MATCH_SIMHASH_IMPORT", scan_b1_source, sample)
+
+    def test_n_b1_02_hamming_distance_call_injection_rejected(self):
+        samples = [
+            "def f(a, b):\n    return hamming_distance(a, b)\n",
+            "def f(x, a, b):\n    return x.hamming_distance(a, b)\n",
+        ]
+        for sample in samples:
+            self.expect_code("MATCH_HAMMING_DISTANCE_CALL", scan_b1_source, sample)
+
+    def test_dynamic_import_injection_rejected(self):
+        self.expect_code(
+            "MATCH_SIMHASH_IMPORT", scan_b1_source, "__import__('simhash')\n"
+        )
+        self.expect_code(
+            "MATCH_SIMHASH_IMPORT",
+            scan_b1_source,
+            "import importlib\nimportlib.import_module('simhash')\n",
+        )
+
+    def test_scanner_is_not_vacuous(self):
+        self.assertIs(True, scan_b1_source("def f(a):\n    return a + 1\n"))
+        self.expect_code(
+            "MATCH_SIMHASH_IMPORT", scan_b1_source, "import simhash\n"
+        )
+
+    def test_scanner_is_ast_not_grep(self):
+        # 字符串常量里出现这些词不构成违规，证明判定基于 AST 而非字符串匹配
+        source = 'LABEL = "hamming_distance"\nMODULE = "simhash"\n'
+        self.assertIs(True, scan_b1_source(source))
+
+    def test_all_hard_rule_sources_are_clean(self):
+        sources = sorted(HARD_RULE_DIR.glob("*.py"))
+        names = {path.name for path in sources}
+        self.assertIn("match.py", names)
+        self.assertIn("registry.py", names)
+        self.assertIn("schema.py", names)
+        for path in sources:
+            self.assertIs(
+                True,
+                scan_b1_source(path.read_text(encoding="utf-8"), str(path)),
+                "B1 结构扫描不得放过 %s" % path,
+            )
+
+
+class TestMatchIsolation(HardRuleTestCase):
+    """只经 registry.snapshot()；不读私有状态、不 import 后续模块。"""
+
+    def _tree(self):
+        return ast.parse(MATCH_SOURCE.read_text(encoding="utf-8"))
+
+    def test_only_schema_and_registry_imported(self):
+        modules = []
+        for node in ast.walk(self._tree()):
+            if type(node) is ast.ImportFrom:
+                modules.append(node.module or "")
+            elif type(node) is ast.Import:
+                modules.extend(alias.name for alias in node.names)
+        self.assertIn("schema", modules)
+        self.assertIn("registry", modules)
+        for module in modules:
+            self.assertNotIn("store", module)
+            self.assertNotIn("ledger", module)
+            self.assertNotIn("anchor_checks", module)
+            self.assertNotIn("store_lock", module)
+
+    def test_uses_snapshot_not_private_state(self):
+        tree = self._tree()
+        attrs = {node.attr for node in ast.walk(tree) if type(node) is ast.Attribute}
+        self.assertIn("snapshot", attrs)
+        self.assertNotIn("_rules", attrs)
+        self.assertNotIn("_specs", attrs)
+        snapshot_calls = [
+            node
+            for node in ast.walk(tree)
+            if type(node) is ast.Call
+            and type(node.func) is ast.Attribute
+            and node.func.attr == "snapshot"
+        ]
+        self.assertEqual(1, len(snapshot_calls))
+
+    def test_no_fuzzy_matching_primitives(self):
+        forbidden = {
+            "SequenceMatcher",
+            "ratio",
+            "quick_ratio",
+            "cosine_similarity",
+            "jaccard",
+        }
+        names = {node.id for node in ast.walk(self._tree()) if type(node) is ast.Name}
+        attrs = {node.attr for node in ast.walk(self._tree()) if type(node) is ast.Attribute}
+        self.assertEqual(set(), names & forbidden)
+        self.assertEqual(set(), attrs & forbidden)
+
+    def test_matcher_instances_are_independent(self):
+        reg_a = make_registry()
+        reg_b = make_registry()
+        rule_a = reg_a.register(make_rule())
+        matcher_b = make_matcher(reg_b)
+        self.assertEqual(0, len(matcher_b.registry))
+        matcher_a = make_matcher(reg_a)
+        self.assertIs(rule_a, matcher_a.match(rule_a.rule_key, request_scope()))
+        self.expect_code(
+            "MATCH_KEY_NOT_FOUND", matcher_b.match, rule_a.rule_key, request_scope()
+        )
 
 
 if __name__ == "__main__":
