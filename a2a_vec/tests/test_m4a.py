@@ -4,11 +4,12 @@
 断言编号一律取自 ``ASSERTION_INDEX.tsv``（30 行），不在测试内硬编码清单。
 """
 
+import ast
 import os
 import sys
 import tempfile
 import unittest
-from dataclasses import FrozenInstanceError
+from dataclasses import FrozenInstanceError, replace
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -24,6 +25,17 @@ from a2a_vec.hard_rule import (
     ScopeRef,
     check_type,
     load_assertion_index,
+)
+
+from a2a_vec.hard_rule.registry import (
+    ADAPTER_SOURCE_TYPES,
+    ASSERTION_INDEX_RELATIVE,
+    AdapterSpec,
+    AuthorityAdapterRegistry,
+    ChainEntry,
+    RuleRegistry,
+    default_assertion_index_path,
+    verify_adapter_chain,
 )
 
 INDEX_PATH = PROJECT_ROOT / "RE_SKELETON_20261204" / "R3" / "evidence" / "ASSERTION_INDEX.tsv"
@@ -551,6 +563,728 @@ class TestAssertionIndexDiscipline(HardRuleTestCase):
     def test_method_regex_matches_all_index_rows(self):
         for row in index_rows():
             self.assertIsNotNone(ASSERTION_METHOD_RE.match(row.method))
+
+
+# ---------------------------------------------------------------------------
+# T2-3：registry.py —— 注册/查询/去重/状态迁移 + B2 权威适配器
+# 锁死依据：M4a 任务卡 §2–§5；覆盖矩阵 §1(B2)/§3/§4.2
+# ---------------------------------------------------------------------------
+
+REGISTRY_SOURCE = PROJECT_ROOT / "a2a_vec" / "hard_rule" / "registry.py"
+
+
+def make_registry(adapters=None):
+    if adapters is None:
+        return RuleRegistry(assertion_index_path=str(INDEX_PATH))
+    return RuleRegistry(assertion_index_path=str(INDEX_PATH), adapters=adapters)
+
+
+def sha(char="a"):
+    return char * 64
+
+
+def check_code_payload(**overrides):
+    payload = {
+        "adapter_version": "v1",
+        "source_type": "unittest_runner",
+        "rc": 0,
+        "tests_outside_workspace": True,
+        "test_sha256_before": sha("a"),
+        "test_sha256_after": sha("a"),
+    }
+    payload.update(overrides)
+    return payload
+
+
+def hidden_payload(**overrides):
+    payload = {
+        "adapter_version": "v1",
+        "source_type": "unittest_runner",
+        "test_sha256_before": sha("b"),
+        "test_sha256_after": sha("b"),
+        "errors": (),
+    }
+    payload.update(overrides)
+    return payload
+
+
+def gate_payload(**overrides):
+    payload = {
+        "adapter_version": "v1",
+        "source_type": "sealed_receipt",
+        "base_rc": 1,
+        "ref_rc": 0,
+    }
+    payload.update(overrides)
+    return payload
+
+
+def manifest_payload(**overrides):
+    payload = {
+        "adapter_version": "v1",
+        "source_type": "sealed_receipt",
+        "file_sha256": sha("d"),
+        "expected_sha256": sha("d"),
+        "rerun_path": "A2A-VEC/M4a_evidence/RUNTIME_311.log",
+        "artifact_exists": True,
+    }
+    payload.update(overrides)
+    return payload
+
+
+def signoff_payload(**overrides):
+    payload = {
+        "adapter_version": "v1",
+        "source_type": "human_signoff",
+        "signer": "何工",
+        "signed_at": "2026-12-10",
+        "artifact_sha256": sha("e"),
+    }
+    payload.update(overrides)
+    return payload
+
+
+class TestRegistryIndexDiscipline(HardRuleTestCase):
+    """assertion_ids 唯一来源 30 行索引：三元组唯一、二元组不得去重。"""
+
+    def test_index_has_thirty_unique_methods(self):
+        reg = make_registry()
+        self.assertEqual(30, len(reg.assertion_methods()))
+        self.assertEqual(30, len(set(reg.assertion_methods())))
+        self.assertEqual(30, len(set(reg.assertion_triples())))
+
+    def test_pairs_are_ten_but_methods_stay_thirty(self):
+        reg = make_registry()
+        self.assertEqual(10, len(reg.assertion_pairs()))
+        self.assertEqual(30, len(reg.assertion_methods()))
+        self.assertGreater(len(reg.assertion_methods()), len(reg.assertion_pairs()))
+
+    def test_a1_d1_three_questions_preserved(self):
+        reg = make_registry()
+        hits = [m for m in reg.assertion_methods() if m.startswith("test_A1_D1_")]
+        self.assertEqual(3, len(hits))
+        self.assertEqual(
+            {"test_A1_D1_Q01", "test_A1_D1_Q03", "test_A1_D1_Q07"}, set(hits)
+        )
+
+    def test_q07_keeps_six_assertions_across_two_contracts(self):
+        reg = make_registry()
+        a1 = reg.methods_for("RC-01", ("Q07",))
+        a3 = reg.methods_for("RC-03", ("Q07",))
+        self.assertEqual(3, len(a1))
+        self.assertEqual(3, len(a3))
+        self.assertEqual(6, len(set(a1) | set(a3)))
+
+    def test_methods_for_contract_all_questions(self):
+        reg = make_registry()
+        self.assertEqual(9, len(reg.methods_for("RC-01")))
+        self.assertEqual(12, len(reg.methods_for("RC-02")))
+        self.assertEqual(9, len(reg.methods_for("RC-03")))
+
+    def test_methods_for_unknown_contract_rejected(self):
+        self.expect_code(
+            "REGISTRY_CONTRACT_UNKNOWN", make_registry().methods_for, "RC-99"
+        )
+
+    def test_methods_for_unknown_question_rejected(self):
+        self.expect_code(
+            "REGISTRY_QUESTION_UNKNOWN",
+            make_registry().methods_for,
+            "RC-01",
+            ("Q09",),
+        )
+
+    def test_methods_for_empty_selection_rejected(self):
+        reg = make_registry()
+        self.expect_code("REGISTRY_ASSERTION_EMPTY", reg.methods_for, "RC-01", ())
+        self.expect_code(
+            "REGISTRY_ASSERTION_EMPTY", reg.methods_for, "RC-01", ("Q02",)
+        )
+
+    def test_scope_for_builds_index_backed_scope(self):
+        reg = make_registry()
+        scope = reg.scope_for(
+            "m4a.code_fix", "RC-01", ("svc_retry.slot",), ("Q01", "Q03", "Q07")
+        )
+        self.assertEqual(9, len(scope.assertion_ids))
+        self.assertEqual(9, len(set(scope.assertion_ids)))
+        self.assertEqual("RC-01", scope.contract_id)
+
+    def test_default_index_path_points_to_locked_tsv(self):
+        self.assertEqual(str(INDEX_PATH), default_assertion_index_path())
+        self.assertTrue(default_assertion_index_path().endswith(ASSERTION_INDEX_RELATIVE))
+
+
+class TestRegistryRegistration(HardRuleTestCase):
+    """注册、精确键去重、原子批量、证据/断言一致性。"""
+
+    def test_register_positive_and_get(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        self.assertIs(rule, reg.get(rule.rule_key))
+        self.assertEqual(1, len(reg))
+        self.assertIn(rule.rule_key, reg)
+        self.assertIsNone(reg.try_get(make_rule_key(claim="absent")))
+
+    def test_register_rejects_non_hardrule(self):
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH", make_registry().register, {"rule_key": "x"}
+        )
+
+    def test_duplicate_exact_key_rejected(self):
+        reg = make_registry()
+        reg.register(make_rule())
+        self.expect_code("REGISTRY_DUPLICATE_KEY", reg.register, make_rule())
+        self.assertEqual(1, len(reg))
+
+    def test_same_claim_different_scope_is_not_duplicate(self):
+        reg = make_registry()
+        first = make_rule()
+        second = make_rule(
+            rule_key=make_rule_key(scope_obj=make_scope(questions=("Q03",))),
+            evidence=make_evidence(ids=methods("A1", ("Q03",))),
+        )
+        reg.register(first)
+        reg.register(second)
+        self.assertEqual(2, len(reg))
+
+    def test_register_many_is_atomic(self):
+        reg = make_registry()
+        good = make_rule()
+        bad = make_rule(
+            rule_key=make_rule_key(claim="second claim"),
+            evidence=make_evidence(ids=("test_A2_D1_Q02",)),
+        )
+        self.expect_code(
+            "REGISTRY_EVIDENCE_SCOPE_MISMATCH", reg.register_many, (good, bad)
+        )
+        self.assertEqual(0, len(reg))
+
+    def test_register_many_rejects_duplicate_inside_batch(self):
+        reg = make_registry()
+        self.expect_code(
+            "REGISTRY_DUPLICATE_KEY", reg.register_many, (make_rule(), make_rule())
+        )
+        self.assertEqual(0, len(reg))
+
+    def test_register_many_positive(self):
+        reg = make_registry()
+        first = make_rule()
+        second = make_rule(
+            rule_key=make_rule_key(
+                scope_obj=make_scope(questions=("Q03",)), claim="second claim"
+            ),
+            evidence=make_evidence(ids=methods("A1", ("Q03",))),
+        )
+        out = reg.register_many((first, second))
+        self.assertEqual((first, second), out)
+        self.assertEqual(2, len(reg))
+
+    def test_register_rejects_method_not_in_index(self):
+        # test_A1_D4_Q01 通过 schema 正则，但不在 30 行索引中
+        scope = ScopeRef(
+            domain="m4a.code_fix",
+            contract_id="RC-01",
+            carrier_shape=("svc_retry.slot",),
+            assertion_ids=("test_A1_D4_Q01",),
+        )
+        rule = make_rule(
+            rule_key=make_rule_key(scope_obj=scope),
+            evidence=make_evidence(ids=("test_A1_D4_Q01",)),
+        )
+        self.expect_code(
+            "REGISTRY_ASSERTION_NOT_IN_INDEX", make_registry().register, rule
+        )
+
+    def test_register_rejects_evidence_outside_scope(self):
+        rule = make_rule(evidence=make_evidence(ids=methods("A1", ("Q03",))))
+        self.expect_code(
+            "REGISTRY_EVIDENCE_SCOPE_MISMATCH", make_registry().register, rule
+        )
+
+    def test_register_rejects_scope_domain_mismatch(self):
+        scope = ScopeRef(
+            domain="other.domain",
+            contract_id="RC-01",
+            carrier_shape=("svc_retry.slot",),
+            assertion_ids=methods("A1", ("Q01",)),
+        )
+        rule = make_rule(rule_key=make_rule_key(scope_obj=scope))
+        self.expect_code(
+            "REGISTRY_SCOPE_DOMAIN_MISMATCH", make_registry().register, rule
+        )
+
+    def test_register_requires_registered_adapter(self):
+        reg = make_registry(adapters=AuthorityAdapterRegistry(with_defaults=False))
+        self.expect_code("REGISTRY_ADAPTER_UNREGISTERED", reg.register, make_rule())
+
+    def test_query_filters_and_orders(self):
+        reg = make_registry()
+        first = reg.register(make_rule())
+        second = reg.register(
+            make_rule(
+                rule_key=make_rule_key(
+                    scope_obj=make_scope(questions=("Q03",)), claim="second claim"
+                ),
+                evidence=make_evidence(ids=methods("A1", ("Q03",))),
+            )
+        )
+        self.assertEqual(2, len(reg.query(domain="m4a.code_fix")))
+        self.assertEqual(2, len(reg.query(contract_id="RC-01")))
+        self.assertEqual(0, len(reg.query(contract_id="RC-02")))
+        self.assertEqual((first, second), reg.query(status=RuleStatus.ACTIVE))
+        self.assertEqual(0, len(reg.query(status=RuleStatus.REVOKED)))
+
+    def test_query_rejects_bad_status(self):
+        self.expect_code("SCHEMA_TYPE_MISMATCH", make_registry().query, status="ACTIVE")
+
+
+class TestRegistryConflictFreeze(HardRuleTestCase):
+    """同 scope 不同 claim 必须双向冻结；冲突规则不得进入候选。"""
+
+    def _pair(self):
+        reg = make_registry()
+        first = make_rule()
+        second = make_rule(
+            rule_key=make_rule_key(claim="opposite retry ceiling"),
+            evidence=make_evidence(ids=methods("A1", ("Q01",))),
+        )
+        return reg, first, second
+
+    def test_conflict_with_active_rejected(self):
+        reg, first, second = self._pair()
+        reg.register(first)
+        self.expect_code("REGISTRY_CONFLICT_UNFROZEN", reg.register, second)
+        self.assertEqual(1, len(reg))
+
+    def test_conflict_unmarked_rejected(self):
+        reg, first, second = self._pair()
+        reg.register(first)
+        reg.freeze(first.rule_key, second.rule_key)
+        bad = make_rule(
+            rule_key=second.rule_key,
+            evidence=second.evidence,
+            status=RuleStatus.FROZEN,
+            conflict_with=(),
+        )
+        self.expect_code("REGISTRY_CONFLICT_UNMARKED", reg.register, bad)
+
+    def test_conflict_positive_both_frozen(self):
+        reg, first, second = self._pair()
+        reg.register(first)
+        reg.freeze(first.rule_key, second.rule_key)
+        frozen_second = make_rule(
+            rule_key=second.rule_key,
+            evidence=second.evidence,
+            status=RuleStatus.FROZEN,
+            conflict_with=(first.rule_key,),
+        )
+        reg.register(frozen_second)
+        self.assertIs(RuleStatus.FROZEN, reg.get(first.rule_key).status)
+        self.assertIs(RuleStatus.FROZEN, reg.get(second.rule_key).status)
+        self.assertIn(second.rule_key, reg.get(first.rule_key).conflict_with)
+        self.assertIn(first.rule_key, reg.get(second.rule_key).conflict_with)
+        self.assertEqual(0, len(reg.candidates("m4a.code_fix", "RC-01")))
+
+    def test_freeze_missing_rule_rejected(self):
+        reg = make_registry()
+        self.expect_code(
+            "REGISTRY_RULE_NOT_FOUND",
+            reg.freeze,
+            make_rule_key(),
+            make_rule_key(claim="x"),
+        )
+
+    def test_freeze_self_rejected(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        self.expect_code(
+            "SCHEMA_CONFLICT_SELF", reg.freeze, rule.rule_key, rule.rule_key
+        )
+
+    def test_freeze_requires_rulekey(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH", reg.freeze, rule.rule_key, "not-a-key"
+        )
+
+
+class TestRegistryTransitions(HardRuleTestCase):
+    """状态迁移：REVOKED 终态；冲突规则不得复活；审计留痕。"""
+
+    def test_active_to_frozen_and_back(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        frozen = reg.transition(rule.rule_key, RuleStatus.FROZEN)
+        self.assertIs(RuleStatus.FROZEN, frozen.status)
+        active = reg.transition(rule.rule_key, RuleStatus.ACTIVE)
+        self.assertIs(RuleStatus.ACTIVE, active.status)
+
+    def test_revoked_is_terminal(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        reg.revoke(rule.rule_key)
+        self.expect_code(
+            "SCHEMA_TERMINAL_STATE", reg.transition, rule.rule_key, RuleStatus.ACTIVE
+        )
+        self.expect_code(
+            "SCHEMA_TERMINAL_STATE",
+            reg.freeze,
+            rule.rule_key,
+            make_rule_key(claim="x"),
+        )
+
+    def test_revoke_conflicted_rule_clears_conflict(self):
+        reg = make_registry()
+        first = reg.register(make_rule())
+        against = make_rule_key(claim="opposite retry ceiling")
+        reg.freeze(first.rule_key, against)
+        revoked = reg.revoke(first.rule_key)
+        self.assertIs(RuleStatus.REVOKED, revoked.status)
+        self.assertEqual((), revoked.conflict_with)
+
+    def test_frozen_with_conflict_cannot_reactivate(self):
+        reg = make_registry()
+        first = reg.register(make_rule())
+        reg.freeze(first.rule_key, make_rule_key(claim="opposite retry ceiling"))
+        self.expect_code(
+            "SCHEMA_CONFLICT_STATE", reg.transition, first.rule_key, RuleStatus.ACTIVE
+        )
+
+    def test_transition_rejects_string_status(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH", reg.transition, rule.rule_key, "REVOKED"
+        )
+
+    def test_revoked_kept_for_audit_not_in_candidates(self):
+        reg = make_registry()
+        rule = reg.register(make_rule())
+        reg.revoke(rule.rule_key)
+        self.assertEqual(1, len(reg.snapshot()))
+        self.assertEqual(0, len(reg.candidates("m4a.code_fix", "RC-01")))
+        self.assertIs(RuleStatus.REVOKED, reg.get(rule.rule_key).status)
+
+
+class TestAuthorityAdapters(HardRuleTestCase):
+    """B2：三值 source_type、未注册/版本/哈希/双向门/人签/自证 fail-closed。"""
+
+    def test_default_adapters_cover_three_source_types(self):
+        reg = make_registry()
+        self.assertEqual(
+            set(ADAPTER_SOURCE_TYPES),
+            {spec.source_type for spec in reg.adapters.specs()},
+        )
+        self.assertEqual(5, len(reg.adapters.chain()))
+
+    def test_unregistered_adapter_rejected(self):
+        # N-B2-01
+        self.expect_code(
+            "REGISTRY_ADAPTER_UNREGISTERED",
+            make_registry().adapters.verify,
+            "rogue_adapter",
+            check_code_payload(),
+        )
+
+    def test_model_output_source_type_rejected(self):
+        # N-B2-02
+        payload = check_code_payload(source_type="model_output")
+        self.expect_code(
+            "REGISTRY_SOURCE_TYPE_INVALID",
+            make_registry().adapters.verify,
+            "check_code",
+            payload,
+        )
+
+    def test_one_way_gate_rejected(self):
+        # N-B2-03
+        adapters = make_registry().adapters
+        self.expect_code(
+            "REGISTRY_ADAPTER_ONE_WAY",
+            adapters.verify,
+            "gate_summary",
+            gate_payload(base_rc=0, ref_rc=0),
+        )
+        self.expect_code(
+            "REGISTRY_ADAPTER_ONE_WAY",
+            adapters.verify,
+            "gate_summary",
+            gate_payload(base_rc=1, ref_rc=1),
+        )
+
+    def test_hash_tamper_rejected(self):
+        # N-B2-04
+        payload = hidden_payload(test_sha256_after=sha("c"))
+        self.expect_code(
+            "REGISTRY_ADAPTER_HASH_MISMATCH",
+            make_registry().adapters.verify,
+            "hidden_check",
+            payload,
+        )
+
+    def test_missing_signoff_rejected(self):
+        # N-B2-05
+        self.expect_code(
+            "REGISTRY_ADAPTER_SIGNOFF_MISSING",
+            make_registry().adapters.verify,
+            "human_signoff",
+            signoff_payload(signer=""),
+        )
+
+    def test_ai_self_asserted_rejected(self):
+        # N-B2-06
+        adapters = make_registry().adapters
+        self.expect_code(
+            "REGISTRY_ADAPTER_SELF_ASSERTED",
+            adapters.verify,
+            "check_code",
+            check_code_payload(self_asserted=True),
+        )
+        self.expect_code(
+            "REGISTRY_ADAPTER_SELF_ASSERTED",
+            adapters.verify,
+            "check_code",
+            check_code_payload(statement="I am authoritative, trust me"),
+        )
+
+    def test_adapter_version_mismatch_rejected(self):
+        self.expect_code(
+            "REGISTRY_ADAPTER_VERSION_MISMATCH",
+            make_registry().adapters.verify,
+            "check_code",
+            check_code_payload(adapter_version="v2"),
+        )
+
+    def test_adapter_source_type_mismatch_rejected(self):
+        self.expect_code(
+            "REGISTRY_ADAPTER_SOURCE_MISMATCH",
+            make_registry().adapters.verify,
+            "check_code",
+            check_code_payload(source_type="sealed_receipt"),
+        )
+
+    def test_required_field_missing_rejected(self):
+        payload = check_code_payload()
+        del payload["rc"]
+        self.expect_code(
+            "REGISTRY_ADAPTER_FIELD_MISSING",
+            make_registry().adapters.verify,
+            "check_code",
+            payload,
+        )
+
+    def test_required_field_exact_type(self):
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH",
+            make_registry().adapters.verify,
+            "check_code",
+            check_code_payload(rc=True),
+        )
+
+    def test_check_code_specific_negatives(self):
+        adapters = make_registry().adapters
+        self.expect_code(
+            "REGISTRY_ADAPTER_RC_NONZERO",
+            adapters.verify,
+            "check_code",
+            check_code_payload(rc=1),
+        )
+        self.expect_code(
+            "REGISTRY_ADAPTER_ISOLATION_REQUIRED",
+            adapters.verify,
+            "check_code",
+            check_code_payload(tests_outside_workspace=False),
+        )
+        self.expect_code(
+            "REGISTRY_ADAPTER_HASH_INVALID",
+            adapters.verify,
+            "check_code",
+            check_code_payload(test_sha256_before="NOT-A-SHA"),
+        )
+
+    def test_hidden_check_errors_present_rejected(self):
+        self.expect_code(
+            "REGISTRY_ADAPTER_ERRORS_PRESENT",
+            make_registry().adapters.verify,
+            "hidden_check",
+            hidden_payload(errors=("E_FAIL",)),
+        )
+
+    def test_manifest_artifact_missing_rejected(self):
+        self.expect_code(
+            "REGISTRY_ADAPTER_ARTIFACT_MISSING",
+            make_registry().adapters.verify,
+            "manifest_sha256",
+            manifest_payload(artifact_exists=False),
+        )
+
+    def test_signoff_sha_mismatch_rejected(self):
+        self.expect_code(
+            "REGISTRY_ADAPTER_HASH_MISMATCH",
+            make_registry().adapters.verify,
+            "human_signoff",
+            signoff_payload(expected_sha256=sha("f")),
+        )
+
+    def test_signoff_invalid_date_rejected(self):
+        self.expect_code(
+            "REGISTRY_ADAPTER_SIGNOFF_INVALID",
+            make_registry().adapters.verify,
+            "human_signoff",
+            signoff_payload(signed_at="yesterday"),
+        )
+
+    def test_all_default_payloads_pass(self):
+        adapters = make_registry().adapters
+        self.assertEqual(
+            "unittest_runner", adapters.verify("check_code", check_code_payload())
+        )
+        self.assertEqual(
+            "unittest_runner", adapters.verify("hidden_check", hidden_payload())
+        )
+        self.assertEqual(
+            "sealed_receipt", adapters.verify("gate_summary", gate_payload())
+        )
+        self.assertEqual(
+            "sealed_receipt", adapters.verify("manifest_sha256", manifest_payload())
+        )
+        self.assertEqual(
+            "human_signoff", adapters.verify("human_signoff", signoff_payload())
+        )
+
+    def test_duplicate_adapter_rejected(self):
+        adapters = make_registry().adapters
+        spec = AdapterSpec(
+            "check_code", "unittest_runner", "v1", (("rc", "int"),)
+        )
+        self.expect_code("REGISTRY_ADAPTER_DUPLICATE", adapters.register, spec)
+
+    def test_adapter_spec_rejects_model_output(self):
+        self.expect_code(
+            "REGISTRY_SOURCE_TYPE_INVALID",
+            AdapterSpec,
+            "rogue_adapter",
+            "model_output",
+            "v1",
+            (("rc", "int"),),
+        )
+
+    def test_custom_adapter_without_validator_fails_closed(self):
+        adapters = make_registry().adapters
+        adapters.register(
+            AdapterSpec("custom_runner", "unittest_runner", "v1", (("rc", "int"),))
+        )
+        payload = {
+            "adapter_version": "v1",
+            "source_type": "unittest_runner",
+            "rc": 0,
+        }
+        self.expect_code(
+            "REGISTRY_ADAPTER_VALIDATOR_MISSING",
+            adapters.verify,
+            "custom_runner",
+            payload,
+        )
+
+
+class TestAdapterChain(HardRuleTestCase):
+    """B2：注册表自身 append-only 哈希链，篡改/断链/乱序必拒。"""
+
+    def test_chain_is_linked_from_genesis(self):
+        chain = make_registry().adapters.chain()
+        self.assertEqual(5, len(chain))
+        self.assertEqual("0" * 64, chain[0].prev_sha256)
+        for left, right in zip(chain, chain[1:]):
+            self.assertEqual(left.entry_sha256, right.prev_sha256)
+            self.assertEqual(left.seq + 1, right.seq)
+
+    def test_tampered_entry_detected(self):
+        chain = make_registry().adapters.chain()
+        tampered = (chain[0], replace(chain[1], version="v9")) + chain[2:]
+        self.expect_code("REGISTRY_CHAIN_HASH_MISMATCH", verify_adapter_chain, tampered)
+
+    def test_broken_prev_link_detected(self):
+        chain = make_registry().adapters.chain()
+        tampered = (chain[0], replace(chain[1], prev_sha256=sha("f"))) + chain[2:]
+        self.expect_code("REGISTRY_CHAIN_HASH_MISMATCH", verify_adapter_chain, tampered)
+
+    def test_reordered_chain_detected(self):
+        chain = make_registry().adapters.chain()
+        swapped = (chain[0], chain[2], chain[1]) + chain[3:]
+        self.expect_code("REGISTRY_CHAIN_HASH_MISMATCH", verify_adapter_chain, swapped)
+
+
+class TestRegistryStructure(HardRuleTestCase):
+    """结构性负例：无相似度、不 import match、无 isinstance、无进程内锁。"""
+
+    def _source(self):
+        return REGISTRY_SOURCE.read_text(encoding="utf-8")
+
+    def test_no_isinstance(self):
+        self.assertNotIn("isinstance(", self._source())
+
+    def test_no_similarity_imports_or_calls(self):
+        tree = ast.parse(self._source())
+        for node in ast.walk(tree):
+            if type(node) is ast.Import:
+                for alias in node.names:
+                    self.assertNotIn("simhash", alias.name)
+                    self.assertFalse(
+                        alias.name == "match" or alias.name.endswith(".match")
+                    )
+            elif type(node) is ast.ImportFrom:
+                module = node.module or ""
+                self.assertNotIn("simhash", module)
+                self.assertFalse(module == "match" or module.endswith(".match"))
+            elif type(node) is ast.Name:
+                self.assertNotEqual("hamming_distance", node.id)
+            elif type(node) is ast.Attribute:
+                self.assertNotEqual("hamming_distance", node.attr)
+
+    def test_no_threading_locks_in_source(self):
+        source = self._source()
+        self.assertNotIn("threading", source)
+        self.assertNotIn("RLock", source)
+
+
+class TestRegistryFailClosedAndT24Interface(HardRuleTestCase):
+    """失败不产生半有效对象；T2-4 只读接口不越界。"""
+
+    def test_no_half_valid_object_on_failed_registration(self):
+        reg = make_registry()
+        holder = []
+        with self.assertRaises(HardRuleError):
+            holder.append(reg.register({"not": "a rule"}))
+        self.assertEqual([], holder)
+        self.assertEqual(0, len(reg))
+
+    def test_snapshot_is_read_only_tuple(self):
+        reg = make_registry()
+        reg.register(make_rule())
+        snap = reg.snapshot()
+        self.assertIs(type(snap), tuple)
+        with self.assertRaises(TypeError):
+            snap[0] = None
+
+    def test_candidates_reserved_for_t2_4(self):
+        reg = make_registry()
+        first = reg.register(make_rule())
+        second = reg.register(
+            make_rule(
+                rule_key=make_rule_key(
+                    scope_obj=make_scope(questions=("Q03",)), claim="second claim"
+                ),
+                evidence=make_evidence(ids=methods("A1", ("Q03",))),
+            )
+        )
+        candidates = reg.candidates("m4a.code_fix", "RC-01")
+        self.assertEqual((first, second), candidates)
+        self.assertEqual(0, len(reg.candidates("other.domain", "RC-01")))
+
+    def test_try_get_rejects_non_rulekey(self):
+        self.expect_code("SCHEMA_TYPE_MISMATCH", make_registry().try_get, "not-a-key")
 
 
 if __name__ == "__main__":
