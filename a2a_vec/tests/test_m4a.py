@@ -5,11 +5,15 @@
 """
 
 import ast
+import json
+import multiprocessing
 import os
 import re
 import sys
 import tempfile
+import time
 import unittest
+from unittest import mock
 from dataclasses import FrozenInstanceError, replace
 from pathlib import Path
 from types import MappingProxyType
@@ -61,6 +65,14 @@ from a2a_vec.hard_rule.anchor_checks import (
     load_assertion_catalog,
     read_gate_summary,
     read_version_facts,
+)
+
+from a2a_vec.hard_rule import store_lock as store_lock_module
+from a2a_vec.hard_rule.store_lock import (
+    GENESIS_SHA256,
+    LockedChainStore,
+    WriterLock,
+    canonical_json,
 )
 
 INDEX_PATH = PROJECT_ROOT / "RE_SKELETON_20261204" / "R3" / "evidence" / "ASSERTION_INDEX.tsv"
@@ -2583,6 +2595,488 @@ class TestAnchorStructure(HardRuleTestCase):
         )
         self.assertIs(type(result), AnchorCheckResult)
         self.assertIsNot(type(result), bool)
+
+
+# ---------------------------------------------------------------------------
+# T2-6：store_lock.py —— 文件锁 + fsync + append-only 哈希链
+# 锁死依据：M4a 任务卡 §4 B4；覆盖矩阵 行 16 / 行 112–114
+# ---------------------------------------------------------------------------
+
+STORE_LOCK_SOURCE = PROJECT_ROOT / "a2a_vec" / "hard_rule" / "store_lock.py"
+HARD_RULE_SOURCES = PROJECT_ROOT / "a2a_vec" / "hard_rule"
+
+
+def _write_text_file(path, text):
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+
+def _write_json_file(path, obj):
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(obj))
+
+
+def _read_json_file(path):
+    with open(path, "r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _wait_for_path(path, proc, timeout):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if os.path.exists(path):
+            return True
+        if not proc.is_alive():
+            return os.path.exists(path)
+        time.sleep(0.01)
+    return os.path.exists(path)
+
+
+def _child_hold_and_append(jsonl_path, lock_path, ready_path, release_path, result_path):
+    try:
+        store = LockedChainStore(jsonl_path, lock_path=lock_path)
+        with store.writer_lock():
+            _write_text_file(ready_path, "ready\n")
+            deadline = time.time() + 10.0
+            while not os.path.exists(release_path):
+                if time.time() > deadline:
+                    raise RuntimeError("release timeout")
+                time.sleep(0.005)
+            record = store.append_under_lock({"writer": "A"})
+        _write_json_file(result_path, {"ok": True, "seq": record.seq})
+    except BaseException as exc:
+        _write_json_file(
+            result_path,
+            {"ok": False, "code": getattr(exc, "code", type(exc).__name__)},
+        )
+
+
+def _child_append(jsonl_path, lock_path, ready_path, result_path):
+    try:
+        deadline = time.time() + 10.0
+        while not os.path.exists(ready_path):
+            if time.time() > deadline:
+                raise RuntimeError("ready timeout")
+            time.sleep(0.005)
+        store = LockedChainStore(jsonl_path, lock_path=lock_path)
+        record = store.append({"writer": "B"})
+        _write_json_file(result_path, {"ok": True, "seq": record.seq})
+    except HardRuleError as exc:
+        _write_json_file(result_path, {"ok": False, "code": exc.code})
+    except BaseException as exc:
+        _write_json_file(
+            result_path, {"ok": False, "code": type(exc).__name__}
+        )
+
+
+def _child_append_once(jsonl_path, lock_path, result_path):
+    try:
+        store = LockedChainStore(jsonl_path, lock_path=lock_path)
+        record = store.append({"writer": "A"})
+        _write_json_file(result_path, {"ok": True, "seq": record.seq})
+    except BaseException as exc:
+        _write_json_file(
+            result_path,
+            {"ok": False, "code": getattr(exc, "code", type(exc).__name__)},
+        )
+
+
+def scan_thread_lock_source(source, filename="<b4-inline>"):
+    """AST 扫描：禁用 threading 及其 RLock/Lock；字符串常量不算违规。"""
+    tree = ast.parse(source, filename=filename)
+    for node in ast.walk(tree):
+        if type(node) is ast.Import:
+            for alias in node.names:
+                if alias.name == "threading" or alias.name.startswith("threading."):
+                    raise HardRuleError(
+                        "THREAD_LOCK_FORBIDDEN",
+                        "%s: line %d imports %r" % (filename, node.lineno, alias.name),
+                    )
+        elif type(node) is ast.ImportFrom:
+            module = node.module or ""
+            if module == "threading" or module.startswith("threading."):
+                raise HardRuleError(
+                    "THREAD_LOCK_FORBIDDEN",
+                    "%s: line %d imports from threading" % (filename, node.lineno),
+                )
+        elif type(node) is ast.Attribute:
+            if node.attr in ("RLock", "Lock"):
+                raise HardRuleError(
+                    "THREAD_LOCK_FORBIDDEN",
+                    "%s: line %d uses .%s" % (filename, node.lineno, node.attr),
+                )
+        elif type(node) is ast.Name:
+            if node.id in ("RLock", "Lock"):
+                raise HardRuleError(
+                    "THREAD_LOCK_FORBIDDEN",
+                    "%s: line %d uses %s" % (filename, node.lineno, node.id),
+                )
+    return True
+
+
+class TestWriterLock(HardRuleTestCase):
+    """文件锁：O_CREAT|O_EXCL 原子创建、fsync、异常释放。"""
+
+    def _lock_path(self):
+        handle, path = tempfile.mkstemp(suffix=".lock")
+        os.close(handle)
+        os.unlink(path)
+        self.addCleanup(lambda: os.path.exists(path) and os.unlink(path))
+        return path
+
+    def test_acquire_creates_and_release_removes(self):
+        path = self._lock_path()
+        lock = WriterLock(path)
+        self.assertFalse(lock.held)
+        lock.acquire()
+        self.assertTrue(lock.held)
+        self.assertTrue(os.path.isfile(path))
+        lock.release()
+        self.assertFalse(lock.held)
+        self.assertFalse(os.path.exists(path))
+
+    def test_second_acquire_rejected(self):
+        path = self._lock_path()
+        first = WriterLock(path)
+        first.acquire()
+        try:
+            self.expect_code("WRITER_LOCK_HELD", WriterLock(path).acquire)
+        finally:
+            first.release()
+
+    def test_context_manager_releases_on_exception(self):
+        path = self._lock_path()
+        with self.assertRaises(RuntimeError):
+            with WriterLock(path):
+                raise RuntimeError("boom")
+        self.assertFalse(os.path.exists(path))
+        with WriterLock(path):
+            self.assertTrue(os.path.isfile(path))
+        self.assertFalse(os.path.exists(path))
+
+    def test_release_is_idempotent(self):
+        path = self._lock_path()
+        lock = WriterLock(path)
+        lock.acquire()
+        lock.release()
+        lock.release()
+        self.assertFalse(lock.held)
+
+    def test_lock_file_contains_pid(self):
+        path = self._lock_path()
+        with WriterLock(path):
+            with open(path, "r", encoding="ascii") as fh:
+                self.assertEqual(str(os.getpid()), fh.read().strip())
+
+    def test_acquire_fsync_failure_cleans_lock(self):
+        path = self._lock_path()
+        lock = WriterLock(path)
+        with mock.patch.object(store_lock_module, "_fsync", side_effect=OSError("boom")):
+            self.expect_code("FSYNC_FAILED", lock.acquire)
+        self.assertFalse(lock.held)
+        self.assertFalse(os.path.exists(path))
+        lock.acquire()
+        lock.release()
+
+    def test_lock_path_must_be_str(self):
+        self.expect_code("SCHEMA_TYPE_MISMATCH", WriterLock, 123)
+
+
+class TestLockedChainStore(HardRuleTestCase):
+    """append-only JSONL：seq/prev/genesis 与链校验。"""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.path = os.path.join(self._tmp.name, "chain.jsonl")
+        self.store = LockedChainStore(self.path)
+
+    def test_first_record_uses_genesis(self):
+        record = self.store.append({"n": 1})
+        self.assertEqual(1, record.seq)
+        self.assertEqual(GENESIS_SHA256, record.prev_sha256)
+        self.assertEqual(64, len(record.entry_sha256))
+
+    def test_two_records_link(self):
+        first = self.store.append({"n": 1})
+        second = self.store.append({"n": 2})
+        self.assertEqual(2, second.seq)
+        self.assertEqual(first.entry_sha256, second.prev_sha256)
+        records = self.store.verify()
+        self.assertEqual(2, len(records))
+        self.assertEqual([{"n": 1}, {"n": 2}], [r.payload for r in records])
+
+    def test_jsonl_matches_records(self):
+        self.store.append({"n": 1})
+        self.store.append({"n": 2})
+        with open(self.path, "r", encoding="utf-8") as fh:
+            lines = [json.loads(line) for line in fh if line.strip()]
+        self.assertEqual(2, len(lines))
+        self.assertEqual(1, lines[0]["seq"])
+        self.assertEqual(lines[1]["prev_sha256"], lines[0]["entry_sha256"])
+
+    def test_verify_empty_store(self):
+        self.assertEqual((), self.store.verify())
+        self.assertEqual((), self.store.records())
+        self.assertIsNone(self.store.last())
+
+    def test_append_rejects_non_dict(self):
+        self.expect_code("SCHEMA_TYPE_MISMATCH", self.store.append, ["n", 1])
+
+    def test_append_rejects_unserializable(self):
+        self.expect_code(
+            "SCHEMA_TYPE_MISMATCH", self.store.append, {"bad": object()}
+        )
+
+    def test_last_returns_tail(self):
+        self.store.append({"n": 1})
+        tail = self.store.append({"n": 2})
+        self.assertEqual(tail, self.store.last())
+
+    def test_nested_append_same_lock_rejected(self):
+        with self.store.writer_lock():
+            self.expect_code("WRITER_LOCK_HELD", self.store.append, {"n": 1})
+        self.assertEqual(1, self.store.append({"n": 1}).seq)
+
+    def test_malformed_json_rejected(self):
+        _write_text_file(self.path, "{not json}\n")
+        self.expect_code("CHAIN_HASH_MISMATCH", self.store.verify)
+
+
+class TestChainTamper(HardRuleTestCase):
+    """N-B4-02：改 prev_sha / 记录体 / 摘要 / 乱序 / 缺行均拒。"""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.path = os.path.join(self._tmp.name, "chain.jsonl")
+        self.store = LockedChainStore(self.path)
+        self.store.append({"n": 1})
+        self.store.append({"n": 2})
+
+    def _rows(self):
+        with open(self.path, "r", encoding="utf-8") as fh:
+            return [json.loads(line) for line in fh if line.strip()]
+
+    def _write_rows(self, rows):
+        with open(self.path, "w", encoding="utf-8") as fh:
+            for row in rows:
+                fh.write(canonical_json(row) + "\n")
+
+    def test_tampered_prev_sha_rejected(self):
+        rows = self._rows()
+        rows[1]["prev_sha256"] = sha("f")
+        self._write_rows(rows)
+        self.expect_code("CHAIN_HASH_MISMATCH", self.store.verify)
+
+    def test_tampered_payload_rejected(self):
+        rows = self._rows()
+        rows[0]["payload"]["n"] = 99
+        self._write_rows(rows)
+        self.expect_code("CHAIN_HASH_MISMATCH", self.store.verify)
+
+    def test_tampered_entry_sha_rejected(self):
+        rows = self._rows()
+        rows[1]["entry_sha256"] = sha("e")
+        self._write_rows(rows)
+        self.expect_code("CHAIN_HASH_MISMATCH", self.store.verify)
+
+    def test_reordered_records_rejected(self):
+        rows = self._rows()
+        self._write_rows([rows[1], rows[0]])
+        self.expect_code("CHAIN_HASH_MISMATCH", self.store.verify)
+
+    def test_missing_head_rejected(self):
+        rows = self._rows()
+        self._write_rows([rows[1]])
+        self.expect_code("CHAIN_HASH_MISMATCH", self.store.verify)
+
+    def test_append_after_tamper_rejected_and_lock_released(self):
+        rows = self._rows()
+        rows[0]["payload"]["n"] = 99
+        self._write_rows(rows)
+        self.expect_code("CHAIN_HASH_MISMATCH", self.store.append, {"n": 3})
+        self.assertFalse(os.path.exists(self.store.lock_path))
+
+
+class TestConcurrentWriters(HardRuleTestCase):
+    """N-B4-01：真实双进程并写，第二个被拒；锁释放后可继续写。"""
+
+    def _paths(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = tmp.name
+        return (
+            os.path.join(root, "chain.jsonl"),
+            os.path.join(root, "chain.jsonl.lock"),
+            os.path.join(root, "ready"),
+            os.path.join(root, "release"),
+            os.path.join(root, "a.json"),
+            os.path.join(root, "b.json"),
+        )
+
+    def _terminate(self, proc):
+        proc.join(20.0)
+        if proc.is_alive():
+            proc.terminate()
+            proc.join(5.0)
+        self.assertFalse(proc.is_alive())
+
+    def test_two_real_processes_second_rejected(self):
+        jsonl, lock_path, ready, release, result_a, result_b = self._paths()
+        ctx = multiprocessing.get_context("spawn")
+        holder = ctx.Process(
+            target=_child_hold_and_append,
+            args=(jsonl, lock_path, ready, release, result_a),
+        )
+        challenger = ctx.Process(
+            target=_child_append,
+            args=(jsonl, lock_path, ready, result_b),
+        )
+        holder.start()
+        self.assertIs(type(holder.pid), int)
+        self.assertGreater(holder.pid, 0)
+        self.assertNotEqual(os.getpid(), holder.pid)
+        try:
+            self.assertTrue(
+                _wait_for_path(ready, holder, 15.0),
+                "holder process did not acquire lock",
+            )
+            challenger.start()
+            self.assertIs(type(challenger.pid), int)
+            self.assertGreater(challenger.pid, 0)
+            self.assertNotEqual(os.getpid(), challenger.pid)
+            self.assertTrue(
+                _wait_for_path(result_b, challenger, 15.0),
+                "challenger process did not finish",
+            )
+            b_result = _read_json_file(result_b)
+            self.assertFalse(b_result["ok"])
+            self.assertEqual("WRITER_LOCK_HELD", b_result["code"])
+
+            _write_text_file(release, "go\n")
+            self.assertTrue(
+                _wait_for_path(result_a, holder, 15.0),
+                "holder process did not finish",
+            )
+            a_result = _read_json_file(result_a)
+            self.assertTrue(a_result["ok"])
+            self.assertEqual(1, a_result["seq"])
+        finally:
+            self._terminate(holder)
+            if challenger.pid is not None:
+                self._terminate(challenger)
+
+        self.assertFalse(os.path.exists(lock_path))
+        store = LockedChainStore(jsonl, lock_path=lock_path)
+        records = store.verify()
+        self.assertEqual(1, len(records))
+        self.assertEqual({"writer": "A"}, records[0].payload)
+
+    def test_lock_released_after_process_allows_next_writer(self):
+        jsonl, lock_path, _ready, _release, result_a, _result_b = self._paths()
+        ctx = multiprocessing.get_context("spawn")
+        writer = ctx.Process(
+            target=_child_append_once, args=(jsonl, lock_path, result_a)
+        )
+        writer.start()
+        self.assertIs(type(writer.pid), int)
+        self.assertGreater(writer.pid, 0)
+        self.assertNotEqual(os.getpid(), writer.pid)
+        try:
+            self.assertTrue(
+                _wait_for_path(result_a, writer, 15.0),
+                "child writer did not finish",
+            )
+            self.assertTrue(_read_json_file(result_a)["ok"])
+        finally:
+            self._terminate(writer)
+        self.assertFalse(os.path.exists(lock_path))
+        store = LockedChainStore(jsonl, lock_path=lock_path)
+        self.assertEqual(2, store.append({"writer": "parent"}).seq)
+
+
+class TestFsyncFailure(HardRuleTestCase):
+    """FSYNC_FAILED：回滚未持久化记录并释放锁。"""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.path = os.path.join(self._tmp.name, "chain.jsonl")
+        self.store = LockedChainStore(self.path)
+        self.store.append({"n": 1})
+
+    def test_append_fsync_failure_rolls_back_and_releases(self):
+        with self.store.writer_lock():
+            with mock.patch.object(
+                store_lock_module, "_fsync", side_effect=OSError("boom")
+            ):
+                self.expect_code(
+                    "FSYNC_FAILED", self.store.append_under_lock, {"n": 2}
+                )
+        self.assertFalse(os.path.exists(self.store.lock_path))
+        self.assertEqual(1, len(self.store.verify()))
+        self.assertEqual(2, self.store.append({"n": 2}).seq)
+
+    def test_failure_does_not_leave_partial_jsonl(self):
+        with self.store.writer_lock():
+            with mock.patch.object(
+                store_lock_module, "_fsync", side_effect=OSError("boom")
+            ):
+                self.expect_code(
+                    "FSYNC_FAILED", self.store.append_under_lock, {"n": 2}
+                )
+        with open(self.path, "r", encoding="utf-8") as fh:
+            lines = [line for line in fh if line.strip()]
+        self.assertEqual(1, len(lines))
+
+
+class TestB4StaticScan(HardRuleTestCase):
+    """N-B4-03：AST 扫描 threading/RLock，注入样本必须被抓。"""
+
+    def test_all_hard_rule_sources_clean(self):
+        sources = sorted(HARD_RULE_SOURCES.glob("*.py"))
+        self.assertIn("store_lock.py", {p.name for p in sources})
+        for path in sources:
+            self.assertIs(
+                True,
+                scan_thread_lock_source(
+                    path.read_text(encoding="utf-8"), str(path)
+                ),
+            )
+
+    def test_injected_threading_rlock_rejected(self):
+        samples = [
+            "import threading\nlock = threading.RLock()\n",
+            "import threading as t\nlock = t.Lock()\n",
+            "from threading import RLock\n",
+        ]
+        for sample in samples:
+            self.expect_code(
+                "THREAD_LOCK_FORBIDDEN", scan_thread_lock_source, sample
+            )
+
+    def test_scanner_is_not_vacuous(self):
+        self.assertIs(True, scan_thread_lock_source("x = 1\n"))
+        self.expect_code(
+            "THREAD_LOCK_FORBIDDEN",
+            scan_thread_lock_source,
+            "import threading\nlock = threading.RLock()\n",
+        )
+
+    def test_scanner_is_ast_not_grep(self):
+        source = 'NOTE = "threading.RLock"\nNAME = "Lock"\n'
+        self.assertIs(True, scan_thread_lock_source(source))
+
+    def test_store_lock_source_has_no_thread_import(self):
+        tree = ast.parse(STORE_LOCK_SOURCE.read_text(encoding="utf-8"))
+        modules = []
+        for node in ast.walk(tree):
+            if type(node) is ast.ImportFrom:
+                modules.append(node.module or "")
+            elif type(node) is ast.Import:
+                modules.extend(alias.name for alias in node.names)
+        self.assertNotIn("threading", modules)
 
 
 if __name__ == "__main__":
