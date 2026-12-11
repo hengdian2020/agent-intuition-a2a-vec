@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：2112
+# 文件总数：2113
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -2039,6 +2039,7 @@ dad126a668f8f036a7b635a071291abb8f2c4921a06ca88a88b2e4f32977ff6f  644  18224  a2
 2a4ae8bd85669cd7f8dee8a01cd0b769216c32ea73c7e8cf2638c0b77061d2f2  644  14005  a2a_vec/contradict.py
 e1e1d508f9759b5204ab9ffad507a996aa05107399c47ba493434e50edca6bec  644  3036  a2a_vec/epistemic.py
 ded02b57e0a2acbc1a24b348142a714ddfb5242a758523fa5a3244a671c5df5d  644  5716  a2a_vec/hard_rule/CHANGELOG.md
+c295a49b80815e058b127e2754fd753c4951d6c2ab0eab7ed0df822ee7cd8f6a  644  9243  a2a_vec/hard_rule/README.md
 06a47058cd17671e9c60c0caf1187bbcfb100c966c61a98a5ccaad63a078f3d9  644  810  a2a_vec/hard_rule/__init__.py
 23fbe64fe078dae2581555b66212e73bbc9e088be6318e73fbf97a670ceb3aa7  644  28741  a2a_vec/hard_rule/anchor_checks.py
 be6011a9d6fcd174972dd7c32320ef3cf4777c8d77583d3520a5885fb80d4c3f  644  9673  a2a_vec/hard_rule/match.py
