@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：2125
+# 文件总数：2127
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -184,14 +184,15 @@ e0e113ca74bb292af4d2751a1a2c2e2fef1b2c70033ff26e639bccfb013ecb12  644  2720  /Us
 74028a6f174cf968bf20bcc3af35b290505946e50b4ecdd2d2da7a3363ad63ca  644  20929  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-20261127-01/ORDER.dryrun.log
 c6296f93271cd57f1946f86597c9905fd507733e66f80dcd960be7f5386f5c6c  644  1878  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-20261127-01/ORDER.txt
 f7cf61fcf21ad6eaf0c23674eecfe6ea312ff27849061bc20ef33fc20dab2d19  644  1351  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-20261127-01/PROMPT.md
-196cc656540e367864ff915dc41f527412c47850cc30b72b015819065ee58996  644  353  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/A/claim.json
+c10589c660f09f1d4adb843313726646730bcdfa97a7358862b289233f9b2296  644  365  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/A/claim.json
+196cc656540e367864ff915dc41f527412c47850cc30b72b015819065ee58996  644  353  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/A/claim.prev-1.json
 276e5f2d52f9cada8cbb6ef9087fd0be2ca6add533bc156449aefaf9e582874d  644  261  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/A/input/detail.csv
 b4ccf1ba356cda1f6edfa3976e362192a7a1cb522274b69eb92f6aaae878aa79  644  195  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/A/input/summary.csv
-8b75308da00c1c9540e96a8fa18612f4f047066a528669b1b4f3b878443b1044  644  395  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/A/postrun.json
-50cb53815d1f514a12fcb7c1017bb5c6642e32d4c1601956f8f3826b444ed1a5  644  770  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/A/recon_report.json
+4cb236c581a4227e8d9ccb5b727c7396a8620b6e24c11ff5305fa97e05538b4b  644  449  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/A/postrun.json
+31ff18948b057a7cc1f094a1187a06b96534729f5004e73fd407f5166d848ef4  644  770  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/A/recon_report.json
 7b8b2e67cc89bcd4544fad513cdfac2190cd80f1db59d074b9f71966f370eef2  644  198  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/A/request.sha256
 0cf92455d249bf47750088237ea66ee3a6529e00fcecf9c09dc8447583548730  644  1331  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/A/request.txt
-eb2b140605047397a6460949c40dcf2cdc3d3b42840f5b0078d7cebbaed034d9  644  2615  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/A/transcript.json
+26d8b91bb8d49798f1cd6a152fa8d7271ad3e03f4de542036397d8eaba1c6df1  644  4029  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/A/transcript.json
 196cc656540e367864ff915dc41f527412c47850cc30b72b015819065ee58996  644  353  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/B/claim.json
 276e5f2d52f9cada8cbb6ef9087fd0be2ca6add533bc156449aefaf9e582874d  644  261  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/B/input/detail.csv
 b4ccf1ba356cda1f6edfa3976e362192a7a1cb522274b69eb92f6aaae878aa79  644  195  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-01/B/input/summary.csv
@@ -261,7 +262,7 @@ dc33a23ebb98e4ce378293af1d3563a32668415f17bbd007a12cdd1ece59a9ef  644  4535  /Us
 0f815e958c3834d848c943ac5c4315c07bcecc53d42f005d37d5e4c506322e3d  644  333  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-10/C@retrieval_off/request.sha256
 1e21dad2d594e96d4c42a37978b40c3bed11e41584c725fc60c63051164f13e4  644  2680  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-10/C@retrieval_off/request.txt
 5d0e0231adbd2b8be31e231cf3d6df7ccc625141137adc8ab3d3ca013f1804c2  644  3146  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/DEV-10/C@retrieval_off/transcript.json
-81ccb3ae63bbb3fcfab15db9d0f995a5bab290b3656e94d967c96f5899fe5ae0  644  1799  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/INSTRUMENT.sha256
+1e14189fbc05f7e4fff605522e7fa8f259cf6c1cad93d56077fe19d48e78d13b  644  1799  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/INSTRUMENT.sha256
 a1340942ec3c7a6dc23d2a9c7c0ee75cba25adcc25ebdcf97e211136e4f11447  644  437  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K4/ORDER.txt
 c10589c660f09f1d4adb843313726646730bcdfa97a7358862b289233f9b2296  644  365  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-01/A/claim.json
 276e5f2d52f9cada8cbb6ef9087fd0be2ca6add533bc156449aefaf9e582874d  644  261  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-DEV-PILOT-K5/DEV-01/A/input/detail.csv
@@ -2033,6 +2034,7 @@ fa5ddc914ba560a3844d75b51da1753c6f3fcafaef273da74005cf09f64bd938  644  9072  RE_
 94da0c74508457d7b7858b8d874ce130eefec2334ec03595bfd95a5e1c890a2d  644  10401  SCNet审核评估与框架迭代记录.md
 a79174965b5ed6059d09b566164a18d02de2e73044613da336cab25905d8ac9b  644  3844  SCNet技术审核记录.md
 b465a3a09792cafaf438bd49be9ef289b58594764305afc63ecb7a666a15feff  644  11987  Space-Bunny通道可用性与隔离副作用实测_20261204.md
+1bbf7b03571bfbe2456446af132434fe8768e704752046f15913afc0f3aed5a0  644  5015  T3-7_第一批开工记录_20261212.md
 a4f8233e7da9e16a17fd6867b1357e5691188bc25cccf9ae27bbb11445e55826  644  12315  V2_2_TODO_SCNet待办.md
 5c4d668f913586e36d23e9c455cea52689714b3f754f32c0bfcaf3611d551ee1  644  206  a2a_vec/BASELINE.lock
 a1f42b6003290b3adf14eacbfb0de8be9f703c09c3160d5e8f0edc6510441d70  644  1170  a2a_vec/M1a_RESULT.log
@@ -2102,7 +2104,7 @@ bee61810c83f233142512c69a7f66398f3d0622337077eed9cd353f4de4d429f  644  98126  �
 916b200a26af298d41287370f8d9bc77de61e47024143f2c310de72366f33af0  644  12329  待何工裁定清单_第1号_20261204.md
 0264f68bc7812f3bfdc3b3ec887a2710fb9a5fb5dcec49b887a179565d22b317  644  4790  批复执行落地记录_20261203_2320.md
 9fa686e11816cbe7b94ad0a88315961623db1b63976901cd872553569a9b517a  644  5923  方案B落地与封板推进_20261203.md
-3f9457d454225d6a70edab3a8bf7e64010f81281205c4fd9c35b579d83b8c442  644  86793  最终状态台账与待决清单_20261204.md
+83da5d3a27b821ec0d0a9a1acee60555ba3a2cb3974e7ab2d6fd38b882de1976  644  88699  最终状态台账与待决清单_20261204.md
 1632631d7d3541297e873ae8e7d9765c68f042bdef8d57d72cc4b864b5ffb72f  644  4732  本轮审计产出索引_20261204.md
 01be91a05e74483020d0f3fd21d7888054db379599c269d1f8818fdf80f72924  644  22779  独立盘点风险评估与执行回执_20261204.md
 b60d170264f29e0d4e6ed9767c1e64e4efdcb6a8a8aebf69428c9e5204198f09  644  10643  目标达成判定.md
