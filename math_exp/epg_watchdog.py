@@ -45,7 +45,11 @@ import sys
 import time
 
 PROJ = "/Users/apple/Desktop/Agent直觉培养"
-LEDGER = os.path.join(PROJ, "EPG_LINK_SELFTEST_20261204", "logs", "dev_pilot_4arm_ledger.jsonl")
+# [FIX-PARAM-20261212] 何工 2026-12-12 开工令③：巡检台账与轮次必须对齐
+# **本次正式跑批**，不得再指向旧 40 格试跑台账。未指定时显式报错而非静默回落，
+# 避免巡检看错对象还报 HEALTHY。
+LEDGER = os.environ.get("EPG_LEDGER", "").strip() or os.path.join(
+    PROJ, "EPG_LINK_SELFTEST_20261204", "logs", "dev_pilot_4arm_ledger.jsonl")
 LOCKFILE = os.path.join(PROJ, "EPG_LINK_SELFTEST_20261204", ".epg_run.lock")
 LOGDIR = os.path.join(PROJ, "EPG_RUN_LOGS")
 RUNNER = os.path.join(PROJ, "math_exp", "epg_runner_guard.py")
@@ -53,7 +57,8 @@ RUNNER = os.path.join(PROJ, "math_exp", "epg_runner_guard.py")
 # 不与跑批共享、不影响跑批；不在 git 跟踪范围内）
 STATEFILE = os.path.join(PROJ, "EPG_RUN_LOGS", ".epg_watchdog_state.json")
 
-ROUNDS = ["R-DEV-PILOT-K%d" % k for k in range(4, 9)]
+_ROUNDS_ENV = [r.strip() for r in os.environ.get("EPG_ROUNDS", "").split(",") if r.strip()]
+ROUNDS = _ROUNDS_ENV or ["R-DEV-PILOT-K%d" % k for k in range(4, 9)]
 CASES = ["DEV-01", "DEV-10"]
 ARMS = (("A", "retrieval_on"), ("B", "retrieval_on"),
         ("C", "retrieval_on"), ("C", "retrieval_off"))
@@ -109,7 +114,16 @@ def ledger_progress():
 
 
 def latest_log():
-    """只读定位最新跑批日志文件。"""
+    """只读定位本次跑批日志文件。
+
+    [FIX-PARAM-20261212] 何工开工令③：显式 `EPG_LOG` 优先。
+    原实现只按 `epg_run_*.log` 前缀自动发现 ⇒ T3-7 正式日志
+    （`epg_t37_batch1_*.log`）不匹配，会误读旧 12-05 日志的尾部
+    （实测把旧的 "429 K7" 当成当前异常）。显式指定即消除该误判。
+    """
+    explicit = os.environ.get("EPG_LOG", "").strip()
+    if explicit:
+        return explicit if os.path.isfile(explicit) else None
     if not os.path.isdir(LOGDIR):
         return None
     cands = []
@@ -347,9 +361,12 @@ def watchdog():
         reasons.append("锁已释放但仍有 %d 格待跑 ⇒ 跑批非自然结束" % prog["todo"])
     elif since is not None and since > threshold:
         status = "STALLED"
-        reasons.append("台账完成数停在 %d/40，已 %.0f 分钟无新增记账"
+        # [FIX-TOTAL-20261212] 分母改动态：分批后总格数会变（批次1=24），
+        # 硬编码 40 会误导判断。
+        reasons.append("台账完成数停在 %d/%d，已 %.0f 分钟无新增记账"
                        "（阈值 %.0f 分钟）⇒ 疑似真僵死"
-                       % (prog["done"], since / 60.0, threshold / 60.0))
+                       % (prog["done"], prog["done"] + prog["todo"],
+                          since / 60.0, threshold / 60.0))
     elif pid_alive and lock_held_now:
         if marker and marker[0] in ("cooldown", "429_backoff", "net_retry"):
             status = "WAITING"
@@ -408,8 +425,9 @@ def main():
         icon = {"HEALTHY": "✅", "WAITING": "⏳", "STALLED": "🔴",
                 "COMPLETED": "🎉", "ERROR": "❌", STATUS_UNK: "❓"}.get(r["status"], "❓")
         print("%s EPG 巡检 %s ｜ 状态：%s" % (icon, r["ts"], r["status"]))
-        print("  进度   : %d/40 格（待跑 %d）｜ rc 共 %d 条、非 0 有 %d 条"
-              % (r["progress"]["done"], r["progress"]["todo"],
+        _tot = r["progress"]["done"] + r["progress"]["todo"]
+        print("  进度   : %d/%d 格（待跑 %d）｜ rc 共 %d 条、非 0 有 %d 条"
+              % (r["progress"]["done"], _tot, r["progress"]["todo"],
                  r["progress"]["rc_total"], r["progress"]["rc_nonzero"]))
         print("  进程   : %s%s" % ("存活" if r["pid"]["alive"] else "❌不存在",
                                  ("（PID %s）" % ",".join(map(str, r["pid"]["pids"]))) if r["pid"]["pids"] else ""))

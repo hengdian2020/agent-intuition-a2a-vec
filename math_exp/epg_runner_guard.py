@@ -38,11 +38,16 @@ import time
 PROJ = "/Users/apple/Desktop/Agent直觉培养"
 SCRIPT = os.path.join(PROJ, "EPG_LINK_SELFTEST_20261204", "epg_dev_4arm_v4.py")
 LOCKFILE = os.path.join(PROJ, "EPG_LINK_SELFTEST_20261204", ".epg_run.lock")
-LOGFILE = os.path.join(PROJ, "EPG_RUN_LOGS", "epg_run_20261205.log")
-LEDGER = os.path.join(PROJ, "EPG_LINK_SELFTEST_20261204", "logs", "dev_pilot_4arm_ledger.jsonl")
+# [FIX-PARAM-20261212] 何工 2026-12-12 开工令①③：台账/日志/轮次参数化，
+# 使 --status、巡检器与跑批三者对齐同一份**正式台账**，不再指向旧 40 格试跑台账。
+LOGFILE = os.environ.get("EPG_LOG", "").strip() or os.path.join(
+    PROJ, "EPG_RUN_LOGS", "epg_run_20261205.log")
+LEDGER = os.environ.get("EPG_LEDGER", "").strip() or os.path.join(
+    PROJ, "EPG_LINK_SELFTEST_20261204", "logs", "dev_pilot_4arm_ledger.jsonl")
 PY = "/Library/Developer/CommandLineTools/usr/bin/python3"
 
-ROUNDS = ["R-DEV-PILOT-K%d" % k for k in range(4, 9)]
+_ROUNDS_ENV = [r.strip() for r in os.environ.get("EPG_ROUNDS", "").split(",") if r.strip()]
+ROUNDS = _ROUNDS_ENV or ["R-DEV-PILOT-K%d" % k for k in range(4, 9)]
 CASES = ["DEV-01", "DEV-10"]
 ARMS = (("A", "retrieval_on"), ("B", "retrieval_on"),
         ("C", "retrieval_on"), ("C", "retrieval_off"))

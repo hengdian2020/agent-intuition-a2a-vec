@@ -38,10 +38,16 @@ import time
 S = "/Users/apple/.sclaw/workspace/agent_sop"
 PY = "/Library/Developer/CommandLineTools/usr/bin/python3"
 E = "/Users/apple/Desktop/Agent直觉培养/EPG_LINK_SELFTEST_20261204"
-LEDGER = os.path.join(E, "logs", "dev_pilot_4arm_ledger.jsonl")
+# [FIX-PARAM-20261212] 何工 2026-12-12 开工令①：台账与分批参数化。
+#   EPG_LEDGER  指定本次跑批台账；未指定时回落旧试跑台账（仅为向后兼容，
+#               正式 T3-7 **必须**显式指定，严禁写旧 40 格试跑台账）。
+#   EPG_ROUNDS  逗号分隔轮次，支持分批（第一批 K4–K6，第二批 K7–K8）。
+LEDGER = os.environ.get("EPG_LEDGER", "").strip() or os.path.join(
+    E, "logs", "dev_pilot_4arm_ledger.jsonl")
 PROD = os.path.join(S, "logs", "skill_events.jsonl")
 LOCK = os.path.join(S, "eval", "RUN.lock")
-ROUNDS = ["R-DEV-PILOT-K%d" % k for k in range(4, 9)]
+_ROUNDS_ENV = [r.strip() for r in os.environ.get("EPG_ROUNDS", "").split(",") if r.strip()]
+ROUNDS = _ROUNDS_ENV or ["R-DEV-PILOT-K%d" % k for k in range(4, 9)]
 CASES = ["DEV-01", "DEV-10"]
 ARMS = (("A", "retrieval_on"), ("B", "retrieval_on"),
         ("C", "retrieval_on"), ("C", "retrieval_off"))
@@ -235,7 +241,11 @@ def main() -> int:
                         time.sleep(cd)
 
                 # 格间冷却
-                last = (rd == ROUNDS[-1] and case == CASES[-1] and arm == ARMS[-1][0])
+                # [FIX-LAST-20261212] 何工开工令①：原判断只比 arm 不比 cond，
+                # 两个 C 臂（retrieval_on / retrieval_off）会被误判成同一格 ⇒
+                # 收尾格多等一次冷却。改成整元组比较。
+                last = (rd == ROUNDS[-1] and case == CASES[-1]
+                        and (arm, cond) == ARMS[-1])
                 if not last:
                     print("  [cooldown] %ds …" % COOLDOWN, flush=True)
                     time.sleep(COOLDOWN)
