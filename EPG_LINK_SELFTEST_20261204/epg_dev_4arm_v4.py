@@ -111,10 +111,25 @@ def main() -> int:
     # 不继承父会话的沙箱代理：代理端口会轮换，失效端口会让 outer_runner
     # 在第一次 HTTP 请求时直接 Connection refused。跑批只访问 api.scnet.cn。
     # NO_PROXY 也清掉：它描述的是已失效代理的绕过规则，留着只会误导后续排查。
-    for k in ("NODE_OPTIONS", "HTTP_PROXY", "HTTPS_PROXY", "http_proxy",
-              "https_proxy", "ALL_PROXY", "all_proxy",
+    #
+    # [FIX-ENV-STRIP-20261212] 何工 2026-12-12 裁定③：剥离清单补齐至与
+    # math_exp/epg_runner_guard.py 一致。新增 PYTHONPATH/PYTHONHOME/
+    # PYTHONSTARTUP 与 CODEBUDDY_* —— 沙箱 shim 经 PYTHONPATH 劫持
+    # subprocess，父会话结束后 broker 失效会让子进程永久挂死。
+    for k in ("NODE_OPTIONS", "PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP",
+              "HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy",
+              "ALL_PROXY", "all_proxy",
+              "CODEBUDDY_BROKERED_SHELL_ENV",
+              "CODEBUDDY_SAFE_DELETE_BULK_THRESHOLD",
+              "CODEBUDDY_SAFE_DELETE_BULK_STATE_DIR",
+              "CODEBUDDY_SAFE_DELETE_BROKER_DELETE",
               "NO_PROXY", "no_proxy"):
         env.pop(k, None)
+    # PYTHONPATH 置空串而非删除：确保 sitecustomize 不被从任何路径搜到。
+    # 注意：这只保护本进程传给子进程的 env；启动器**自身**也要在不带
+    # PYTHONPATH 的环境里拉起（见工单 §启动方式），否则 shim 已在 import 时生效。
+    env["PYTHONPATH"] = ""
+    env["PYTHONNOUSERSITE"] = "1"
 
     print("=== 起跑前基线 ===")
     print("  生产台账 : %d 行 / sha %s" % (nlines(PROD), sha(PROD)))
