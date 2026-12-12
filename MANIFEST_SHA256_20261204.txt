@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：2124
+# 文件总数：2125
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -1607,6 +1607,7 @@ af3d1f6ea49e7ffd62e060b4af43f3baed09a1c8fa524473f675fbc62f9fe3fe  644  20600  EP
 434f067098f25af3804d6ac5c46a398514d0f9462fa51c10fba369adbb21e9d2  644  20843  EPG_跑批收口状态确认与E1拆分复核_20261210_第十轮.md
 6c5a8492f1f43215c9fe0dd4b3cad22c90a2940e3d04391652e24c350a9a731f  644  23413  EPG_跑批收口状态确认与E1拆分复核_20261211_第十五轮.md
 8d7fc272d2dc9cca003b03c6172e1d31f7b6f48694747444362af809c790c45b  644  20486  EPG_跑批收口状态确认与E1拆分复核_20261212_第十七轮.md
+e5685ebddef711c2b222f19d4fd21457b61254ff6dd97af051d0b3d80ab2c872  644  22254  EPG_跑批收口状态确认与E1拆分复核_20261212_第十九轮.md
 05bbd2ffaf528c97d54c1619927c8a317c8a62bb1287008d6735abfa0ffa9547  644  17968  EPG_跑批收口状态确认与E1拆分复核_20261212_第十八轮.md
 0bba938672857bcc8c4957e782cef57c345eca291e9651eb49dfab7c262f0ac6  644  22873  EPG_跑批收口状态确认与E1拆分复核_20261212_第十六轮.md
 6c482c5de98c9a1a4277f9994ddb698fb752d1ba7485930c808efd41f2158c87  644  9529  EPG事故交付件_审计方复核意见_20261205.md
