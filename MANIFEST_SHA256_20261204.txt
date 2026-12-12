@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：2120
+# 文件总数：2124
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -95,6 +95,8 @@ eda92f8cbb1bdc74358907edc19f60162d994e856d8fbf7f12ca3774bcfc03cf  644  169  /Use
 14ab76a482982623db3572bd1971b7728636fd4003f130e1618bee47d8687b9f  644  3872  /Users/apple/.sclaw/workspace/agent_sop/eval/golden_dev.md
 04195632d7982459df8b8df74ecf456a84ba93e75a2f1a19a71c4bb96ecd2048  644  3863  /Users/apple/.sclaw/workspace/agent_sop/eval/golden_holdout.md
 6da738d38bafd225ade0e65a0c983243915c87e830386225ab1bd504f03be222  644  4309  /Users/apple/.sclaw/workspace/agent_sop/eval/golden_v22.md
+fffef68266db08f282a3e015736b356959f7c53e752685a6229dc3303ddcc13d  644  3938  /Users/apple/.sclaw/workspace/agent_sop/eval/harness_net/network_selftest.py
+b0605574a3d836576695762a2927aa2d15ca726ddc529baf031d9b28ab299933  755  2841  /Users/apple/.sclaw/workspace/agent_sop/eval/harness_net/sitecustomize.py
 faa1baeadddb3c8a71c6037492f340b4128e5707892b76e16ff3300144241b76  644  1394  /Users/apple/.sclaw/workspace/agent_sop/eval/mcp_tools_export.json
 c86959a020ee49da855f0f47c19303fe3b33be412669d1bb1efd6c7f79bad39b  644  1360  /Users/apple/.sclaw/workspace/agent_sop/eval/probe_receipt.json
 7466fdbb4eadc1a769088467567189b85d48ceeafe3764e8ed5fbedbb57f3b59  644  351  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-20261127-01/HLD-01/A/input/detail.csv
@@ -1017,7 +1019,8 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  644  0  /Users
 498861ccae1530a0b2dc8ecc3cadb66b81a21b802bf5c531d769520e0ec4a57a  644  5276  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/len_match.py
 eb868384799aaecc80194a1a3505c836cfc9c3ae5a1004ecc8ab1ca9d736961c  644  5009  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/meta_contract.py
 e73a0f3bd793dde2dfa0423d762726af75c50a8d485e779eede8c0a99f968406  644  4558  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/notes_template.py
-1aa64f0fa72d3359177e9d4de72768306c55406eb65a3eb2bc0f990976d9ae67  644  42286  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/outer_runner.py
+0bb35ba3e0b20bf600302276d8e62bfb45b5ca33ed08225aafa95fb47ed0b4e0  644  44680  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/outer_runner.py
+1aa64f0fa72d3359177e9d4de72768306c55406eb65a3eb2bc0f990976d9ae67  644  42286  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/outer_runner.py.bak-20261212-pre-netguard
 60e6aaa318cc93f70092c5c83dd0c40aadffce35c7ca481b700d4497af9a6f61  644  2946  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/pool_check.py
 6727fac46a2cc386f35847f7e38d7ab9a941109430e2b54cb1f4df8665bd6296  644  6457  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/pool_lib.py
 40f83793605cf9873164fc91d4b43b275dcfc59071293cd4b1750573ee7d6409  644  9984  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/prepare_materials.py
@@ -2025,6 +2028,7 @@ fa5ddc914ba560a3844d75b51da1753c6f3fcafaef273da74005cf09f64bd938  644  9072  RE_
 10716b6853d503a90ce947aac8540ea7217750af60caf76a7be517186b5e2b14  644  3167  RE_SKELETON_20261204/scripts/check_v3.py
 91698bf1db664452ff10eb7980d59438234cee89cbadb4ff782117d9666db8c3  644  6595  RE_SKELETON_R3_DEF_20261204.md
 69c4043b56d8f3eb5614aeef8cb9194eaddb730a59a1942faf2997841fc1fc69  644  12809  S3_T3-7_开跑前检查单与开工方案_20261211.md
+6d237950511eb60c39ec4130e74897a2f304da8921ff5dcb90515b3771dfd06d  644  5178  S3_加固实施与验收_20261212.md
 94da0c74508457d7b7858b8d874ce130eefec2334ec03595bfd95a5e1c890a2d  644  10401  SCNet审核评估与框架迭代记录.md
 a79174965b5ed6059d09b566164a18d02de2e73044613da336cab25905d8ac9b  644  3844  SCNet技术审核记录.md
 b465a3a09792cafaf438bd49be9ef289b58594764305afc63ecb7a666a15feff  644  11987  Space-Bunny通道可用性与隔离副作用实测_20261204.md
@@ -2097,7 +2101,7 @@ bee61810c83f233142512c69a7f66398f3d0622337077eed9cd353f4de4d429f  644  98126  �
 916b200a26af298d41287370f8d9bc77de61e47024143f2c310de72366f33af0  644  12329  待何工裁定清单_第1号_20261204.md
 0264f68bc7812f3bfdc3b3ec887a2710fb9a5fb5dcec49b887a179565d22b317  644  4790  批复执行落地记录_20261203_2320.md
 9fa686e11816cbe7b94ad0a88315961623db1b63976901cd872553569a9b517a  644  5923  方案B落地与封板推进_20261203.md
-3e0eed6552e14190422ede767ae09815518b5efe6245ea790e0b77d7d82ba3a3  644  84344  最终状态台账与待决清单_20261204.md
+3f9457d454225d6a70edab3a8bf7e64010f81281205c4fd9c35b579d83b8c442  644  86793  最终状态台账与待决清单_20261204.md
 1632631d7d3541297e873ae8e7d9765c68f042bdef8d57d72cc4b864b5ffb72f  644  4732  本轮审计产出索引_20261204.md
 01be91a05e74483020d0f3fd21d7888054db379599c269d1f8818fdf80f72924  644  22779  独立盘点风险评估与执行回执_20261204.md
 b60d170264f29e0d4e6ed9767c1e64e4efdcb6a8a8aebf69428c9e5204198f09  644  10643  目标达成判定.md
