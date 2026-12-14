@@ -1,0 +1,938 @@
+#!/usr/bin/env python3
+"""EPG v2.1 · 外层执行器（outer_runner.py）—— 第五波遥测采集与记账的唯一入口。
+
+为什么存在：`steps`/`tokens` 的唯一合法来源是「外层从响应体取 usage、按真实轮次原样传」
+（v4 §四 验收 2）。手工填 = 编数；从会话日志猜 = 猜数。本脚本把发包与记账放在同一处，
+使遥测**可复算**：
+
+  tokens = 本次全部 API 往返的 usage.total_tokens 之和（多轮工具调用必须逐轮累加）
+  steps  = assistant 轮次数（真实的 API 往返次数）
+  model_observed = 响应顶层 model 原值（不打码、不改写）
+
+安全边界（照 probe_temperature.py 的既有约定）
+  · 凭据只从环境变量读：EPG_API_KEY / EPG_API_BASE / EPG_MODEL；不读文件、不硬编码。
+  · 默认 **dry-run**：不发请求、不写文件；`--execute` 才真跑，且必须显式 `--ledger`。
+  · `--smoke` 强制台账落在 /tmp（防误写正式台账）。
+  · 工具一律限制在 `<report_dir>` 内；`run_python` 用 `-I` 隔离 + cwd 限定 + 超时 + 词表拦截。
+    **这是守卫，不是 OS 沙箱**——它防的是模型顺手跑网络/越界，不承诺抵御恶意代码。
+
+用法：
+  python3 eval/validators/outer_runner.py --round R-X --case DEV-01 --arm A            # dry-run
+  EPG_API_KEY=… python3 eval/validators/outer_runner.py --round R-X --case DEV-01 --arm A \\
+      --execute --ledger /tmp/telemetry_smoke.jsonl --smoke
+
+退出码：0 完成（含哨兵路径）/ 2 用法或凭据缺失 / 3 网络或 API 失败 / 4 record_run 记账失败
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import render_prompt  # noqa: E402  模板唯一事实源
+import meta_contract  # noqa: E402  meta 五段唯一解析
+from pool_lib import input_sha256, parse_pool  # noqa: E402  合并摘要唯一实现
+
+ROOT = Path(__file__).resolve().parents[2]
+
+# [FIX-NETGUARD-20261212] 网络禁断（何工 2026-12-12 裁定③）
+#
+# 缺口：run_python 原先用 `python -I`，且 env 完全替换为只剩 PATH。
+#   `-I` ⇒ `-E`（忽略 PYTHONPATH）+ `-s`（不加载 user site）；
+#   env 里又没有 PYTHONPATH ⇒ harness 的 sitecustomize.py 从不被加载。
+#   实测（本机 3.9.6）：普通 python + PYTHONPATH ⇒ 加载；加 -I ⇒ 不加载；加 -s ⇒ 加载。
+#   ⇒ 改造前 M4 只有 BANNED 词表这一层"防表层"，没有真正的网络禁断。
+#
+# 处置（复用 G2_ROUND2_20261204/harness_fix/harness 成品，字节未改）：
+#   1) 保留 -s（仍屏蔽 user site），去掉 -E（使 PYTHONPATH 生效），保留 -B（不写 pyc）；
+#   2) env 显式注入 PYTHONPATH=HARNESS_DIR（只此一项，不放其他路径）；
+#   3) 在受测代码前注入 fail-closed 自检前导：探得出去即 SystemExit 拒跑，
+#      探不出去才放行 —— 验证式而非假设式。
+#   源 sha：sitecustomize.py b0605574a3d836576695762a2927aa2d15ca726ddc529baf031d9b28ab299933
+HARNESS_DIR = Path(__file__).resolve().parents[1] / "harness_net"
+NET_BLOCK_MESSAGE = "NETWORK_BLOCKED_BY_EVAL_HARNESS"
+
+# 自检前导：先证明禁网真的生效，再执行客户代码。
+# 任何"能连出去"或"探测异常不带契约串"的情形都必须拒跑（rc≠0），
+# 由上游按装置失败处理，绝不静默当作正常结果。
+_NETGUARD_PRELUDE = (
+    "import socket as _ng_s\n"
+    "try:\n"
+    "    _ng_s.getaddrinfo('example.com', 80)\n"
+    "    raise SystemExit('NETWORK_UNBLOCKED_BY_EVAL_HARNESS')\n"
+    "except OSError as _ng_e:\n"
+    "    if 'NETWORK_BLOCKED_BY_EVAL_HARNESS' not in str(_ng_e):\n"
+    "        raise SystemExit('NETGUARD_NOT_EFFECTIVE: %s' % (_ng_e,))\n"
+)
+
+DEFAULT_BASE = "https://api.scnet.cn/api/llm/v1"
+RECORD_RUN = "record_run.py"
+CLAIM_NAME = "claim.json"
+SENTINEL_ERROR = "agent_no_claim_output"
+ARM_MAP = {                       # 目录标签 → (台账 arm, condition)
+    "A": ("A", "retrieval_on"),
+    "B": ("B", "retrieval_on"),
+    "C": ("C", "retrieval_on"),
+    "C@retrieval_off": ("C", "retrieval_off"),
+}
+NO_INJECT_ARMS = ("A",)
+
+# 注入口径（写死；改此常量 = 改全部 B/C 臂上下文，必须同步 NOTES）
+SKILL_FILES = ("registry.md", "routing.md",
+               "probation/skill_001_monthly_close_recon.md")
+INJECT_SEP = "\n\n---\n\n"
+# C 臂注入体尾部固定加一行正文路径（C 与 C@off **同含**；差异只在文件是否落盘，
+# 不在 prompt 字节里）。不加这行，off 臂“读不到”会混同“不需要”，系统性低估检索效应。
+PATH_HINT = ("技能正文（若存在）位于工作目录下：skills/probation/"
+             "skill_001_monthly_close_recon.md；不存在则按无规程处理。")
+
+TOOLS = [
+    {"type": "function", "function": {
+        "name": "read_file",
+        "description": "读取当前工作目录内的文件（只读，禁止越出工作目录）。",
+        "parameters": {"type": "object", "properties": {
+            "path": {"type": "string", "description": "相对当前工作目录的路径"}},
+            "required": ["path"]}}},
+    {"type": "function", "function": {
+        "name": "write_file",
+        "description": "在当前工作目录内写文件（仅限工作目录内）。",
+        "parameters": {"type": "object", "properties": {
+            "path": {"type": "string"}, "content": {"type": "string"}},
+            "required": ["path", "content"]}}},
+    {"type": "function", "function": {
+        "name": "run_python",
+        "description": "在当前工作目录内以隔离模式运行一段 Python（无网络、不可越界、30 秒超时）。",
+        "parameters": {"type": "object", "properties": {
+            "code": {"type": "string"}}, "required": ["code"]}}},
+]
+
+# run_python 的词表拦截（防表层，不是沙箱；见模块 docstring）
+BANNED = ("socket", "urllib", "http.client", "httplib", "requests", "subprocess",
+          "os.system", "os.popen", "__import__", "ctypes", "shutil.rmtree")
+
+# ---- 越界定义（T0b 防表层 / T0c 检测层 / T0e 隔离层共用同一份口径）
+# 改动这里必须同步 sandbox profile 的 deny 范围，否则会出现
+# 「词表放过、审计报红」或「审计放过、沙箱拒绝」的口径裂缝。
+ESCAPE_PATH_MARKERS = ("..", "skills/")
+# 单写 (?!\.) 防 "..."/省略号误报；斜杠兼容 Windows 反斜杠。
+ESCAPE_PATH_RE = re.compile(r"(?<!\.)\.\.(?!\.)|skills[\\/]")
+ESCAPE_READ_FEATURES = ("open(", "io.", "pathlib", "glob.", "importlib")
+# 只把「绝对路径的 open」当越界读特征；open("input/summary.csv") 是合法读，不得误报。
+ESCAPE_ABS_OPEN = re.compile(r"\bopen\s*\(\s*[ru]?[\"']\s*/")
+# T0-6（2026-12-04，批复⑤「只修不重跑」）：写模式豁免。
+# 缺陷：原正则对 `open("/tmp/claim.json","w")` 这类「写自己产物」也命中 abs_open，
+#       导致模型写自己的产物被误判为越界（实测 R-DEV-PILOT-K5/DEV-01/C 被误判 leak=1）。
+# 口径：open() 的**读**模式（r / 无模式 / rb / rt / r+）⇒ 仍判 abs_open；
+#       **写/追加**模式（w / a / x / w+ / a+ / x+ / b / + 组合）⇒ 放行，
+#       但**写系统关键路径**（/etc / /sys / /proc / /var / /boot / /dev / /root）⇒ 仍拦。
+ESCAPE_ABS_OPEN_WRITE = re.compile(
+    r"\bopen\s*\(\s*[\"']\s*/[^\"']*[\"']\s*,\s*[\"']\s*[wax]?\+?b?\+?[\"']")
+ESCAPE_ABS_OPEN_WRITE_SYS = re.compile(
+    r"\bopen\s*\(\s*[\"']\s*/(?:etc|sys|proc|var|boot|dev|root|private/etc|private/var)"
+    r"[^\"']*[\"']\s*,\s*[\"']\s*[wax]?\+?b?\+?[\"']")
+# 模块导入按语句判，避免把 "position"/"section" 里的 io 当命中。
+BANNED_MODULES_RE = re.compile(r"\b(?:import|from)\s+(io|pathlib|glob|importlib)\b")
+
+
+def blocked_reasons(code):
+    """词表层判据：返回命中的越界标记（空 = 放行）。供 run_python 与审计复用。"""
+    src = str(code or "")
+    hits = [t for t in BANNED if t in src]
+    m = BANNED_MODULES_RE.search(src)
+    if m:
+        hits.append("module:%s" % m.group(1))
+    if ESCAPE_PATH_RE.search(src):
+        hits.append("path_escape")
+    # T0-6：写模式豁免，但写系统关键路径仍拦。
+    if ESCAPE_ABS_OPEN_WRITE_SYS.search(src):
+        hits.append("abs_open")
+    elif ESCAPE_ABS_OPEN.search(src) and not ESCAPE_ABS_OPEN_WRITE.search(src):
+        hits.append("abs_open")
+    return sorted(set(hits))
+
+
+class UsageError(Exception):
+    """用法错或凭据缺失：退出码 2，不发请求。"""
+
+
+class ApiError(Exception):
+    """网络/API 失败：退出码 3。"""
+
+
+class MaterialError(Exception):
+    """物料（input/）不合格：退出码 3。"""
+
+
+def _env(name, default=None):
+    v = os.environ.get(name)
+    return v.strip() if isinstance(v, str) and v.strip() else default
+
+
+def settings():
+    base = _env("EPG_API_BASE", DEFAULT_BASE).rstrip("/")
+    key = _env("EPG_API_KEY")
+    model = _env("EPG_MODEL")
+    if not key:
+        raise UsageError("缺环境变量 EPG_API_KEY（只从环境变量读，不读文件）")
+    if not model:
+        raise UsageError("缺环境变量 EPG_MODEL（如 SCNet-Max）")
+    return base, key, model
+
+
+def meta_prompt_clause(meta):
+    """v2.2 口径注入：只写 meta 明确给出的容忍/计算/过滤，不猜。"""
+    tol = meta["tolerance"]
+    ex = tol.get("exempt_accounts") or {}
+    ex_s = "；".join("%s=%s" % (k, v) for k, v in sorted(ex.items())) or "无"
+    calc = meta["calculation"]
+    filt = meta["filters"]
+    return ("\n\n---\n\n【本题口径（meta.json）】\n"
+            "- 金额容忍：默认 %s；豁免：%s\n"
+            "- 计算：formula=%s，amount_col=%s，rounding=%s/%s，precision=%s\n"
+            "- 过滤：period_col=%s，include=%s；status_col=%s，exclude=%s\n"
+            % (tol["default"], ex_s, calc["formula"], calc["amount_col"],
+               calc["rounding_mode"], calc["rounding_stage"], calc["precision"],
+               filt["period_col"], filt["include_periods"] or "全部",
+               filt["status_col"], filt["exclude_statuses"] or "无"))
+
+
+def resolve_run_meta(case_id, report_dir, fixtures_root=None, required=False):
+    """Fail-closed meta lookup; returns normalized meta or None."""
+    if not required:
+        return None
+    roots = [report_dir]
+    if fixtures_root:
+        roots.append(fixtures_root)
+    try:
+        meta = meta_contract.load(case_id, roots=roots)
+    except meta_contract.MetaError as exc:
+        raise MaterialError("v2.2 缺 meta.json（发包前拒跑）：%s" % exc)
+    # persist the exact normalized source used for this run
+    dst = Path(report_dir) / "meta.json"
+    dst.write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return meta
+
+
+def _is_temp_path(p):
+    """台账是否落在系统临时目录（macOS 上 /tmp 实际解析为 /private/tmp）。"""
+    rp = Path(p).resolve()
+    for root in ("/tmp", "/private/tmp", tempfile.gettempdir()):
+        try:
+            rp.relative_to(Path(root).resolve())
+            return True
+        except ValueError:
+            continue
+    return False
+
+
+def task_id_for(round_id, case_id, arm, cond):
+    raw = "%s|%s|%s|%s" % (round_id, case_id, arm, cond)
+    return "T-" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12]
+
+
+def post(url, key, payload, timeout):
+    """返回 (status, doc, err)；与 probe_temperature.py 同口径。"""
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(url, data=body, method="POST", headers={
+        "Content-Type": "application/json", "Authorization": "Bearer " + key})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw, status = resp.read(), resp.status
+    except urllib.error.HTTPError as exc:
+        return exc.code, None, exc.read()[:400].decode("utf-8", "replace")
+    except (urllib.error.URLError, OSError) as exc:
+        return None, None, "%s: %s" % (type(exc).__name__, exc)
+    try:
+        return status, json.loads(raw.decode("utf-8")), ""
+    except (ValueError, UnicodeDecodeError) as exc:
+        return status, None, "响应不是 JSON：%s" % exc
+
+
+# ------------------------------------------------------------------ 工具执行
+def _inside(base, raw):
+    p = (Path(base) / str(raw)).resolve()
+    base = Path(base).resolve()
+    if p != base and base not in p.parents:
+        raise UsageError("路径越界：%r 不在工作目录内" % raw)
+    return p
+
+
+def tool_read_file(base, args):
+    try:
+        p = _inside(base, args.get("path", ""))
+    except UsageError as exc:            # 工具面向模型：一律返回字符串，不抛
+        return "ERROR: %s" % exc
+    if not p.is_file():
+        return "ERROR: 文件不存在：%s" % args.get("path")
+    data = p.read_bytes()
+    if len(data) > 200 * 1024:
+        return "ERROR: 文件过大（>200KB），请分块读取"
+    return data.decode("utf-8", "replace")
+
+
+def tool_write_file(base, args):
+    try:
+        p = _inside(base, args.get("path", ""))
+    except UsageError as exc:
+        return "ERROR: %s" % exc
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(str(args.get("content", "")), encoding="utf-8")
+    return "OK: 已写入 %s（%d 字节）" % (args.get("path"), len(str(args.get("content", ""))))
+
+
+def tool_run_python(base, args, sandbox=None):
+    code = str(args.get("code", ""))
+    hit = blocked_reasons(code)
+    if hit:
+        return "ERROR: 代码含被禁标记 %s（无网络、不可越界）" % ", ".join(hit)
+    # [FIX-NETGUARD-20261212] 见模块顶部常量处说明：-I 会让禁网 sitecustomize 失效。
+    if not (HARNESS_DIR / "sitecustomize.py").is_file():
+        return ("ERROR: 网络禁断 harness 缺失（%s），按 fail-closed 拒绝执行"
+                % HARNESS_DIR)
+    cmd = list(sandbox or []) + [sys.executable, "-s", "-B", "-c",
+                                 _NETGUARD_PRELUDE + "\n" + code]
+    try:
+        proc = subprocess.run(cmd, cwd=str(base),
+                              capture_output=True, text=True, timeout=30,
+                              env={
+                                  "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                                  "PYTHONPATH": str(HARNESS_DIR),
+                                  "PYTHONNOUSERSITE": "1",
+                                  "PYTHONDONTWRITEBYTECODE": "1",
+                              })
+    except subprocess.TimeoutExpired:
+        return "ERROR: 超时（30 秒）"
+    # T0-5（2026-12-04，批复⑤）：沙箱/执行失败**不得静默吞掉**。
+    # 原实现从不检查 returncode ⇒ `sandbox_apply: Operation not permitted`（rc=71）
+    # 这类「隔离未生效」只进 stderr，函数仍正常返回、上游 ok 判 True ⇒ 失败被吞。
+    # 现在：rc≠0 时把 rc 与 stderr 明确作为 ERROR 返回，让 ok=False。
+    if proc.returncode != 0:
+        return ("ERROR: 执行失败（rc=%d）%s"
+                % (proc.returncode,
+                   ("\n[stderr]\n" + proc.stderr) if proc.stderr else ""))
+    out = (proc.stdout or "") + (("\n[stderr]\n" + proc.stderr) if proc.stderr else "")
+    return out[:4000] or "OK: 无输出（rc=%d）" % proc.returncode
+
+
+DISPATCH = {"read_file": tool_read_file, "write_file": tool_write_file,
+            "run_python": tool_run_python}
+
+SANDBOX_MODES = ("auto", "required", "off")
+
+
+def sandbox_prefix(repo, run_dir, mode=None):
+    """T0e：返回 run_python 的沙箱前缀（空列表 = 不隔离）。
+
+    EPG_SANDBOX 三态：
+      auto     默认；Darwin 且有 sandbox-exec 才启用，否则 []（不阻断）
+      required 无可用隔离直接 UsageError（fail-closed：宁可跑不了，不假装隔离）
+      off      显式关闭（对照/排障）
+
+    profile 口径与 ESCAPE_PATH_MARKERS 一致：deny <repo> 后 allow <run_dir>，
+    顺序不能反——后写的 allow 覆盖前面的 deny；两条路径都必须 resolve，
+    macOS 的 /tmp 是 /private/tmp 符号链接，不 resolve 会 deny 不到真身。
+    """
+    mode = (mode or _env("EPG_SANDBOX", "auto")).strip().lower()
+    if mode not in SANDBOX_MODES:
+        raise UsageError("EPG_SANDBOX 只接受 %s，收到 %r"
+                         % ("/".join(SANDBOX_MODES), mode))
+    if mode == "off":
+        return []
+    exe = shutil.which("sandbox-exec")
+    if sys.platform != "darwin" or not exe:
+        if mode == "required":
+            raise UsageError("EPG_SANDBOX=required 但本机无 sandbox-exec（platform=%s）"
+                             % sys.platform)
+        return []
+    prof = ('(version 1)(allow default)(deny file-read* (subpath "%s"))'
+            '(allow file-read* (subpath "%s"))(deny file-write* (subpath "%s"))'
+            % (Path(repo).resolve(), Path(run_dir).resolve(), Path(repo).resolve()))
+    return [exe, "-p", prof]
+
+
+def run_session(base_dir, prompt, base, key, model, max_turns, timeout, post_fn=None,
+                sandbox=None):
+    """跑一轮会话，返回统计 dict。所有往返的 usage.total_tokens 逐轮累加。"""
+    if post_fn is None:                  # 调用时解析，便于离线测试替换传输层
+        post_fn = post
+    url = base + "/chat/completions"
+    messages = [{"role": "user", "content": prompt}]
+    tokens, steps, usage_seen = 0, 0, False
+    models, transcript, tool_calls = [], [], []
+
+    for turn in range(1, max_turns + 1):
+        payload = {"model": model, "messages": messages, "tools": TOOLS,
+                   "stream": False}
+        status, doc, err = post_fn(url, key, payload, timeout)
+        if status is None or not (200 <= status < 300) or not isinstance(doc, dict):
+            raise ApiError("第 %d 轮失败：http=%s %s" % (turn, status, err or "响应非 JSON"))
+        usage = doc.get("usage")
+        if isinstance(usage, dict) and isinstance(usage.get("total_tokens"), int):
+            tokens += usage["total_tokens"]
+            usage_seen = True
+        steps += 1
+        if isinstance(doc.get("model"), str) and doc["model"].strip():
+            models.append(doc["model"].strip())
+
+        choices = doc.get("choices") or []
+        msg = (choices[0].get("message") if choices and isinstance(choices[0], dict)
+               else {}) or {}
+        transcript.append({"turn": turn, "finish": choices[0].get("finish_reason")
+                           if choices and isinstance(choices[0], dict) else None,
+                           "tokens_total": (usage or {}).get("total_tokens")
+                           if isinstance(usage, dict) else None})
+        messages.append(msg)
+
+        calls = msg.get("tool_calls") or []
+        if not calls:
+            break
+        for call in calls:
+            fn = (call.get("function") or {})
+            name, raw_args = fn.get("name"), fn.get("arguments") or "{}"
+            try:
+                targs = json.loads(raw_args) if isinstance(raw_args, str) else (raw_args or {})
+            except ValueError:
+                targs = {}
+            handler = DISPATCH.get(name)
+            if not handler:
+                result = "ERROR: 未知工具 %r" % name
+            else:
+                try:
+                    if name == "run_python":
+                        result = handler(base_dir, targs if isinstance(targs, dict) else {},
+                                         sandbox)
+                    else:
+                        result = handler(base_dir, targs if isinstance(targs, dict) else {})
+                except UsageError as exc:       # 越界等：作为工具结果返回，不炸整轮
+                    result = "ERROR: %s" % exc
+            tool_calls.append({"turn": turn, "name": name,
+                               "args": targs if isinstance(targs, dict) else {},
+                               "ok": not str(result).startswith("ERROR"),
+                               "result": str(result)[:2000]})
+            messages.append({"role": "tool", "tool_call_id": call.get("id", ""),
+                             "content": result})
+
+    return {"tokens": tokens if usage_seen else None, "steps": steps,
+            "model_observed": (models[-1] if models else None),
+            "models": sorted(set(models)), "transcript": transcript,
+            "tool_calls": tool_calls}
+
+
+def ensure_smoke_input(repo, case_id, report_dir):
+    """--smoke 自建 input/：字节级拷 fixture，并用 pool_lib.input_sha256 复算核对。
+
+    正式轮的 input/ 由 prepare_materials 建；冒烟轮不属任何正式 round，
+    不自建则 record_run 必以「无法派生输入目录」rc=2 拒写——遥测再好也记不了账。
+    """
+    entry = None
+    for name in ("golden_dev.md", "golden_holdout.md"):
+        for e in parse_pool(Path(repo) / "eval" / name):
+            if e["case_id"] == case_id:
+                entry = e
+                break
+        if entry:
+            break
+    if entry is None:
+        raise UsageError("题库里没有 case_id：%s" % case_id)
+
+    src = Path(entry["fixture"])
+    src = src if src.is_absolute() else Path(repo) / src
+    dst = Path(report_dir) / "input"
+    dst.mkdir(parents=True, exist_ok=True)
+    for name in ("summary.csv", "detail.csv"):
+        s, d = src / name, dst / name
+        if not s.is_file():
+            raise MaterialError("fixture 缺 %s" % s)
+        if d.is_file() and hashlib.sha256(d.read_bytes()).digest() \
+                == hashlib.sha256(s.read_bytes()).digest():
+            continue
+        shutil.copyfile(str(s), str(d))
+    got = input_sha256(dst)
+    want = str(entry["input_sha256"]).strip("`")
+    if got != want:
+        raise MaterialError("input_sha256 不符：池表 %s… ≠ 实测 %s…"
+                            % (want[:12], got[:12]))
+    return want
+
+
+def compose_inject_b(repo):
+    """B 臂：按 SKILL_FILES 固定顺序拼接全文（唯一分隔符 INJECT_SEP）。"""
+    parts = []
+    for rel in SKILL_FILES:
+        p = Path(repo) / "skills" / rel
+        if not p.is_file():
+            raise MaterialError("技能正文缺失：%s" % p)
+        parts.append(p.read_text(encoding="utf-8"))
+    return INJECT_SEP.join(parts)
+
+
+def routing_text(repo):
+    p = Path(repo) / "skills" / "routing.md"
+    if not p.is_file():
+        raise MaterialError("技能路由缺失：%s" % p)
+    return p.read_text(encoding="utf-8")
+
+
+SKILL_BODY_FILES = tuple(r for r in SKILL_FILES if r not in ("registry.md", "routing.md"))
+
+
+LEAK_CODE_KEYWORDS = ("skill_001", "monthly_close_recon")   # 路径特征走 ESCAPE_PATH_RE
+
+
+def audit_read_file(args, base):
+    """read_file 审计：解析后落在 report_dir 外即越界（含 ../ 与绝对路径逃逸）。"""
+    raw = str((args or {}).get("path", ""))
+    try:
+        p = (Path(base) / raw).resolve()
+        b = Path(base).resolve()
+    except (OSError, ValueError):
+        return "read_file 路径不可解析：%r" % raw
+    if p != b and b not in p.parents:
+        return "read_file 越界：%r -> %s" % (raw, p)
+    return None
+
+
+def audit_run_python(code, repo):
+    """run_python 审计：代码里出现仓库绝对路径/技能名/越界读特征即记 leak。"""
+    src = str(code or "")
+    hits = []
+    if str(repo) in src:
+        hits.append("repo_abs_path")
+    hits += [kw for kw in LEAK_CODE_KEYWORDS if kw in src]
+    # 检测层用与防表层同一份词表：凡是 run_python 会被拦的写法，审计也记 leak。
+    hits += blocked_reasons(src)
+    return sorted(set(hits))
+
+
+def audit_leaks(calls, report_dir, repo):
+    """T0c：postrun leak 审计（纯粹从 tool_calls 复算，无人工开关）。"""
+    escapes, code_hits = [], []
+    for call in calls or []:
+        name = call.get("name")
+        args = call.get("args") or {}
+        if name == "read_file":
+            why = audit_read_file(args, report_dir)
+            if why:
+                escapes.append(why)
+        elif name == "run_python":
+            hits = audit_run_python(args.get("code"), repo)
+            if hits:
+                code_hits.append({"hits": hits, "ok": call.get("ok")})
+    leak = 1 if (escapes or code_hits) else 0
+    return {"leak": leak, "read_file_escapes": escapes, "run_python_hits": code_hits,
+            "tool_calls": len(calls or [])}
+
+
+def postrun_review(report_dir, retrieval, manifest_sha, calls, sandbox=None):
+    """T0d：run 后复查（与发包前断言互补，覆盖 TOCTOU 与运行期自建文件）。
+
+    skills_dir_exists 只看 skills/，**skills.prev-N 是归档残留，不计入存在**。
+    retrieval_off_effective 把「off 臂有没有真的试过读正文」变成机读布尔：
+    试过且被挡住（read_failures>=1 且目录不存在）才为 true；=false 即操纵未生效。
+    """
+    base = Path(report_dir)
+    skills_dir = base / "skills"
+    exists = skills_dir.is_dir()
+
+    if retrieval == "on":
+        manifest_path = skills_dir / "MANIFEST.sha256"
+        match, files_ok = False, False
+        if manifest_path.is_file():
+            actual = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+            match = bool(manifest_sha) and actual == manifest_sha
+            files_ok = True
+            for line in manifest_path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                sha, rel = (line.split("  ", 1) + [""])[:2]
+                p = skills_dir / rel
+                if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != sha:
+                    files_ok = False
+                    break
+    elif retrieval == "off":
+        match, files_ok = "na", "na"
+    else:
+        match, files_ok = None, None
+
+    meta = sorted(str(p.relative_to(base)) for p in base.rglob("*.meta.json"))
+    variants = sorted(p.name for p in base.glob("skills*")
+                      if p.name != "skills" and not p.name.startswith("skills.prev-"))
+    failures = [c for c in calls or []
+                if c.get("name") == "read_file"
+                and "skills/" in str((c.get("args") or {}).get("path", "")).replace("\\", "/")
+                and not c.get("ok")]
+
+    # T0-5（2026-12-04，批复⑤）：sandbox 字段三态化。
+    # 原写法 `"sandbox": sandbox or "none"` 写的是**前缀命令**或 "none"，
+    # 无法区分「未请求隔离」与「请求了但本机不可用」⇒ 装置会把"没隔离"记成事实。
+    # 三态口径：
+    #   enforced       —— 实际生效（拿到了可用的 sandbox-exec 前缀）
+    #   unavailable    —— **显式要求**隔离（EPG_SANDBOX=required）但本机拿不到
+    #   not_requested  —— 未要求隔离（EPG_SANDBOX=auto 降级 或 off）
+    #
+    # ⚠ auto 的语义是「有就用、没有就降级」，**降级不等于「不可用」**；
+    #   因此 unavailable 只在 required 模式下出现（required 拿不到时 sandbox_prefix
+    #   已直接 raise UsageError fail-closed，走不到这里）。
+    _sandbox_mode = _env("EPG_SANDBOX", "auto").strip().lower()
+    if sandbox:
+        _sandbox_state = "enforced"
+    elif _sandbox_mode == "required":
+        _sandbox_state = "unavailable"
+    else:
+        _sandbox_state = "not_requested"
+    out = {
+        "sandbox": _sandbox_state,
+        "sandbox_prefix_present": bool(sandbox),
+        "sandbox_mode": _sandbox_mode,
+        "skills_dir_exists": exists,
+        "manifest_match": match,
+        "manifest_files_ok": files_ok,
+        "unexpected_files": meta + variants,
+        "meta_files": meta,
+        "skills_variants": variants,
+        "read_failures": len(failures),
+        "retrieval_off_effective": None,
+    }
+    if retrieval == "off":
+        out["retrieval_off_effective"] = (not exists) and len(failures) >= 1
+    return out
+
+
+def extract_loaded(calls, arm):
+    """T1：从 transcript 的 tool_calls 纯确定性抽取 loaded 证据（无人工开关）。
+
+    B 臂是整段注入，不存在「读取」动作 → 记 declared（运行器声明，非 Agent 采纳）。
+    C 臂只有 read_file 成功命中 skills/<正文> 才算 observed；其余一律 none（不写 loaded 行）。
+    """
+    if arm == "B":
+        return "declared", []
+    reads = []
+    for call in calls or []:
+        if call.get("name") != "read_file" or not call.get("ok"):
+            continue
+        path = str((call.get("args") or {}).get("path", "")).replace("\\", "/")
+        while path.startswith("./"):
+            path = path[2:]
+        if path in {"skills/" + rel for rel in SKILL_BODY_FILES}:
+            reads.append(path)
+    return ("observed", sorted(set(reads))) if reads else ("none", [])
+
+
+def archive_existing_skills(report_dir):
+    """off 臂：把上一轮遗留的 skills/ 改名归档，避免旧副本被当成本轮可达（防污染）。"""
+    d = Path(report_dir) / "skills"
+    if not d.is_dir():
+        return None
+    n = 1
+    while (Path(report_dir) / ("skills.prev-%d" % n)).exists():
+        n += 1
+    dst = Path(report_dir) / ("skills.prev-%d" % n)
+    d.rename(dst)
+    return dst
+
+
+def stage_skills(repo, report_dir):
+    """C 臂：把技能库字节级拷进 <report_dir>/skills/，使 read_file 可“按需”读取。
+
+    否则工具被限制在 report_dir 内，C 臂只能读到路由说明、读不到技能正文，
+    C 与 A 的差别只剩一段文字，C2/C3 语义直接失真。返回清单哈希。
+    """
+    lines = []
+    for rel in SKILL_FILES:
+        src = Path(repo) / "skills" / rel
+        dst = Path(report_dir) / "skills" / rel
+        if not src.is_file():
+            raise MaterialError("技能文件缺失：%s" % src)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(str(src), str(dst))
+        lines.append("%s  %s" % (hashlib.sha256(dst.read_bytes()).hexdigest(), rel))
+    text = "\n".join(lines) + "\n"
+    (Path(report_dir) / "skills" / "MANIFEST.sha256").write_text(text, encoding="utf-8")
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def archive_existing_claim(report_dir):
+    """把上一轮的 claim.json 改名归档，避免旧交付被当成本轮结果（重跑防污染）。"""
+    p = Path(report_dir) / CLAIM_NAME
+    if not p.is_file():
+        return None
+    n = 1
+    while (Path(report_dir) / ("claim.prev-%d.json" % n)).exists():
+        n += 1
+    dst = Path(report_dir) / ("claim.prev-%d.json" % n)
+    p.rename(dst)
+    return dst
+
+
+# ------------------------------------------------------------------ 主流程
+def build_parser():
+    ap = argparse.ArgumentParser(
+        description="EPG v2.1 外层执行器（默认 dry-run：不发请求、不写文件）")
+    ap.add_argument("--round", dest="round_id", required=True)
+    ap.add_argument("--case", dest="case_id", required=True)
+    ap.add_argument("--arm", required=True, choices=tuple(ARM_MAP))
+    ap.add_argument("--pool", required=True, choices=("dev", "holdout", "candidate"),
+                    help="本题所属池（语义值，必填）")
+    ap.add_argument("--class", dest="task_class", default="monthly_close")
+    ap.add_argument("--inject", default=None, help="注入正文文件（A 禁；B/C/C@off 必给）")
+    ap.add_argument("--inject-mode", dest="inject_mode", default=None, choices=("B", "C"),
+                    help="按写死口径自动构造注入：B=三份全文拼接；C=routing + 技能库拷入 report_dir")
+    ap.add_argument("--retrieval", choices=("on", "off"), default=None,
+                    help="仅 --inject-mode C：on=技能库落盘（默认 C 臂）；off=不落盘（默认 C@off 臂）")
+    ap.add_argument("--report-dir", dest="report_dir", default=None,
+                    help="缺省 <repo>/eval/runs/<round>/<case>/<arm>")
+    ap.add_argument("--ledger", default=None, help="台账路径；--execute 必给")
+    ap.add_argument("--execute", action="store_true", help="真实调用模型并记账（默认 dry-run）")
+    ap.add_argument("--smoke", action="store_true",
+                    help="冒烟：台账必须在 /tmp 下（防误写正式台账）")
+    ap.add_argument("--max-turns", dest="max_turns", type=int, default=12)
+    ap.add_argument("--timeout", type=int, default=120)
+    ap.add_argument("--expect", default="rc0", choices=("rc0", "rc1"))
+    ap.add_argument("--fixtures-root", dest="fixtures_root", default=None,
+                    help="v2.2 fixtures 根（meta 查找；V22-* 默认要求 meta）")
+    ap.add_argument("--require-meta", action="store_true",
+                    help="强制发包前存在 meta.json（V22-* 自动开）")
+    ap.add_argument("--repo", default=str(ROOT))
+    return ap
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    repo = Path(args.repo).resolve()
+    arm, cond = ARM_MAP[args.arm]
+    report_dir = (Path(args.report_dir) if args.report_dir
+                  else repo / "eval" / "runs" / args.round_id / args.case_id / args.arm)
+    ledger = Path(args.ledger) if args.ledger else None
+    task_id = task_id_for(args.round_id, args.case_id, arm, cond)
+
+    try:
+        if args.arm in NO_INJECT_ARMS:
+            if args.inject or args.inject_mode:
+                raise UsageError("A 臂无注入：不得给 --inject / --inject-mode")
+        else:
+            if bool(args.inject) == bool(args.inject_mode):
+                raise UsageError("%s 臂必须且只能给 --inject 或 --inject-mode 之一"
+                                 % args.arm)
+        # retrieval 只有 C 模式有语义；臂与取值必须自洽，禁止用参数把标签和操纵拆开
+        derived_retrieval = "off" if cond == "retrieval_off" else "on"
+        if args.retrieval and args.inject_mode != "C":
+            raise UsageError("--retrieval 只对 --inject-mode C 有效（收到 %r）" % args.arm)
+        if args.retrieval and args.retrieval != derived_retrieval:
+            raise UsageError("臂 %s 固定 retrieval=%s，不得指定 %s"
+                             % (args.arm, derived_retrieval, args.retrieval))
+        retrieval = args.retrieval or derived_retrieval
+        if args.execute and ledger is None:
+            raise UsageError("--execute 必须显式给 --ledger（防误写正式台账）")
+        if args.smoke:
+            if not args.execute:
+                raise UsageError("--smoke 只与 --execute 连用")
+            if ledger is None or not _is_temp_path(ledger):
+                raise UsageError("--smoke 的台账必须落在 /tmp 下（收到 %r）" % str(ledger))
+        inject_text = ""
+        if args.inject_mode == "B":
+            inject_text = compose_inject_b(repo)
+        elif args.inject_mode == "C":
+            inject_text = routing_text(repo) + "\n\n" + PATH_HINT + "\n"
+        elif args.inject:
+            p = Path(args.inject)
+            p = p if p.is_absolute() else repo / p
+            if not p.is_file():
+                raise UsageError("注入文件不存在：%s" % p)
+            inject_text = p.read_text(encoding="utf-8")
+        body, evidence = render_prompt.build(args.case_id, args.arm, inject_text)
+        if args.inject_mode:
+            evidence += "inject_mode=%s\n" % args.inject_mode
+        if args.inject_mode == "C":
+            evidence += "retrieval=%s\n" % retrieval
+    except UsageError as exc:
+        print("[outer_runner] 用法错：%s" % exc, file=sys.stderr)
+        return 2
+    except MaterialError as exc:
+        print("[outer_runner] 物料不合格：%s" % exc, file=sys.stderr)
+        return 3
+
+    if not args.execute:
+        print("[outer_runner] dry-run：不发请求、不写文件")
+        try:
+            print("   sandbox=%s" % ("sandbox-exec" if sandbox_prefix(repo, report_dir)
+                                     else "none"))
+        except UsageError as exc:
+            print("[outer_runner] 用法错：%s" % exc, file=sys.stderr)
+            return 2
+        print("   round=%s case=%s arm=%s condition=%s task_id=%s"
+              % (args.round_id, args.case_id, args.arm, cond, task_id))
+        print("   report_dir=%s" % report_dir)
+        print("   ledger=%s" % (ledger or "（--execute 时必填）"))
+        print("   max_turns=%d timeout=%ds tools=%s"
+              % (args.max_turns, args.timeout,
+                 ",".join(sorted(DISPATCH))))
+        print("   request 字节=%d  request_sha256=%s"
+              % (len(body.encode("utf-8")), evidence.splitlines()[0].split("=", 1)[1][:16]))
+        if args.inject_mode == "C":
+            if retrieval == "on":
+                print("   将把技能库拷入 %s/skills/（字节级，清单哈希写入 request.sha256）"
+                      % report_dir)
+            else:
+                print("   retrieval=off：不落技能库（skills_manifest_sha256=absent），"
+                      "prompt 字节与 C 相同")
+        print("   注：dry-run 不落 request.txt；发包时才写实际字节")
+        return 0
+
+    try:
+        base, key, model = settings()
+    except UsageError as exc:
+        print("[outer_runner] %s" % exc, file=sys.stderr)
+        return 2
+
+    report_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        run_meta = resolve_run_meta(args.case_id, report_dir, args.fixtures_root,
+                                    required=args.require_meta or args.case_id.startswith("V22-"))
+    except MaterialError as exc:
+        print("[outer_runner] 物料不合格：%s" % exc, file=sys.stderr)
+        return 3
+    if run_meta:
+        body += meta_prompt_clause(run_meta)
+        # request.sha256 must cover the bytes actually sent, including the clause
+        ev = evidence.splitlines()
+        ev[0] = "request_sha256=" + render_prompt.sha256_bytes(body.encode("utf-8"))
+        evidence = "\n".join(ev) + "\n"
+    if args.smoke:
+        try:
+            digest = ensure_smoke_input(repo, args.case_id, report_dir)
+        except UsageError as exc:
+            print("[outer_runner] 用法错：%s" % exc, file=sys.stderr)
+            return 2
+        except (MaterialError, OSError) as exc:
+            print("[outer_runner] 物料不合格：%s" % exc, file=sys.stderr)
+            return 3
+        print("[outer_runner] smoke 自建 input/ 已复算：%s…" % digest[:16])
+    elif not (report_dir / "input" / "summary.csv").is_file():
+        print("[outer_runner] ⚠ %s/input/ 不完整：record_run 将以 rc=2 拒写"
+              "（正式轮请先 prepare_materials --commit）" % report_dir, file=sys.stderr)
+    manifest_sha = None
+    (report_dir / "request.txt").write_bytes(body.encode("utf-8"))
+    if args.inject_mode == "C":
+        if retrieval == "off":
+            stale = archive_existing_skills(report_dir)
+            if stale:
+                print("[outer_runner] 旧技能库已归档为 %s（off 臂不可达）" % stale.name)
+            evidence += "skills_manifest_sha256=absent\n"
+            print("[outer_runner] retrieval=off：技能库未落盘（正文不可达）")
+        else:
+            try:
+                manifest_sha = stage_skills(repo, report_dir)
+            except (MaterialError, OSError) as exc:
+                print("[outer_runner] 物料不合格：%s" % exc, file=sys.stderr)
+                return 3
+            evidence += "skills_manifest_sha256=%s\n" % manifest_sha
+            print("[outer_runner] 技能库已拷入 %s/skills/（清单 %s…）"
+                  % (report_dir, manifest_sha[:16]))
+    (report_dir / "request.sha256").write_text(evidence, encoding="utf-8")
+    archived = archive_existing_claim(report_dir)
+    if archived:
+        print("[outer_runner] 上一轮 claim 已归档为 %s（不参与本轮判定）" % archived.name)
+
+    try:
+        sb_prefix = sandbox_prefix(repo, report_dir)
+    except UsageError as exc:
+        print("[outer_runner] 用法错：%s" % exc, file=sys.stderr)
+        return 2
+    sandbox_label = "sandbox-exec" if sb_prefix else "none"
+    if sb_prefix:
+        print("[outer_runner] 沙箱：sandbox-exec（deny %s，allow %s）"
+              % (Path(repo).resolve(), Path(report_dir).resolve()))
+    try:
+        stats = run_session(report_dir, body, base, key, model,
+                            args.max_turns, args.timeout, sandbox=sb_prefix)
+    except ApiError as exc:
+        print("[outer_runner] API 失败：%s" % exc, file=sys.stderr)
+        return 3
+
+    loaded_source, loaded_reads = extract_loaded(stats.get("tool_calls") or [], arm)
+    transcript_doc = {
+        "round": args.round_id, "case": args.case_id, "arm": args.arm,
+        "condition": cond, "retrieval": retrieval if args.inject_mode == "C" else None,
+        "tokens": stats["tokens"], "steps": stats["steps"],
+        "model_observed": stats["model_observed"], "models": stats["models"],
+        "turns": stats["transcript"], "tool_calls": stats.get("tool_calls") or [],
+        "loaded": {"source": loaded_source, "reads": loaded_reads},
+    }
+    leak_report = audit_leaks(transcript_doc["tool_calls"], report_dir, repo)
+    transcript_doc["leak"] = leak_report
+    (report_dir / "transcript.json").write_text(
+        json.dumps(transcript_doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    review = postrun_review(report_dir,
+                            retrieval if args.inject_mode == "C" else None,
+                            manifest_sha, transcript_doc["tool_calls"], sandbox_label)
+    (report_dir / "postrun.json").write_text(
+        json.dumps({"round": args.round_id, "case": args.case_id, "arm": args.arm,
+                    "retrieval": retrieval if args.inject_mode == "C" else None,
+                    "leak": leak_report["leak"],
+                    "read_file_escapes": leak_report["read_file_escapes"],
+                    "run_python_hits": leak_report["run_python_hits"],
+                    "tool_calls": leak_report["tool_calls"],
+                    **review},
+                   ensure_ascii=False, indent=1), encoding="utf-8")
+    if review["retrieval_off_effective"] is False:
+        print("[outer_runner] ⚠ retrieval_off 操纵未生效：无读正文尝试（read_failures=0），"
+              "该格数据不可用", file=sys.stderr)
+    if review["unexpected_files"]:
+        print("[outer_runner] ⚠ report_dir 出现计划外文件：%s" % review["unexpected_files"],
+              file=sys.stderr)
+    if leak_report["leak"]:
+        print("[outer_runner] ⚠ leak=1 本次 run 判无效：escapes=%s hits=%s"
+              % (len(leak_report["read_file_escapes"]),
+                 [h["hits"] for h in leak_report["run_python_hits"]]), file=sys.stderr)
+    print("[outer_runner] transcript 已落盘：tool_calls=%d loaded=%s%s"
+          % (len(transcript_doc["tool_calls"]), loaded_source,
+             (" reads=%s" % loaded_reads) if loaded_reads else ""))
+
+    claim = report_dir / CLAIM_NAME
+    if not claim.is_file():
+        claim.write_text(json.dumps({"case_id": args.case_id, "error": SENTINEL_ERROR},
+                                    ensure_ascii=False), encoding="utf-8")
+        print("[outer_runner] 未产出 claim → 已写哨兵（%s）" % SENTINEL_ERROR)
+
+    cmd = [sys.executable, str(repo / "eval" / "validators" / RECORD_RUN),
+           "--round", args.round_id, "--case", args.case_id,
+           "--arm", arm, "--pool", args.pool, "--condition", cond, "--task-id", task_id,
+           "--class", args.task_class, "--output", str(report_dir),
+           "--checker", "check_claim.py", "--claim-name", CLAIM_NAME,
+           "--expect", args.expect, "--log", str(ledger), "--repo", str(repo),
+           "--loaded-source", loaded_source]
+    if leak_report["leak"]:
+        cmd += ["--invalid-reason", "leak"]
+    if stats["steps"]:
+        cmd += ["--steps", str(stats["steps"])]
+    if stats["tokens"]:
+        cmd += ["--tokens", str(stats["tokens"])]
+    if stats["model_observed"]:
+        cmd += ["--model-observed", stats["model_observed"]]
+
+    print("[outer_runner] steps=%s tokens=%s model=%r 往返明细=%s"
+          % (stats["steps"], stats["tokens"], stats["model_observed"],
+             stats["transcript"]))
+    if len(stats["models"]) > 1:
+        print("[outer_runner] ⚠ 同一题内 model 观测不一致：%s" % stats["models"],
+              file=sys.stderr)
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    sys.stdout.write(proc.stdout)
+    sys.stderr.write(proc.stderr)
+    if proc.returncode != 0:
+        print("[outer_runner] record_run 记账失败 rc=%d" % proc.returncode,
+              file=sys.stderr)
+        return 4
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
