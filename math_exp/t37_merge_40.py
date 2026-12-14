@@ -94,7 +94,10 @@ def main():
 
     rc_dist = dict(collections.Counter(e["rc"] for e in all_ev))
     verdict_dist = dict(collections.Counter(e["verdict"] for e in all_ev))
-    runner_dist = dict(collections.Counter(str(e["runner"])[:16] for e in all_ev))
+    # 注意：前缀比较必须同长度。EXPECT_RUNNER_PREFIX 是 8 字符短锚，
+    # 此处 key 也截 8 字符，否则 [16 字符串] != [8 字符串] 必然误判（本轮已踩）。
+    _plen = len(EXPECT_RUNNER_PREFIX)
+    runner_dist = dict(collections.Counter(str(e["runner"])[:_plen] for e in all_ev))
     checker_dist = dict(collections.Counter(str(e["checker"])[:16] for e in all_ev))
     lock_dist = dict(collections.Counter(str(e["lock"])[:16] for e in all_ev))
     model_dist = dict(collections.Counter(e["model"] for e in all_ev))
@@ -120,7 +123,7 @@ def main():
         ("rc 全 0", rc_dist == {0: 40}, str(rc_dist)),
         ("verdict 全 PASS", verdict_dist.get("PASS") == 40, str(verdict_dist)),
         ("runner_sha256 全 %s" % EXPECT_RUNNER_PREFIX,
-         list(runner_dist) == [EXPECT_RUNNER_PREFIX[:16]], str(runner_dist)),
+         list(runner_dist) == [EXPECT_RUNNER_PREFIX], str(runner_dist)),
         ("checker_sha256 唯一", len(checker_dist) == 1, str(checker_dist)),
         ("lock_sha256 唯一且等于生产 RUN.lock",
          list(lock_dist) == [EXPECT_LOCK_SHA[:16]], str(lock_dist)),
