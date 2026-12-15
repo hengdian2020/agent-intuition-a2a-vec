@@ -188,6 +188,25 @@ def main():
         if fn.endswith(".md") and os.path.isfile(os.path.join(ROOT, fn)):
             scopes.append(("root-md", os.path.join(ROOT, fn), ()))
 
+    # [EPG-TOOLS-20261215] 跑批控制面纳入基线
+    # 依据：何工 2026-12-14 15:20「批准增设 epg-tools scope，放在第二批收口并
+    # 完成 40 格验收后再实施」；T3-7 40 格收口验收 2026-12-14 已通过，现实施。
+    # 范围约束（照批准）：仅跑批控制/巡检/合并/E1 直算核心脚本（约 10 个），
+    # **逐文件白名单**（不整目录扫 math_exp/ —— 其下 lean/mathlib4 体积 7.5G）；
+    # **严禁纳入 EPG_RUN_LOGS/**（运行产物，已 .gitignore 整体忽略）。
+    _epg_tools = (
+        "EPG_LINK_SELFTEST_20261204/epg_dev_4arm_v4.py",
+        "math_exp/epg_runner_guard.py",
+        "math_exp/epg_watchdog.py",
+        "math_exp/epg_watchdog_scheduler.py",
+        "math_exp/fix_epg_429_detect.py",
+        "math_exp/e1_flip_rate.py",
+        "math_exp/e1_split_from_ledgers.py",
+        "math_exp/t37_merge_40.py",
+    )
+    for rel in _epg_tools:
+        scopes.append(("epg-tools", os.path.join(ROOT, rel), ()))
+
     rows = build(scopes)
     n = write_manifest(rows, args.out)
     print("已生成：%s（%d 条）" % (args.out, n))
