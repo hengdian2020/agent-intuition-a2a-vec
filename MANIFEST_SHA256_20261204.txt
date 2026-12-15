@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：2184
+# 文件总数：2190
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -1054,7 +1054,8 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  644  0  /Users
 84e10b7e0e1a6d28387298aea40eeaa33c0a02273237713d16b31e15f7ae1bdc  644  18775  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/check_claim.py
 4726de03618d94c2c1b61ba0924059db42ddf2111062489bacb3379ab272fc30  644  17955  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/check_instrument.py
 94b8e0211c6f44618ec51c615aeeccd1c079cca0b676d4b46610d74f4d35a3ae  644  10350  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/check_recon.py
-286d53985ddd6b57af77c92f39eb78bd83b3b2e18fbd4176a2b51bc94dff0499  644  52125  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/derive_metrics.py
+5e9bbcccb9f7032a241b8c1a456e9d9ec26537b288b8a611e66e82cc36c95fdc  644  54701  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/derive_metrics.py
+286d53985ddd6b57af77c92f39eb78bd83b3b2e18fbd4176a2b51bc94dff0499  644  52125  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/derive_metrics.py.bak-20261215-pre-s4wire
 9141b00dba9281d1ad7d0c99561711e323ee8af0b64941f0da3fdc5c0ccd0705  644  3834  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/g4_probe_selftest.py
 498861ccae1530a0b2dc8ecc3cadb66b81a21b802bf5c531d769520e0ec4a57a  644  5276  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/len_match.py
 eb868384799aaecc80194a1a3505c836cfc9c3ae5a1004ecc8ab1ca9d736961c  644  5009  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/meta_contract.py
@@ -1156,6 +1157,10 @@ d5d13eceaf760cbbc495cc7948abb6fba77c59f1d8a16b71069268dd21171fff  644  3512  A2A
 8701af3f4ee01ea3fd8408880ad2f4e22673ef42b58eccd199fabdb9fcd79dfa  644  9268  A2A-VEC/M4a_任务卡_20261204.md
 5dae4bacd1da4d62c92d7e500fe9f7946517a00334d3cde2bce749d166069a6b  644  1325  A2A-VEC/M4a_工单模板_Git纪律强制段落_20261211.md
 30091ab79352fe5e8a7d42690e79ddb2fce2fa45bef293700f36372d13ffe14a  644  11037  A2A-VEC/M4a_覆盖矩阵_20261204.md
+081d946269ed3f18e8cc8e0910147a123141d84a54eed790986f9e7b05569b3e  644  8232  A2A-VEC/S4_前置_EvalRecord映射规格_20261215.md
+153268308b781ecbee9c38f18ed476ef5e479d9a7b49021575a022cd6f8105b1  644  3093  A2A-VEC/S4_前置_T3-8经验库核查意见_20261215.md
+887c40e54585d4bbf142faf95c02fa575ed8df41d2bfc76e11119ac1974ee48a  644  4176  A2A-VEC/S4_前置_derive_metrics_s4wire.diff
+daf079eba907798752cb41cf99b61464d360659b5391706d6c866494bb3064f6  644  4761  A2A-VEC/S4_前置_边界变化安全回退验证用例设计_20261215.md
 f06c3fa341b521c0799740da0cabf5f768f542e93820dcbd78bb74227a850cbd  644  1796  A2A-VEC/T2-10_S1错峰锁_20261211.md
 ca1c4a86e53769f4ec841f2c924ddd7e8b8bf1eccd28612593413a169c730724  644  678  A2A-VEC/m4_audit_snapshot_20261203/ENVIRONMENT.txt
 b82501fe1aca12697faf5a80264f79113e59cfaaf5cf11a953e6931c74c557f3  644  1227  A2A-VEC/m4_audit_snapshot_20261203/GAPS.md
@@ -1595,6 +1600,7 @@ f53a9eb08bdf21e58a757ba675751876da76f10062eac22adb3c5302dc441edc  644  1619  A2A
 e12bd1df5595834bd4663f45b139d1102badf289ef6b81ee0c277eb31b991f68  644  9430  A2A-VEC/receipts/HE_V5_CLOSEOUT_20261204/receipts/M4_TASK_CARD_CARRIER_AGNOSTIC.md
 15770e26d1adb70e10b865b4854225a6c01ccce44720b0be15bf6cda176c80ea  644  4799  A2A-VEC/receipts/V4_1_DELIVERY_RECEIPT_20261204.md
 b43cb53648107f363f304850ca176ae24dcb437e511fb3d6012a0248aea42568  644  4468  A2A-VEC/receipts/V5_DELIVERY_RECEIPT_20261204.md
+ef1fbd00838b1ce469d16329e1829effb1aa6c675642f8f178bbadd90cec0b9b  755  10223  A2A-VEC/scripts/build_eval_records.py
 02b0c05318b8e2768e2e7fd01584e97f8fc14e3f3b454eeb06121566eb2c3d7b  755  1712  A2A-VEC/scripts/compute_five_hashes.py
 9ad49ae430f1a509a506d4fdc7aac2312e4f01c9fb68f0de0d235bf1409589b2  644  536  A2A-VEC/v1.0.2签认包_SHA256SUMS.txt
 051bb80d094cc7b89f89c36556806dd0950bb3d8839df48e8fce290e5c0dfa9e  644  5804  A2A-VEC/v1.0.2补丁讨论稿.md
