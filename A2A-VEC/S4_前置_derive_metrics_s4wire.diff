@@ -1,0 +1,87 @@
+--- /Users/apple/.sclaw/workspace/agent_sop/eval/validators/derive_metrics.py.bak-20261215-pre-s4wire	2026-12-02 16:32:27
++++ /Users/apple/.sclaw/workspace/agent_sop/eval/validators/derive_metrics.py	2026-12-15 12:36:42
+@@ -1109,21 +1109,82 @@
+     if v["data_insufficient"]:
+         return 3
+     return 0 if v["passed"] else 1
++
++
++def s4_record_check(args):
++    """S4 前置：从唯一 EvalRecord 加载路径取数并计算 M3 七指标。
+ 
++    只在 --mode s4 时触发；prod/eval 路径不导入 a2a_vec，保持向后兼容。
++    不构造 EvalRecord：加载/构造只发生在 a2a_vec.m3.record_loader。
++    """
++    if not args.records or not args.pairs:
++        print("[s4-wire] REJECT MISSING_RECORDS_OR_PAIRS", file=sys.stderr)
++        return 2
++    try:
++        from a2a_vec.m3.metrics import MetricsRefused, compute_metrics
++        from a2a_vec.m3.record_loader import RecordLoadError, load_eval_records
++    except Exception as exc:  # 环境缺 a2a_vec：明确失败，不静默跳过
++        print("[s4-wire] REJECT IMPORT_FAILED: %s" % exc, file=sys.stderr)
++        return 2
++    try:
++        records = load_eval_records(args.records, args.pairs)
++    except (RecordLoadError, ValueError) as exc:
++        print("[s4-wire] REJECT %s" % exc)
++        return 2
++    try:
++        metrics = compute_metrics(records)
++    except MetricsRefused as exc:
++        print("[s4-wire] REJECT %s" % exc)
++        return 2
++    except Exception as exc:
++        print("[s4-wire] REJECT METRICS_ERROR: %s" % exc, file=sys.stderr)
++        return 2
+ 
++    report = {
++        "schema": "a2a_vec.s4_eval_report/1",
++        "record_schema": "a2a_vec.eval_record/1",
++        "n_records": len(records),
++        "metrics": metrics,
++    }
++    print("[s4-wire] loaded=%d graduation_eligible=%s"
++          % (len(records), metrics.get("graduation_eligible")))
++    print("[s4-wire] metrics=%s" % json.dumps(
++        {k: metrics.get(k) for k in ("n_records", "metrics", "graduation_eligible")},
++        ensure_ascii=False, sort_keys=True))
++    if args.s4_out:
++        out = Path(args.s4_out)
++        out.parent.mkdir(parents=True, exist_ok=True)
++        tmp = out.with_suffix(out.suffix + ".tmp")
++        with tmp.open("w", encoding="utf-8") as f:
++            json.dump(report, f, ensure_ascii=False, indent=2, sort_keys=True)
++            f.write("\n")
++        tmp.replace(out)
++        print("[s4-wire] report=%s" % out)
++    return 0
++
++
+ def main():
+     ap = argparse.ArgumentParser(description="EPG v2.0 台账重算器")
+     ap.add_argument("--log", default="logs/skill_events.jsonl")
+     ap.add_argument("--window", default="28d")
+     ap.add_argument("--class", dest="class_filter", default="all")
+     ap.add_argument("--as-of", default=None, help="截止日 ISO 8601（默认今天 UTC）；E3 可复现性要求固定此值")
+-    ap.add_argument("--mode", choices=("prod", "eval"), default="prod",
+-                    help="prod=生产口径（默认，输出与旧版逐字节一致）；eval=实验口径（spec 2.1-eval.1）")
++    ap.add_argument("--mode", choices=("prod", "eval", "s4"), default="prod",
++                    help="prod=生产口径（默认，输出与旧版逐字节一致）；eval=实验口径（spec 2.1-eval.1）；s4=前置 EvalRecord 预检")
++    ap.add_argument("--records", default=None,
++                    help="s4 模式：a2a_vec.eval_record/1 records.jsonl")
++    ap.add_argument("--pairs", default=None,
++                    help="s4 模式：source pair JSONL（四字段 + request_id）")
++    ap.add_argument("--s4-out", default=None,
++                    help="s4 模式：可选，写 m3 报告 JSON（不写生产 eval/）")
+     ap.add_argument("--out-dir", default="eval", help="eval 模式双份产出落点")
+     ap.add_argument("--round", dest="rounds", action="append", default=None,
+                     help="eval 模式：只算指定 round_id，可重复给出")
+     args = ap.parse_args()
+ 
++    if args.mode == "s4":
++        return s4_record_check(args)
++
+     m = re.match(r"^(\d+)d$", args.window)
+     if not m:
+         print("window 须为如 28d", file=sys.stderr)
