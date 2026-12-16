@@ -58,6 +58,12 @@ MEMORY = Path.home() / ".workbuddy" / "memory"
 SESSIONS = Path.home() / ".workbuddy" / "sessions"
 LOGS = Path.home() / ".codebuddy" / "logs"
 EXCLUDED_DIFF_ROOTS = (str(LOGS), str(SESSIONS))
+EXTRA_PATH_DIRS = (
+    "/opt/homebrew/bin",
+    "/usr/local/bin",
+    str(Path.home() / ".local" / "bin"),
+    str(Path.home() / "bin"),
+)
 
 for path in (str(PROJECT_ROOT), str(VALIDATORS)):
     if path not in sys.path:
@@ -258,6 +264,43 @@ def strip_proxy_env(env: Dict[str, str]) -> Dict[str, str]:
     return out
 
 
+def node_path_dirs(codebuddy: str) -> List[str]:
+    """node 目录优先级：codebuddy 真实 bin → workbuddy node → which(node) → extras。"""
+    dirs: List[str] = [str(Path(codebuddy).resolve().parent)]
+    wb_node = Path.home() / ".workbuddy" / "binaries" / "node"
+    dirs.append(str(wb_node / "bin"))
+    versions = wb_node / "versions"
+    if versions.is_dir():
+        for name in sorted((p.name for p in versions.iterdir()), reverse=True):
+            candidate = versions / name / "bin"
+            if (candidate / "node").is_file():
+                dirs.append(str(candidate))
+    current = shutil.which("node")
+    if current:
+        dirs.append(str(Path(current).parent))
+    dirs.extend(EXTRA_PATH_DIRS)
+    out: List[str] = []
+    seen = set()
+    for d in dirs:
+        if d and d not in seen and Path(d).is_dir():
+            out.append(d)
+            seen.add(d)
+    return out
+
+
+def build_runtime_env(codebuddy: str) -> Dict[str, str]:
+    env = strip_proxy_env(os.environ)
+    parts = [p for p in env.get("PATH", "").split(os.pathsep) if p]
+    for d in reversed(node_path_dirs(codebuddy)):
+        if d not in parts:
+            parts.insert(0, d)
+    env["PATH"] = os.pathsep.join(parts)
+    harness_dir = PROJECT_ROOT / "G2_PROBE_20261204" / "harness"
+    env["PYTHONPATH"] = os.pathsep.join(
+        [str(harness_dir), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
+    return env
+
+
 def ledger_has_validator(ledger: Path, task_id: str) -> bool:
     if not ledger.is_file():
         return False
@@ -304,10 +347,7 @@ def run_slot(root: Path, slot: Dict[str, Any], fixtures: Path, codebuddy: str,
         print("[print-only] %s/%s cwd=%s" % (slot["case_id"], slot["label"], cwd), flush=True)
         return 0
 
-    env = strip_proxy_env(os.environ)
-    harness_dir = PROJECT_ROOT / "G2_PROBE_20261204" / "harness"
-    env["PYTHONPATH"] = os.pathsep.join(
-        [str(harness_dir), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
+    env = build_runtime_env(codebuddy)
     started = time.time()
     try:
         proc = subprocess.run(cmd, cwd=str(cwd), env=env, text=True,
@@ -430,6 +470,10 @@ def self_test() -> int:
             print("[self-test] FAIL: 无 validator 的 cwd 未重建"); return 1
         print("[self-test] PASS: 已存在无 validator 的 cwd 已清理重建")
 
+    env = build_runtime_env(resolve_codebuddy(None))
+    if shutil.which("node", path=env.get("PATH", "")) is None:
+        print("[self-test] FAIL: 构造后的 PATH 找不到 node"); return 1
+    print("[self-test] PASS: 构造后的 PATH 含 node（%s）" % shutil.which("node", path=env.get("PATH", "")))
     print("[self-test] PASS: 四臂注入/工具白名单/硬参数/合法失败 resume/boundary 复合键")
     return 0
 
@@ -553,10 +597,24 @@ def main(argv=None) -> int:
     ap.add_argument("--boundary-version", default="v1")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--check-codebuddy", action="store_true",
+                    help="用脚本构造的 env 调用 codebuddy --version（最小 PATH 实测）")
     args = ap.parse_args(argv)
 
     if args.self_test:
         return self_test()
+    if args.check_codebuddy:
+        try:
+            codebuddy = resolve_codebuddy(args.codebuddy)
+        except PlanError as exc:
+            sys.stderr.write("[spacebunny] %s\n" % exc)
+            return 2
+        env = build_runtime_env(codebuddy)
+        proc = subprocess.run([codebuddy, "--version"], env=env, text=True,
+                              capture_output=True, check=False)
+        sys.stdout.write(proc.stdout)
+        sys.stderr.write(proc.stderr)
+        return 0 if proc.returncode == 0 else proc.returncode
     try:
         rows = load_entries(Path(args.pool))
         entries = selected_entries(rows, args.cases, args.limit)
