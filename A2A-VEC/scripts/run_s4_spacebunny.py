@@ -53,6 +53,7 @@ INJECT_SEP = "\n\n---\n\n"
 PATH_HINT = ("技能正文（若存在）位于工作目录下：skills/probation/"
              "skill_001_monthly_close_recon.md；不存在则按无规程处理。")
 DEFAULT_CODEBUDDY = Path.home() / ".workbuddy" / "binaries" / "node" / "workspace" / "bin" / "codebuddy"
+DEFAULT_MAX_TURNS = 24  # 何工 T1-3 已签批值；不得在代码内放宽
 SKILLS = Path.home() / ".workbuddy" / "skills"
 MEMORY = Path.home() / ".workbuddy" / "memory"
 SESSIONS = Path.home() / ".workbuddy" / "sessions"
@@ -185,7 +186,7 @@ def injection_for(arm: str) -> str:
     return routing + "\n\n" + PATH_HINT
 
 
-def build_command(codebuddy: str, prompt: str) -> List[str]:
+def build_command(codebuddy: str, prompt: str, max_turns: int = DEFAULT_MAX_TURNS) -> List[str]:
     settings = json.dumps({"permissions": {"allow": ["Read", "Write", "Edit"]}},
                           ensure_ascii=False, separators=(",", ":"))
     return [
@@ -198,7 +199,7 @@ def build_command(codebuddy: str, prompt: str) -> List[str]:
         "--settings", settings,
         "--disallowedTools", "WebFetch,WebSearch",
         "--permission-mode", "dontAsk",
-        "--max-turns", "24",
+        "--max-turns", str(max_turns),
         "--no-session-persistence",
     ]
 
@@ -321,18 +322,19 @@ def ledger_completed(ledger: Path, slot: Dict[str, Any]) -> Optional[bool]:
 
 
 def run_slot(root: Path, slot: Dict[str, Any], fixtures: Path, codebuddy: str,
-             timeout: int, execute: bool) -> int:
+             timeout: int, execute: bool, max_turns: int = DEFAULT_MAX_TURNS) -> int:
     out = slot_dir(root, slot)
     out.mkdir(parents=True, exist_ok=True)
     before = {"skills": snapshot_tree(SKILLS), "memory": snapshot_tree(MEMORY)}
     cwd = prepare_cwd(root, slot, fixtures, root / "ledger.jsonl")
     prompt = (cwd / "request.txt").read_text(encoding="utf-8")
-    cmd = build_command(codebuddy, prompt)
+    cmd = build_command(codebuddy, prompt, max_turns)
     manifest = {
         "slot": slot, "model": MODEL, "solver_channel": SOLVER_CHANNEL,
         "argv": cmd, "tool_names": "Bash,Read,Write,Edit",
         "allowed_tools": "Read,Write,Edit", "disallowed_tools": ["WebFetch", "WebSearch"],
         "permission_mode": "dontAsk", "setting_sources": "project",
+        "max_turns": max_turns, "calibration": "main" if max_turns == DEFAULT_MAX_TURNS else "explicit",
         "no_session_persistence": True, "session_id_present": any(x == "--session-id" for x in cmd),
         "cwd_basename": cwd.name, "prompt_sha256": sha256_file(cwd / "request.sha256"),
         "network_blocker": str(PROJECT_ROOT / "G2_PROBE_20261204" / "harness" / "sitecustomize.py"),
@@ -474,6 +476,15 @@ def self_test() -> int:
     if shutil.which("node", path=env.get("PATH", "")) is None:
         print("[self-test] FAIL: 构造后的 PATH 找不到 node"); return 1
     print("[self-test] PASS: 构造后的 PATH 含 node（%s）" % shutil.which("node", path=env.get("PATH", "")))
+    if DEFAULT_MAX_TURNS != 24:
+        print("[self-test] FAIL: 默认 max-turns 不再是签批值 24"); return 1
+    cmd_default = build_command("codebuddy", "prompt")
+    if cmd_default[cmd_default.index("--max-turns") + 1] != "24":
+        print("[self-test] FAIL: 默认 argv --max-turns 不是 24"); return 1
+    cmd_override = build_command("codebuddy", "prompt", 40)
+    if cmd_override[cmd_override.index("--max-turns") + 1] != "40":
+        print("[self-test] FAIL: --max-turns 显式覆盖未生效"); return 1
+    print("[self-test] PASS: 默认 --max-turns=24（签批值）；显式 40 可覆盖")
     print("[self-test] PASS: 四臂注入/工具白名单/硬参数/合法失败 resume/boundary 复合键")
     return 0
 
@@ -596,6 +607,8 @@ def main(argv=None) -> int:
     ap.add_argument("--boundary-id", default="S4-golden_v22-spacebunny-20261216")
     ap.add_argument("--boundary-version", default="v1")
     ap.add_argument("--timeout", type=int, default=600)
+    ap.add_argument("--max-turns", type=int, default=DEFAULT_MAX_TURNS,
+                    help="显式覆盖 codebuddy --max-turns；默认签批值 24")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--check-codebuddy", action="store_true",
                     help="用脚本构造的 env 调用 codebuddy --version（最小 PATH 实测）")
@@ -615,6 +628,10 @@ def main(argv=None) -> int:
         sys.stdout.write(proc.stdout)
         sys.stderr.write(proc.stderr)
         return 0 if proc.returncode == 0 else proc.returncode
+    if args.max_turns < 1:
+        sys.stderr.write("[spacebunny] --max-turns 必须 >=1\n")
+        return 2
+
     try:
         rows = load_entries(Path(args.pool))
         entries = selected_entries(rows, args.cases, args.limit)
@@ -627,8 +644,10 @@ def main(argv=None) -> int:
     root = Path(args.s4_root)
     fixtures = Path(args.fixtures_root)
     if not args.execute:
-        print("[spacebunny] PRINT-ONLY round=%s model=%s channel=%s cases=%d slots=%d"
-              % (ROUND_ID, MODEL, SOLVER_CHANNEL, len(entries), len(slots)))
+        print("[spacebunny] PRINT-ONLY round=%s model=%s channel=%s cases=%d slots=%d max_turns=%d"
+              % (ROUND_ID, MODEL, SOLVER_CHANNEL, len(entries), len(slots), args.max_turns))
+        print("[spacebunny] argv: --max-turns %d%s" % (
+            args.max_turns, "" if args.max_turns == DEFAULT_MAX_TURNS else "（显式覆盖，默认签批值 24 不变）"))
         for i, slot in enumerate(slots, 1):
             print("[plan] %02d/%02d %s/%s expect=%s task_id=%s cwd=%s"
                   % (i, len(slots), slot["case_id"], slot["label"], slot["expect"],
@@ -645,7 +664,7 @@ def main(argv=None) -> int:
             print("[spacebunny] resume skip %s/%s" % (slot["case_id"], slot["label"]), flush=True)
             done += 1
             continue
-        rc = run_slot(root, slot, fixtures, codebuddy, args.timeout, args.execute)
+        rc = run_slot(root, slot, fixtures, codebuddy, args.timeout, args.execute, args.max_turns)
         if rc != 0:
             if ledger_has_validator(ledger, slot["task_id"]):
                 print("[spacebunny] 合法失败样本已记账，继续 %s/%s" % (slot["case_id"], slot["label"]), flush=True)
