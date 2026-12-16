@@ -33,6 +33,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -135,12 +136,10 @@ def prepare_inputs(root: Path, slot: Dict[str, Any], fixtures: Path) -> None:
             slot["case_id"], slot["label"], got[:16]))
 
 
-def ledger_completed(ledger: Path, slot: Dict[str, Any]) -> Optional[bool]:
-    """返回 True=已完成且 rc 符合；False=已有 validator 但 rc 不符；None=未完成。"""
+def ledger_has_validator(ledger: Path, task_id: str) -> bool:
+    """该 task_id 是否已落盘 validator 事件（pass/fail 都算有效实验样本）。"""
     if not ledger.is_file():
-        return None
-    want = 0 if slot["expect"] == "rc0" else 1
-    seen = None
+        return False
     try:
         with ledger.open(encoding="utf-8") as fh:
             for line in fh:
@@ -148,13 +147,16 @@ def ledger_completed(ledger: Path, slot: Dict[str, Any]) -> Optional[bool]:
                     row = json.loads(line)
                 except json.JSONDecodeError:
                     continue
-                if row.get("event") == "validator" and row.get("task_id") == slot["task_id"]:
-                    seen = row.get("validator_rc")
+                if row.get("event") == "validator" and row.get("task_id") == task_id:
+                    return True
     except OSError:
-        return None
-    if seen is None:
-        return None
-    return seen == want
+        return False
+    return False
+
+
+def ledger_completed(ledger: Path, slot: Dict[str, Any]) -> Optional[bool]:
+    """True=已有 validator 事件（pass/fail 均可 resume 跳过）；None=未完成。"""
+    return True if ledger_has_validator(ledger, slot["task_id"]) else None
 
 
 def runner_command(slot: Dict[str, Any], root: Path, fixtures: Path, timeout: int, max_turns: int) -> List[str]:
@@ -249,7 +251,7 @@ def append_boundary(root: Path, slots: Sequence[Dict[str, Any]], boundary_id: st
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 row = json.loads(line)
-                existing[row["request_id"]] = row
+                existing[(row["request_id"], row.get("boundary_id", ""))] = row
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     added = 0
     with path.open("a", encoding="utf-8") as fh:
@@ -266,10 +268,12 @@ def append_boundary(root: Path, slots: Sequence[Dict[str, Any]], boundary_id: st
                 "source_sha256": src_sha,
                 "captured_at": now,
             }
-            old = existing.get(row["request_id"])
+            key = (row["request_id"], row["boundary_id"])
+            old = existing.get(key)
             if old is not None:
                 if old.get("boundary_manifest_sha256") != manifest:
-                    raise PlanError("boundary_ledger 冲突：%s 已存在不同 manifest" % row["request_id"])
+                    raise PlanError("boundary_ledger 冲突：%s/%s 已存在不同 manifest"
+                                    % (row["request_id"], row["boundary_id"]))
                 continue
             fh.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
             added += 1
@@ -338,9 +342,45 @@ def run_finalize(root: Path, fixtures: Path, slots: Sequence[Dict[str, Any]],
     return 0
 
 
+def self_test() -> int:
+    """内联自测：合法失败样本可 resume + 同 request_id 不同 boundary_id 追加。"""
+    with tempfile.TemporaryDirectory(prefix="s4_selftest_") as td:
+        root = Path(td)
+        ledger = root / "ledger.jsonl"
+        ledger.write_text(
+            json.dumps({"event": "validator", "task_id": "T-X", "validator_rc": 1}) + "\n",
+            encoding="utf-8",
+        )
+        slot = {"task_id": "T-X", "expect": "rc0"}
+        if ledger_completed(ledger, slot) is not True:
+            sys.stderr.write("[self-test] FAIL: validator_rc mismatch 未被视为合法样本\n")
+            return 1
+        if not ledger_has_validator(ledger, "T-X"):
+            sys.stderr.write("[self-test] FAIL: validator 事件未识别\n")
+            return 1
+
+        pairs = root / "pairs.jsonl"
+        pairs.write_text(json.dumps({
+            "request_id": "T-X", "question": "q", "reference_answer": "r",
+            "domain": "d", "problem_class": "p",
+        }, sort_keys=True) + "\n", encoding="utf-8")
+        slots = [{"task_id": "T-X"}]
+        append_boundary(root, slots, "B1", "v1", pairs)
+        append_boundary(root, slots, "B2", "v1", pairs)
+        rows = [json.loads(x) for x in (root / "boundary_ledger.jsonl").read_text(
+            encoding="utf-8").splitlines() if x.strip()]
+        if len(rows) != 2 or {r["boundary_id"] for r in rows} != {"B1", "B2"}:
+            sys.stderr.write("[self-test] FAIL: 同 request_id 不同 boundary_id 未追加\n")
+            return 1
+        print("[self-test] PASS: validator_rc mismatch -> ledger_completed=True; "
+              "boundary B1/B2 两行 append-only")
+        return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="S4 golden_v22 56-slot one-click runner")
     ap.add_argument("--dry-run", action="store_true", help="只打印计划/路径校验；不读 key、不写文件")
+    ap.add_argument("--self-test", action="store_true", help="内联自测：validator/fail 与 boundary 复合键")
     ap.add_argument("--resume", action="store_true", help="跳过 ledger 中已完成且 rc 符合的槽位")
     ap.add_argument("--cases", nargs="+", default=None, help="只跑指定 case，如 V22-01 V22-02")
     ap.add_argument("--limit", type=int, default=None, help="只取前 N 道题（每题 4 臂）")
@@ -354,6 +394,9 @@ def main(argv=None) -> int:
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--max-turns", type=int, default=8)
     args = ap.parse_args(argv)
+
+    if args.self_test:
+        return self_test()
 
     if not args.dry_run and not os.environ.get("EPG_API_KEY"):
         sys.stderr.write("[s4] 缺少 EPG_API_KEY；拒绝启动（不读任何凭据文件）\n")
@@ -385,19 +428,23 @@ def main(argv=None) -> int:
     root.mkdir(parents=True, exist_ok=True)
     ledger = root / "ledger.jsonl"
     for slot in slots:
-        if args.resume:
-            done = ledger_completed(ledger, slot)
-            if done is True:
-                print("[s4] resume skip %s/%s" % (slot["case_id"], slot["label"]), flush=True)
-                continue
-            if done is False:
-                sys.stderr.write("[s4] ledger 已有 validator 但 rc 不符：%s/%s\n"
-                                 % (slot["case_id"], slot["label"]))
-                return 2
+        if args.resume and ledger_completed(ledger, slot) is True:
+            print("[s4] resume skip %s/%s（validator 已落盘）"
+                  % (slot["case_id"], slot["label"]), flush=True)
+            continue
         prepare_inputs(root, slot, fixtures)
         rc = run_slot(slot, root, fixtures, args.timeout, args.max_turns)
         if rc != 0:
-            sys.stderr.write("[s4] 槽位失败 %s/%s rc=%d\n" % (slot["case_id"], slot["label"], rc))
+            if ledger_has_validator(ledger, slot["task_id"]):
+                print("[s4] 合法失败样本已记账，继续 %s/%s（validator_rc 已落盘）"
+                      % (slot["case_id"], slot["label"]), flush=True)
+                continue
+            sys.stderr.write("[s4] 槽位失败（无 validator 事件）%s/%s rc=%d\n"
+                             % (slot["case_id"], slot["label"], rc))
+            return 1
+        if not ledger_has_validator(ledger, slot["task_id"]):
+            sys.stderr.write("[s4] 槽位 rc=0 但无 validator 事件：%s/%s\n"
+                             % (slot["case_id"], slot["label"]))
             return 1
 
     if len(slots) == 56:
