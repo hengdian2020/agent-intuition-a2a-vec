@@ -63,6 +63,12 @@ ELECTRON_POLLUTING_VARS = (
     "ELECTRON_FORCE_IS_PACKAGED",
 )
 
+# lite-wb 的 setProxy() 遇到代理变量会抛 TypeError 导致 fetch config failed
+PROXY_POLLUTING_VARS = (
+    "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
+    "http_proxy", "https_proxy", "all_proxy", "no_proxy",
+)
+
 
 def _clean_env(
     extra: Optional[Dict[str, str]] = None,
@@ -70,7 +76,7 @@ def _clean_env(
 ) -> Dict[str, str]:
     env = os.environ.copy()
     if strip_electron_vars:
-        for var in ELECTRON_POLLUTING_VARS:
+        for var in (*ELECTRON_POLLUTING_VARS, *PROXY_POLLUTING_VARS):
             env.pop(var, None)
     cur_path = env.get("PATH", "")
     parts = [p for p in cur_path.split(":") if p]
@@ -110,6 +116,12 @@ def find_workbuddy_cli() -> str:
     env_path = os.environ.get("WORKBUDDY_CLI_PATH", "").strip()
     if env_path and os.path.isfile(env_path) and os.access(env_path, os.X_OK):
         return env_path
+
+    # 优先完整版 codebuddy（带 TUI、认证态与 WorkBuddy 共用），
+    # app 内置的 lite-wb 是 headless 包，代理环境下 setProxy 会崩溃。
+    full_cli = os.path.expanduser("~/.workbuddy/binaries/node/workspace/bin/codebuddy")
+    if os.path.isfile(full_cli) and os.access(full_cli, os.X_OK):
+        return full_cli
 
     candidate = os.path.join(DEFAULT_WORKBUDDY_CLI_DIR, "codebuddy")
     if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
@@ -260,7 +272,9 @@ class WorkBuddySession:
             "/Applications/WorkBuddy.app/Contents/MacOS/WorkBuddy",
         )
         env["CODEBUDDY_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
-        env.setdefault("CODEBUDDY_FORCE_LITE_WB_BUNDLE", "1")
+        # 仅在确实落到 app 内置 headless 包时才强制 lite-wb 路由
+        if "app.asar.unpacked" in self.cli_path:
+            env.setdefault("CODEBUDDY_FORCE_LITE_WB_BUNDLE", "1")
         env.setdefault("CODEBUDDY_CONFIG_DIR", os.path.expanduser("~/.workbuddy"))
         env.setdefault("CODEBUDDY_PROJECT_CONFIG_DIR", ".workbuddy")
         env.setdefault("CODEBUDDY_INTERNET_ENVIRONMENT", "internal")
