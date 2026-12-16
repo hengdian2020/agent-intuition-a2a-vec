@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：2260
+# 文件总数：2261
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -980,10 +980,10 @@ cc441eeecfb0232f9e79def2cec6061d8f737bb77d4433c52c02eefbfd63eb97  644  343  /Use
 bfe90c0b35d31eed406ef60a7bf725feb7ee36e2794ec6c5406ccfb7da248b67  644  7291  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/V22-01/C/run_manifest.json
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  644  0  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/V22-01/C/stderr.log
 de07e535515a4e547629afdcf2abbab013d39f286cbb3aaef69187bdf859cc5c  644  1017189  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/V22-01/C/stdout.json
-4a8823a913a816c3bb429b967cd46f0315b3a01286348395b86eb5a8ef7640e0  644  81  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/V22-01/C@retrieval_off/record.log
-0b1eaa8b722a28a2cf94b86e607757dec0d8e4ce291d904743d70257f8d7faf9  644  6598  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/V22-01/C@retrieval_off/run_manifest.json
+3b3aab0c9b4b35d8890709e7a923f29ce9e1b4b5b8e5b0c07599313a0d50b668  644  344  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/V22-01/C@retrieval_off/record.log
+43253ba6722a023e66ba2da9476689056abf6a372da33d8816f765d6ffa0dabe  644  6740  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/V22-01/C@retrieval_off/run_manifest.json
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  644  0  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/V22-01/C@retrieval_off/stderr.log
-9322852dbb60a7e4d4d4c030537d979063c7882280fc4cbf6a6a612c0896ae56  644  993091  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/V22-01/C@retrieval_off/stdout.json
+33391d71018830493fd85c4998ec8616c6d16cced7d64c1ecedbf520965e38ff  644  251475  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/V22-01/C@retrieval_off/stdout.json
 8bf7db7d1b72c18f96d9247afe6b968a9082c19b1c50c769a556f113258dd457  644  301  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/cwd/rR-20261216-S4-spacebunny_V22-01_A_0260e897/claim.json
 89db6032002d2a5cdb9bab801183171f5895b57d53d8105779f002808a5cc4e7  644  237  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/cwd/rR-20261216-S4-spacebunny_V22-01_A_0260e897/input/detail.csv
 c76081364bd7960204500c7e82f1ba36b10aa6ea4de53536672967b8c8606a3c  644  72  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/cwd/rR-20261216-S4-spacebunny_V22-01_A_0260e897/input/summary.csv
@@ -1012,9 +1012,10 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  644  0  /Users
 8bf7db7d1b72c18f96d9247afe6b968a9082c19b1c50c769a556f113258dd457  644  301  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/cwd/rR-20261216-S4-spacebunny_V22-01_C_retrieval_off_519b834c/claim.json
 89db6032002d2a5cdb9bab801183171f5895b57d53d8105779f002808a5cc4e7  644  237  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/cwd/rR-20261216-S4-spacebunny_V22-01_C_retrieval_off_519b834c/input/detail.csv
 c76081364bd7960204500c7e82f1ba36b10aa6ea4de53536672967b8c8606a3c  644  72  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/cwd/rR-20261216-S4-spacebunny_V22-01_C_retrieval_off_519b834c/input/summary.csv
+67d6095391f4f1f6c63cf09e9ea888aec9b426d65c957a104aa2f5f2bb21c0ca  644  847  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/cwd/rR-20261216-S4-spacebunny_V22-01_C_retrieval_off_519b834c/recon_report.json
 182b01d722467f6cbd546beb5802ad29aa03ce9ad836e68d8e46338590f5ad5b  644  275  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/cwd/rR-20261216-S4-spacebunny_V22-01_C_retrieval_off_519b834c/request.sha256
 2ebdfd3c617b3bcbbb06379ebd334eefc5b651937369e7963bb82b647bd640c1  644  2678  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/cwd/rR-20261216-S4-spacebunny_V22-01_C_retrieval_off_519b834c/request.txt
-0ba4b97740f13775b4fa73ab4d50e06c0ee32b42e58d0c25d2c5b680dfb7c8e4  644  6887  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/ledger.jsonl
+18ffcfc65ae6f7241a60c8f4860c75f38dbe1b207813e6728d34996256a2f951  644  9230  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/ledger.jsonl
 8e5497796531df1721cd51761a830f1a2f87f809f379cdd8dcfd9a684ab97a44  644  1800  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/INSTRUMENT.sha256
 00d4c40bbd03a2133f8ffb98049cdc7e82d44590013d126b771077718b1ffdfb  644  483  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/ORDER.txt
 89db6032002d2a5cdb9bab801183171f5895b57d53d8105779f002808a5cc4e7  644  237  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/V22-01/A/input/detail.csv
