@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：2197
+# 文件总数：2208
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -967,6 +967,16 @@ c8070429247a1be50dd6e03ddb503a9fbd13b59f5872cc7265bcef7ffbf6e8a2  644  5133  /Us
 3c5a8e5d44f08ea8d13a491a39db2cccdcfe3943994ef0981d697970cb6251d0  644  4313  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-PILOT-20261128-K3R/DEV-10/C@retrieval_off/transcript.json
 a4e11de59036487b032f86e00a68e082207c2b37fa7bbd413c646696e82a1a98  644  1799  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-PILOT-20261128-K3R/INSTRUMENT.sha256
 8454ce83b6d50b9e512883647b9d47ba1820b4ff9647598617b59e8867a2d5f3  644  443  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/R-PILOT-20261128-K3R/ORDER.txt
+8e5497796531df1721cd51761a830f1a2f87f809f379cdd8dcfd9a684ab97a44  644  1800  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/INSTRUMENT.sha256
+00d4c40bbd03a2133f8ffb98049cdc7e82d44590013d126b771077718b1ffdfb  644  483  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/ORDER.txt
+89db6032002d2a5cdb9bab801183171f5895b57d53d8105779f002808a5cc4e7  644  237  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/V22-01/A/input/detail.csv
+c76081364bd7960204500c7e82f1ba36b10aa6ea4de53536672967b8c8606a3c  644  72  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/V22-01/A/input/summary.csv
+89db6032002d2a5cdb9bab801183171f5895b57d53d8105779f002808a5cc4e7  644  237  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/V22-01/B/input/detail.csv
+c76081364bd7960204500c7e82f1ba36b10aa6ea4de53536672967b8c8606a3c  644  72  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/V22-01/B/input/summary.csv
+89db6032002d2a5cdb9bab801183171f5895b57d53d8105779f002808a5cc4e7  644  237  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/V22-01/C/input/detail.csv
+c76081364bd7960204500c7e82f1ba36b10aa6ea4de53536672967b8c8606a3c  644  72  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/V22-01/C/input/summary.csv
+89db6032002d2a5cdb9bab801183171f5895b57d53d8105779f002808a5cc4e7  644  237  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/V22-01/C@retrieval_off/input/detail.csv
+c76081364bd7960204500c7e82f1ba36b10aa6ea4de53536672967b8c8606a3c  644  72  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/V22-01/C@retrieval_off/input/summary.csv
 b042ae929e2f3b61bf7ee076edbbea9a7b9a5e6d4af16e91d0e990d1bc0e39c5  644  2852  /Users/apple/.sclaw/workspace/agent_sop/eval/tools_export.py
 8b6dd2fd3d019131e57f34ddd8e6c0c2d2f712a2ae59d0d47c47a870a78ff1b2  644  2460  /Users/apple/.sclaw/workspace/agent_sop/eval/tools_snapshot.json
 faa1baeadddb3c8a71c6037492f340b4128e5707892b76e16ff3300144241b76  644  1394  /Users/apple/.sclaw/workspace/agent_sop/eval/tools_snapshot_dir/mcp_tools_export.json
@@ -1606,6 +1616,7 @@ e12bd1df5595834bd4663f45b139d1102badf289ef6b81ee0c277eb31b991f68  644  9430  A2A
 b43cb53648107f363f304850ca176ae24dcb437e511fb3d6012a0248aea42568  644  4468  A2A-VEC/receipts/V5_DELIVERY_RECEIPT_20261204.md
 ef1fbd00838b1ce469d16329e1829effb1aa6c675642f8f178bbadd90cec0b9b  755  10223  A2A-VEC/scripts/build_eval_records.py
 02b0c05318b8e2768e2e7fd01584e97f8fc14e3f3b454eeb06121566eb2c3d7b  755  1712  A2A-VEC/scripts/compute_five_hashes.py
+6c9611ef27f90e3df126c64e26f379b051283c27cbad0eb95ea0eb151e593f2a  755  17326  A2A-VEC/scripts/run_s4_golden_v22.py
 9ad49ae430f1a509a506d4fdc7aac2312e4f01c9fb68f0de0d235bf1409589b2  644  536  A2A-VEC/v1.0.2签认包_SHA256SUMS.txt
 051bb80d094cc7b89f89c36556806dd0950bb3d8839df48e8fce290e5c0dfa9e  644  5804  A2A-VEC/v1.0.2补丁讨论稿.md
 bf2fe704ca122be019d7cbac7d9a3fb983d380d993cbbcde17cea8cd927482c9  644  6217  A2A-VEC/v1.0.2逐条签认台账_20261203.md
