@@ -1,0 +1,575 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""S4 golden_v22 · Space-Bunny CLI harness（单文件，何工方式 1）。
+
+默认 --print-only（只打印计划/命令，不调模型）；显式 --execute 才调用 codebuddy。
+
+何工终端一键：
+    cd /Users/apple/Desktop/Agent直觉培养
+    python3 A2A-VEC/scripts/run_s4_spacebunny.py --execute --resume
+
+后台：
+    nohup python3 A2A-VEC/scripts/run_s4_spacebunny.py --execute --resume \\
+      > /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216-spacebunny/nohup.log 2>&1 &
+    echo $!
+
+硬参数（保留 run_arm.py 隔离口径）：
+- codebuddy -p ... --model space-bunny --output-format json
+- --tools Bash,Read,Write,Edit；过滤在 --allowedTools/--settings（Read,Write,Edit）
+- --disallowedTools WebFetch,WebSearch；--permission-mode dontAsk；--setting-sources project
+- --no-session-persistence，且绝不传 --session-id
+- 每题唯一 cwd basename（round/case/arm/hash）
+- 跑前/跑后 ~/.workbuddy/skills 与 ~/.workbuddy/memory sha 快照
+- ~/.codebuddy/logs、~/.workbuddy/sessions 排除在差集审计外
+- 无 EPG_API_KEY、不读任何凭据文件、不打印/落盘凭据
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+PROJECT_ROOT = Path("/Users/apple/Desktop/Agent直觉培养")
+AGENT_SOP = Path("/Users/apple/.sclaw/workspace/agent_sop")
+VALIDATORS = AGENT_SOP / "eval" / "validators"
+DEFAULT_S4_ROOT = AGENT_SOP / "eval" / "runs" / "S4-20261216-spacebunny"
+DEFAULT_POOL = AGENT_SOP / "eval" / "golden_v22.md"
+DEFAULT_FIXTURES = AGENT_SOP / "eval" / "v2_2_fixtures"
+ROUND_ID = "R-20261216-S4-spacebunny"
+MODEL = "space-bunny"
+SOLVER_CHANNEL = "codebuddy v2.188.1"
+ARMS = (("A", "retrieval_on"), ("B", "retrieval_on"),
+        ("C", "retrieval_on"), ("C", "retrieval_off"))
+SKILL_FILES = ("registry.md", "routing.md", "probation/skill_001_monthly_close_recon.md")
+INJECT_SEP = "\n\n---\n\n"
+PATH_HINT = ("技能正文（若存在）位于工作目录下：skills/probation/"
+             "skill_001_monthly_close_recon.md；不存在则按无规程处理。")
+DEFAULT_CODEBUDDY = Path.home() / ".workbuddy" / "binaries" / "node" / "workspace" / "bin" / "codebuddy"
+SKILLS = Path.home() / ".workbuddy" / "skills"
+MEMORY = Path.home() / ".workbuddy" / "memory"
+SESSIONS = Path.home() / ".workbuddy" / "sessions"
+LOGS = Path.home() / ".codebuddy" / "logs"
+EXCLUDED_DIFF_ROOTS = (str(LOGS), str(SESSIONS))
+
+for path in (str(PROJECT_ROOT), str(VALIDATORS)):
+    if path not in sys.path:
+        sys.path.insert(0, path)
+
+from pool_lib import input_sha256, parse_pool
+from render_prompt import build as render_prompt
+
+
+class PlanError(RuntimeError):
+    pass
+
+
+def arm_label(arm: str, cond: str) -> str:
+    return arm if cond == "retrieval_on" else "%s@%s" % (arm, cond)
+
+
+def task_id_for(case_id: str, arm: str, cond: str) -> str:
+    raw = "%s|%s|%s|%s" % (ROUND_ID, case_id, arm, cond)
+    return "T-" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12]
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def snapshot_tree(root: Path) -> Dict[str, Any]:
+    if not root.exists():
+        return {"root": str(root), "exists": False, "count": 0, "sha256": "MISSING"}
+    rows = []
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
+        rows.append("%s\t%s" % (path.relative_to(root).as_posix(), sha256_file(path)))
+    return {"root": str(root), "exists": True, "count": len(rows),
+            "sha256": hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest()}
+
+
+def resolve_codebuddy(value: Optional[str]) -> str:
+    candidates = [value] if value else []
+    candidates.append(str(DEFAULT_CODEBUDDY))
+    candidates.append(shutil.which("codebuddy") or "")
+    for candidate in candidates:
+        if candidate and Path(candidate).is_file() and os.access(candidate, os.X_OK):
+            return str(Path(candidate).resolve())
+    raise PlanError("找不到可执行的 codebuddy（默认路径/which 均失败）")
+
+
+def load_entries(pool: Path) -> List[Dict[str, Any]]:
+    rows = parse_pool(pool)
+    if len(rows) != 14:
+        raise PlanError("golden_v22 必须 14 题，实得 %d" % len(rows))
+    if sum(1 for r in rows if r["is_counterexample"]) != 2:
+        raise PlanError("golden_v22 必须 2 道反例")
+    return rows
+
+
+def selected_entries(rows: Sequence[Dict[str, Any]], cases: Optional[Sequence[str]], limit: Optional[int]) -> List[Dict[str, Any]]:
+    by_id = {r["case_id"]: r for r in rows}
+    if cases:
+        missing = [c for c in cases if c not in by_id]
+        if missing:
+            raise PlanError("未知 case：%s" % ",".join(missing))
+        out = [by_id[c] for c in cases]
+    else:
+        out = list(rows)
+    if limit is not None:
+        if limit < 1:
+            raise PlanError("--limit 必须 >=1")
+        out = out[:limit]
+    return out
+
+
+def plan_slots(entries: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    slots = []
+    for entry in entries:
+        for arm, cond in ARMS:
+            slots.append({
+                "case_id": entry["case_id"],
+                "task_class": entry["task_class"],
+                "arm": arm,
+                "condition": cond,
+                "label": arm_label(arm, cond),
+                "expect": entry["expect"],
+                "task_id": task_id_for(entry["case_id"], arm, cond),
+                "fixture": entry["fixture"],
+                "input_sha256": entry["input_sha256"],
+                "task": entry["task"],
+                "scene": entry["scene"],
+                "is_counterexample": entry["is_counterexample"],
+            })
+    return slots
+
+
+def slot_dir(root: Path, slot: Dict[str, Any]) -> Path:
+    return root / slot["case_id"] / slot["label"]
+
+
+def unique_cwd(root: Path, slot: Dict[str, Any]) -> Path:
+    token = hashlib.sha256(("%s|%s|%s" % (ROUND_ID, slot["case_id"], slot["label"])).encode("utf-8")).hexdigest()[:8]
+    return root / "cwd" / ("r%s_%s_%s_%s" % (ROUND_ID, slot["case_id"], slot["label"].replace("@", "_"), token))
+
+
+def injection_for(arm: str) -> str:
+    if arm == "A":
+        return ""
+    if arm == "B":
+        parts = []
+        for rel in SKILL_FILES:
+            p = AGENT_SOP / "skills" / rel
+            if not p.is_file():
+                raise PlanError("B 臂技能缺失：%s" % p)
+            parts.append(p.read_text(encoding="utf-8").strip())
+        return INJECT_SEP.join(parts)
+    # C / C@off：同一 prompt 字节；差异只在 skills/ 是否落盘
+    routing = (AGENT_SOP / "skills" / "routing.md").read_text(encoding="utf-8").strip()
+    return routing + "\n\n" + PATH_HINT
+
+
+def build_command(codebuddy: str, prompt: str) -> List[str]:
+    settings = json.dumps({"permissions": {"allow": ["Read", "Write", "Edit"]}},
+                          ensure_ascii=False, separators=(",", ":"))
+    return [
+        codebuddy, "-p", prompt,
+        "--model", MODEL,
+        "--output-format", "json",
+        "--tools", "Bash,Read,Write,Edit",
+        "--allowedTools", "Read,Write,Edit",
+        "--setting-sources", "project",
+        "--settings", settings,
+        "--disallowedTools", "WebFetch,WebSearch",
+        "--permission-mode", "dontAsk",
+        "--max-turns", "24",
+        "--no-session-persistence",
+    ]
+
+
+def parse_result(stdout: str) -> Dict[str, Any]:
+    try:
+        payload = json.loads(stdout)
+    except json.JSONDecodeError:
+        return {"parse_ok": False}
+    if isinstance(payload, list):
+        result = next((x for x in reversed(payload)
+                       if isinstance(x, dict) and x.get("type") == "result"), {})
+        message = next((x for x in reversed(payload)
+                        if isinstance(x, dict) and x.get("type") == "message"
+                        and x.get("role") == "assistant"), {})
+        provider = message.get("providerData", {}) if isinstance(message, dict) else {}
+        return {"parse_ok": True,
+                "requestModelId": provider.get("requestModelId") or message.get("requestModelId"),
+                "usage": result.get("usage") or provider.get("usage") or {},
+                "is_error": result.get("is_error"),
+                "result_text": result.get("result")}
+    if isinstance(payload, dict):
+        return {"parse_ok": True,
+                "requestModelId": payload.get("requestModelId"),
+                "usage": payload.get("usage", {}),
+                "is_error": payload.get("is_error"),
+                "result_text": payload.get("result")}
+    return {"parse_ok": False}
+
+
+def prepare_cwd(root: Path, slot: Dict[str, Any], fixtures: Path) -> Path:
+    cwd = unique_cwd(root, slot)
+    if cwd.exists():
+        raise PlanError("unique cwd 已存在：%s" % cwd)
+    (cwd / "input").mkdir(parents=True)
+    src = (AGENT_SOP / slot["fixture"]).resolve()
+    for name in ("summary.csv", "detail.csv"):
+        shutil.copyfile(src / name, cwd / "input" / name)
+    got = input_sha256(cwd / "input")
+    if got != slot["input_sha256"]:
+        raise PlanError("%s/%s input_sha256 不符：%s" % (slot["case_id"], slot["label"], got[:16]))
+    inject = injection_for(slot["arm"])
+    body, evidence = render_prompt(slot["case_id"], slot["label"], inject)
+    (cwd / "request.txt").write_text(body, encoding="utf-8")
+    (cwd / "request.sha256").write_text(evidence, encoding="utf-8")
+    if slot["arm"] in ("C", "C@retrieval_off"):
+        dst = cwd / "skills"
+        shutil.copytree(AGENT_SOP / "skills", dst)
+    return cwd
+
+
+def strip_proxy_env(env: Dict[str, str]) -> Dict[str, str]:
+    out = dict(env)
+    for key in list(out):
+        if key.upper() in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
+                           "NODE_OPTIONS", "ELECTRON_RUN_AS_NODE"):
+            out.pop(key, None)
+    out["PYTHONDONTWRITEBYTECODE"] = "1"
+    return out
+
+
+def ledger_has_validator(ledger: Path, task_id: str) -> bool:
+    if not ledger.is_file():
+        return False
+    try:
+        for line in ledger.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if row.get("event") == "validator" and row.get("task_id") == task_id:
+                return True
+    except (OSError, json.JSONDecodeError):
+        return False
+    return False
+
+
+def ledger_completed(ledger: Path, slot: Dict[str, Any]) -> Optional[bool]:
+    return True if ledger_has_validator(ledger, slot["task_id"]) else None
+
+
+def run_slot(root: Path, slot: Dict[str, Any], fixtures: Path, codebuddy: str,
+             timeout: int, execute: bool) -> int:
+    out = slot_dir(root, slot)
+    out.mkdir(parents=True, exist_ok=True)
+    before = {"skills": snapshot_tree(SKILLS), "memory": snapshot_tree(MEMORY)}
+    cwd = prepare_cwd(root, slot, fixtures)
+    prompt = (cwd / "request.txt").read_text(encoding="utf-8")
+    cmd = build_command(codebuddy, prompt)
+    manifest = {
+        "slot": slot, "model": MODEL, "solver_channel": SOLVER_CHANNEL,
+        "argv": cmd, "tool_names": "Bash,Read,Write,Edit",
+        "allowed_tools": "Read,Write,Edit", "disallowed_tools": ["WebFetch", "WebSearch"],
+        "permission_mode": "dontAsk", "setting_sources": "project",
+        "no_session_persistence": True, "session_id_present": any(x == "--session-id" for x in cmd),
+        "cwd_basename": cwd.name, "prompt_sha256": sha256_file(cwd / "request.sha256"),
+        "network_blocker": str(PROJECT_ROOT / "G2_PROBE_20261204" / "harness" / "sitecustomize.py"),
+        "diff_exclusions": list(EXCLUDED_DIFF_ROOTS),
+        "before": before,
+    }
+    if not execute:
+        manifest["mode"] = "print_only"
+        manifest["executed"] = False
+        (out / "run_manifest.print_only.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        print("[print-only] %s/%s cwd=%s" % (slot["case_id"], slot["label"], cwd), flush=True)
+        return 0
+
+    env = strip_proxy_env(os.environ)
+    started = time.time()
+    try:
+        proc = subprocess.run(cmd, cwd=str(cwd), env=env, text=True,
+                              capture_output=True, timeout=timeout, check=False)
+        rc, stdout, stderr = proc.returncode, proc.stdout, proc.stderr
+        timed_out = False
+    except subprocess.TimeoutExpired as exc:
+        rc, timed_out = -9, True
+        stdout = exc.stdout if isinstance(exc.stdout, str) else ""
+        stderr = exc.stderr if isinstance(exc.stderr, str) else ""
+    after = {"skills": snapshot_tree(SKILLS), "memory": snapshot_tree(MEMORY)}
+    parsed = parse_result(stdout)
+    (out / "stdout.json").write_text(stdout, encoding="utf-8")
+    (out / "stderr.log").write_text(stderr, encoding="utf-8")
+    manifest.update({
+        "mode": "execute", "executed": True, "exit_code": rc, "timed_out": timed_out,
+        "elapsed_sec": round(time.time() - started, 3), "cwd": str(cwd),
+        "after": after,
+        "isolation_ok": before["skills"] == after["skills"] and before["memory"] == after["memory"],
+        "parsed": parsed,
+    })
+    (out / "run_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    if not manifest["isolation_ok"]:
+        print("[spacebunny] ISOLATION_GUARD_FAILED %s/%s" % (slot["case_id"], slot["label"]), file=sys.stderr)
+        return 2
+
+    rec_cmd = [
+        sys.executable, str(VALIDATORS / "record_run.py"),
+        "--round", ROUND_ID, "--case", slot["case_id"], "--arm", slot["label"],
+        "--pool", "v22", "--condition", slot["condition"], "--task-id", slot["task_id"],
+        "--class", slot["task_class"], "--output", str(cwd),
+        "--checker", "check_claim.py", "--claim-name", "claim.json",
+        "--expect", slot["expect"], "--log", str(root / "ledger.jsonl"),
+        "--repo", str(AGENT_SOP),
+    ]
+    observed = parsed.get("requestModelId") if isinstance(parsed, dict) else None
+    if observed:
+        rec_cmd += ["--model-observed", str(observed)]
+    rec = subprocess.run(rec_cmd, env=env, text=True, capture_output=True, check=False)
+    (out / "record.log").write_text(rec.stdout + "\n" + rec.stderr, encoding="utf-8")
+    if not ledger_has_validator(root / "ledger.jsonl", slot["task_id"]):
+        print("[spacebunny] 无 validator 事件 %s/%s (codebuddy rc=%d, record rc=%d)"
+              % (slot["case_id"], slot["label"], rc, rec.returncode), file=sys.stderr)
+        return 1
+    print("[spacebunny] %s/%s codebuddy_rc=%d validator=recorded"
+          % (slot["case_id"], slot["label"], rc), flush=True)
+    return 0
+
+
+def self_test() -> int:
+    cmds = {label: build_command("codebuddy", "prompt-" + label)
+            for label, _ in ARMS}
+    base = cmds["A"]
+    def opt(name):
+        return base[base.index(name) + 1] if name in base else None
+    hard = {
+        "--model": MODEL,
+        "--output-format": "json",
+        "--tools": "Bash,Read,Write,Edit",
+        "--allowedTools": "Read,Write,Edit",
+        "--disallowedTools": "WebFetch,WebSearch",
+        "--permission-mode": "dontAsk",
+        "--setting-sources": "project",
+        "--no-session-persistence": None,
+    }
+    for label, cmd in cmds.items():
+        for key, want in hard.items():
+            if want is None:
+                if key not in cmd:
+                    print("[self-test] FAIL: %s 缺 %s" % (label, key)); return 1
+            elif opt(key) != want:
+                print("[self-test] FAIL: %s %s=%r" % (label, key, opt(key))); return 1
+        if "--session-id" in cmd:
+            print("[self-test] FAIL: %s 出现 --session-id" % label); return 1
+        if opt("--allowedTools") != "Read,Write,Edit":
+            print("[self-test] FAIL: %s 工具白名单不对称" % label); return 1
+    injections = {label: injection_for(arm) for label, (arm, _) in {
+        "A": ("A", "on"), "B": ("B", "on"), "C": ("C", "on"),
+        "C@retrieval_off": ("C", "off")}.items()}
+    if injections["A"] != "" or not injections["B"] or not injections["C"]:
+        print("[self-test] FAIL: 四臂注入不对称"); return 1
+    if injections["C"] != injections["C@retrieval_off"]:
+        print("[self-test] FAIL: C/C@off prompt 不一致"); return 1
+    with tempfile.TemporaryDirectory(prefix="s4sb_selftest_") as td:
+        root = Path(td)
+        ledger = root / "ledger.jsonl"
+        ledger.write_text(json.dumps({"event": "validator", "task_id": "T-X", "validator_rc": 1}) + "\n", encoding="utf-8")
+        if ledger_completed(ledger, {"task_id": "T-X"}) is not True:
+            print("[self-test] FAIL: 合法失败 resume"); return 1
+        pairs = root / "pairs.jsonl"
+        pairs.write_text(json.dumps({"request_id": "T-X", "question": "q", "reference_answer": "r",
+                                     "domain": "d", "problem_class": "p"}, sort_keys=True) + "\n", encoding="utf-8")
+        append_boundary(root, [{"task_id": "T-X"}], "B1", "v1", pairs)
+        append_boundary(root, [{"task_id": "T-X"}], "B2", "v1", pairs)
+        rows = [json.loads(x) for x in (root / "boundary_ledger.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+        if len(rows) != 2:
+            print("[self-test] FAIL: boundary 复合键"); return 1
+    print("[self-test] PASS: 四臂注入/工具白名单/硬参数/合法失败 resume/boundary 复合键")
+    return 0
+
+
+def append_boundary(root: Path, slots: Sequence[Dict[str, Any]], boundary_id: str,
+                    version: str, pair_source: Path) -> None:
+    pairs = [json.loads(x) for x in pair_source.read_text(encoding="utf-8").splitlines() if x.strip()]
+    by_rid = {p["request_id"]: p for p in pairs}
+    path = root / "boundary_ledger.jsonl"
+    existing = {}
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                row = json.loads(line)
+                existing[(row["request_id"], row.get("boundary_id", ""))] = row
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    added = 0
+    with path.open("a", encoding="utf-8") as fh:
+        for slot in slots:
+            pair = by_rid[slot["task_id"]]
+            canonical = json.dumps(pair, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+            manifest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+            row = {"request_id": slot["task_id"], "boundary_id": boundary_id,
+                   "boundary_version": version, "boundary_manifest_sha256": manifest,
+                   "source_sha256": hashlib.sha256(json.dumps(slot, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest(),
+                   "captured_at": now}
+            key = (row["request_id"], row["boundary_id"])
+            old = existing.get(key)
+            if old is not None:
+                if old.get("boundary_manifest_sha256") != manifest:
+                    raise PlanError("boundary_ledger 冲突：%s/%s" % key)
+                continue
+            fh.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+            added += 1
+    print("[spacebunny] boundary append=%d total=%d" % (added, len(existing) + added), flush=True)
+
+
+def write_source_pairs(root: Path, slots: Sequence[Dict[str, Any]], fixtures: Path,
+                       mode: str) -> Tuple[Path, Path]:
+    src_rows, pair_rows = [], []
+    for slot in slots:
+        meta = json.loads((fixtures / "meta" / ("%s.meta.json" % slot["case_id"])).read_text(encoding="utf-8"))
+        pair_rows.append({"request_id": slot["task_id"], "question": slot["task"],
+                          "reference_answer": json.dumps(meta.get("expected", {}), ensure_ascii=False,
+                                                         sort_keys=True, separators=(",", ":")),
+                          "domain": slot["scene"], "problem_class": slot["task_class"]})
+        src_rows.append({"request_id": slot["task_id"], "mode": mode,
+                         "problem_class": slot["task_class"], "synthetic": False})
+    out = root / "eval_records"
+    out.mkdir(parents=True, exist_ok=True)
+    _write_jsonl(out / "source.jsonl", src_rows)
+    _write_jsonl(out / "pairs_source.jsonl", pair_rows)
+    return out / "source.jsonl", out / "pairs_source.jsonl"
+
+
+def _write_jsonl(path: Path, rows: Sequence[Dict[str, Any]]) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("w", encoding="utf-8") as fh:
+        for row in rows:
+            fh.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+    os.replace(tmp, path)
+
+
+def finalize(root: Path, slots: Sequence[Dict[str, Any]], fixtures: Path,
+             mode: str, boundary_id: str, version: str) -> int:
+    source, pairs = write_source_pairs(root, slots, fixtures, mode)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(PROJECT_ROOT)
+    rec = subprocess.run([sys.executable, str(PROJECT_ROOT / "A2A-VEC" / "scripts" / "build_eval_records.py"),
+                          "--source", str(source), "--pairs", str(pairs),
+                          "--out-dir", str(root / "eval_records" / "out")], env=env)
+    if rec.returncode != 0:
+        return rec.returncode
+    append_boundary(root, slots, boundary_id, version, pairs)
+    records = root / "eval_records" / "out" / "records.jsonl"
+    pairs_out = root / "eval_records" / "out" / "pairs.jsonl"
+    reports = root / "reports"
+    reports.mkdir(parents=True, exist_ok=True)
+    dm = str(VALIDATORS / "derive_metrics.py")
+    s4 = subprocess.run([sys.executable, dm, "--mode", "s4", "--records", str(records),
+                         "--pairs", str(pairs_out), "--s4-out", str(reports / "m3_s4.json")], env=env)
+    if s4.returncode != 0:
+        return s4.returncode
+    eval_cmd = [sys.executable, dm, "--mode", "eval", "--log", str(root / "ledger.jsonl"),
+                "--as-of", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                "--out-dir", str(reports / "eval")]
+    ev = subprocess.run(eval_cmd, env=env)
+    if ev.returncode not in (0, 1, 3):
+        return ev.returncode
+    verify = subprocess.run([sys.executable, str(PROJECT_ROOT / "gen_manifest_sha256.py"),
+                             "--verify", str(PROJECT_ROOT / "MANIFEST_SHA256_20261204.txt")],
+                            cwd=str(PROJECT_ROOT), capture_output=True, text=True)
+    files = [root / "ledger.jsonl", records, pairs_out, root / "boundary_ledger.jsonl",
+             reports / "m3_s4.json"]
+    manifest = {"schema": "a2a_vec.s4_delivery/1", "round": ROUND_ID,
+                "solver_model_id": MODEL, "solver_channel": SOLVER_CHANNEL,
+                "slots_total": 56, "slots_completed": 56,
+                "artifacts": {str(p): sha256_file(p) for p in files if p.is_file()},
+                "verify": {"rc": verify.returncode,
+                           "tail": "\n".join((verify.stdout or "").strip().splitlines()[-8:])}}
+    (root / "delivery_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print("[spacebunny] finalize ok: %s" % (root / "delivery_manifest.json"), flush=True)
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="S4 golden_v22 Space-Bunny CLI harness")
+    ap.add_argument("--execute", action="store_true", help="真正调用 codebuddy；缺省 print-only")
+    ap.add_argument("--print-only", action="store_true", help="只打印计划/命令（默认）")
+    ap.add_argument("--dry-run", action="store_true", help="56 槽路径校验，无模型调用")
+    ap.add_argument("--resume", action="store_true", help="有 validator 事件即跳过")
+    ap.add_argument("--cases", nargs="+", default=None)
+    ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--s4-root", default=str(DEFAULT_S4_ROOT))
+    ap.add_argument("--pool", default=str(DEFAULT_POOL))
+    ap.add_argument("--fixtures-root", default=str(DEFAULT_FIXTURES))
+    ap.add_argument("--codebuddy", default=None)
+    ap.add_argument("--mode", choices=("exploit", "explore"), default="exploit")
+    ap.add_argument("--boundary-id", default="S4-golden_v22-spacebunny-20261216")
+    ap.add_argument("--boundary-version", default="v1")
+    ap.add_argument("--timeout", type=int, default=600)
+    ap.add_argument("--self-test", action="store_true")
+    args = ap.parse_args(argv)
+
+    if args.self_test:
+        return self_test()
+    try:
+        rows = load_entries(Path(args.pool))
+        entries = selected_entries(rows, args.cases, args.limit)
+        slots = plan_slots(entries)
+        codebuddy = resolve_codebuddy(args.codebuddy)
+    except PlanError as exc:
+        sys.stderr.write("[spacebunny] %s\n" % exc)
+        return 2
+
+    root = Path(args.s4_root)
+    fixtures = Path(args.fixtures_root)
+    if not args.execute:
+        print("[spacebunny] PRINT-ONLY round=%s model=%s channel=%s cases=%d slots=%d"
+              % (ROUND_ID, MODEL, SOLVER_CHANNEL, len(entries), len(slots)))
+        for i, slot in enumerate(slots, 1):
+            print("[plan] %02d/%02d %s/%s expect=%s task_id=%s cwd=%s"
+                  % (i, len(slots), slot["case_id"], slot["label"], slot["expect"],
+                     slot["task_id"], unique_cwd(root, slot)))
+        print("[spacebunny] codebuddy=%s pool=%s fixtures=%s" % (codebuddy, Path(args.pool).is_file(), fixtures.is_dir()))
+        print("[spacebunny] 工具: tools=Bash,Read,Write,Edit allowed=Read,Write,Edit disallowed=WebFetch,WebSearch")
+        return 0
+
+    root.mkdir(parents=True, exist_ok=True)
+    ledger = root / "ledger.jsonl"
+    done = 0
+    for slot in slots:
+        if args.resume and ledger_completed(ledger, slot) is True:
+            print("[spacebunny] resume skip %s/%s" % (slot["case_id"], slot["label"]), flush=True)
+            done += 1
+            continue
+        rc = run_slot(root, slot, fixtures, codebuddy, args.timeout, args.execute)
+        if rc != 0:
+            if ledger_has_validator(ledger, slot["task_id"]):
+                print("[spacebunny] 合法失败样本已记账，继续 %s/%s" % (slot["case_id"], slot["label"]), flush=True)
+                done += 1
+                continue
+            sys.stderr.write("[spacebunny] 槽位失败（无 validator）%s/%s rc=%d\n"
+                             % (slot["case_id"], slot["label"], rc))
+            return 1
+        done += 1
+    if len(slots) == 56:
+        return finalize(root, slots, fixtures, args.mode, args.boundary_id, args.boundary_version)
+    print("[spacebunny] 子集完成 %d 槽；未触发 56 槽收口" % done)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
