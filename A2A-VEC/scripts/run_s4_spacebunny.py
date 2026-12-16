@@ -321,6 +321,23 @@ def ledger_completed(ledger: Path, slot: Dict[str, Any]) -> Optional[bool]:
     return True if ledger_has_validator(ledger, slot["task_id"]) else None
 
 
+def record_command(slot: Dict[str, Any], cwd: Path, root: Path,
+                   observed: Optional[str] = None) -> List[str]:
+    """record_run 的 argv：台账 --arm 用 A/B/C，--condition 用 retrieval_on/off。"""
+    cmd = [
+        sys.executable, str(VALIDATORS / "record_run.py"),
+        "--round", ROUND_ID, "--case", slot["case_id"], "--arm", slot["arm"],
+        "--pool", "v22", "--condition", slot["condition"], "--task-id", slot["task_id"],
+        "--class", slot["task_class"], "--output", str(cwd),
+        "--checker", "check_claim.py", "--claim-name", "claim.json",
+        "--expect", slot["expect"], "--log", str(root / "ledger.jsonl"),
+        "--repo", str(AGENT_SOP),
+    ]
+    if observed:
+        cmd += ["--model-observed", str(observed)]
+    return cmd
+
+
 def run_slot(root: Path, slot: Dict[str, Any], fixtures: Path, codebuddy: str,
              timeout: int, execute: bool, max_turns: int = DEFAULT_MAX_TURNS) -> int:
     out = slot_dir(root, slot)
@@ -376,18 +393,8 @@ def run_slot(root: Path, slot: Dict[str, Any], fixtures: Path, codebuddy: str,
         print("[spacebunny] ISOLATION_GUARD_FAILED %s/%s" % (slot["case_id"], slot["label"]), file=sys.stderr)
         return 2
 
-    rec_cmd = [
-        sys.executable, str(VALIDATORS / "record_run.py"),
-        "--round", ROUND_ID, "--case", slot["case_id"], "--arm", slot["label"],
-        "--pool", "v22", "--condition", slot["condition"], "--task-id", slot["task_id"],
-        "--class", slot["task_class"], "--output", str(cwd),
-        "--checker", "check_claim.py", "--claim-name", "claim.json",
-        "--expect", slot["expect"], "--log", str(root / "ledger.jsonl"),
-        "--repo", str(AGENT_SOP),
-    ]
     observed = parsed.get("requestModelId") if isinstance(parsed, dict) else None
-    if observed:
-        rec_cmd += ["--model-observed", str(observed)]
+    rec_cmd = record_command(slot, cwd, root, observed)
     rec = subprocess.run(rec_cmd, env=env, text=True, capture_output=True, check=False)
     (out / "record.log").write_text(rec.stdout + "\n" + rec.stderr, encoding="utf-8")
     if not ledger_has_validator(root / "ledger.jsonl", slot["task_id"]):
@@ -461,6 +468,19 @@ def self_test() -> int:
         if (off_cwd / "skills").exists():
             print("[self-test] FAIL: C@off 不应落 skills/"); return 1
         print("[self-test] PASS: C@on skills/ 存在；C@off skills/ 不存在")
+
+        # record_run --arm 必须用 A/B/C，不能用 label；C@off condition 必须 retrieval_off
+        for want_label, want_cond in (("C", "retrieval_on"),
+                                      ("C@retrieval_off", "retrieval_off")):
+            test_slot = next(x for x in plan_slots([entry]) if x["label"] == want_label)
+            argv = record_command(test_slot, root / "cwdtest", root)
+            arm = argv[argv.index("--arm") + 1]
+            cond = argv[argv.index("--condition") + 1]
+            if arm != "C" or cond != want_cond:
+                print("[self-test] FAIL: %s record_run argv --arm=%r --condition=%r"
+                      % (want_label, arm, cond))
+                return 1
+        print("[self-test] PASS: C@on/C@off record_run --arm=C，--condition 正确")
 
         # 已存在但无 validator 的 cwd 应可清理重建
         retry_root = root / "retry"
