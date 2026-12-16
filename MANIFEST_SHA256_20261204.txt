@@ -9,15 +9,16 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：2208
+# 文件总数：2212
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
-889007324f171b89d17e3612c839377c384f4d67026f264f7c453020bc921768  444  1583  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN.lock
+946e7084bbe837ac373e44e8cad455ad166391c125e4c73465d1cc1ebf71adf7  444  2016  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN.lock
 f7b5e21568a32ec4e303e78b810398b2172aea130697f35112002881700f690b  644  1824  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN.probes.json
 a4f8233e7da9e16a17fd6867b1357e5691188bc25cccf9ae27bbb11445e55826  644  12315  /Users/apple/.sclaw/workspace/agent_sop/eval/V2_2_TODO.md
 7c79187af0878d03f8d2fe264e8bfd8fb8247c7b3a83221945e7b11ebb523faf  644  35662  /Users/apple/.sclaw/workspace/agent_sop/eval/WAVE5_PLAN_FROZEN.md
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/archive_locks/RUN-2026-11-27.dryrun-sideeffect.lock
+889007324f171b89d17e3612c839377c384f4d67026f264f7c453020bc921768  444  1583  /Users/apple/.sclaw/workspace/agent_sop/eval/archive_locks/RUN-2026-12-02.lock
 23f7c81ecec271acf3883aa922632cb56c246870c592c81089b69f72006ed01d  644  3856  /Users/apple/.sclaw/workspace/agent_sop/eval/candidate.md
 5a2d22afce31adfef4bbcf370d87b071bbb8eb537bb6524d17a2ad9bffc8063d  644  16257  /Users/apple/.sclaw/workspace/agent_sop/eval/eval_mode_spec.md
 1384ecc11afb69e3e8f43576d092e8a875a9d481027e928398e8772b2fe517f1  644  265  /Users/apple/.sclaw/workspace/agent_sop/eval/fixtures/CAND-01/detail.csv
@@ -977,6 +978,7 @@ c76081364bd7960204500c7e82f1ba36b10aa6ea4de53536672967b8c8606a3c  644  72  /User
 c76081364bd7960204500c7e82f1ba36b10aa6ea4de53536672967b8c8606a3c  644  72  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/V22-01/C/input/summary.csv
 89db6032002d2a5cdb9bab801183171f5895b57d53d8105779f002808a5cc4e7  644  237  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/V22-01/C@retrieval_off/input/detail.csv
 c76081364bd7960204500c7e82f1ba36b10aa6ea4de53536672967b8c8606a3c  644  72  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/V22-01/C@retrieval_off/input/summary.csv
+86a0e593fc65939ccb5089574b32699037965bbc84da65e0ecc3c9500aa4a74d  644  651  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S4-20261216/logs/V22-01_A.log
 b042ae929e2f3b61bf7ee076edbbea9a7b9a5e6d4af16e91d0e990d1bc0e39c5  644  2852  /Users/apple/.sclaw/workspace/agent_sop/eval/tools_export.py
 8b6dd2fd3d019131e57f34ddd8e6c0c2d2f712a2ae59d0d47c47a870a78ff1b2  644  2460  /Users/apple/.sclaw/workspace/agent_sop/eval/tools_snapshot.json
 faa1baeadddb3c8a71c6037492f340b4128e5707892b76e16ff3300144241b76  644  1394  /Users/apple/.sclaw/workspace/agent_sop/eval/tools_snapshot_dir/mcp_tools_export.json
@@ -1636,6 +1638,7 @@ a936dfbcd00e719e97415efe4d73bb2cc4267438dbfa4a0f49c32110b6854b93  644  8462  A2A
 d8b8c9e5e15b0ae3a259bcfe42b5116e67953fe4c2c9b00933a9f199c5634f49  644  5626  A2A-VEC_M4a_C1签批与v1.0锁死_20261210.md
 51e17ce32cab0e6fc3da9b9b5ffef505d950cd5e6b691d6a939b9c8edc263423  644  8952  A2A-VEC_M4a_v1.0-rc2_回炉工单_20261209.md
 82c8a6220c13a8e49e5f683bf81a2c2a1b57eaa5187644dc58d84540b8feb73d  644  17052  A2A-VEC_M4a_v1.0_修订工单与Qoder盲审单_20261205.md
+9b8c528ea96557cd464d8180b143e765644eea8326ed46fd0b23e46f1a4d11bd  644  5136  A2A-VEC_S4_SpaceBunny_CLI_Harness派工单_20261216.md
 0bf6311c1a101ef4bb5d31f66ffc874698df23e010e8eff6f57e6a93a1237dd5  644  11774  A2A-VEC_S4前置接线派工单_20261215.md
 d2c4f485e29e68ab0facf5d9420260d53a9563eb110a7c860451e76bc5279a34  644  5555  A2A-VEC_S4正式跑批派工单_20261216.md
 6c1f1636df2509813986872b67a23714e5b0885b4b5c0fb58208af9a4245ccb6  644  3387  A2A-VEC_T2-10_开工工单_20261211.md
@@ -2095,6 +2098,7 @@ fa5ddc914ba560a3844d75b51da1753c6f3fcafaef273da74005cf09f64bd938  644  9072  RE_
 69c4043b56d8f3eb5614aeef8cb9194eaddb730a59a1942faf2997841fc1fc69  644  12809  S3_T3-7_开跑前检查单与开工方案_20261211.md
 6d237950511eb60c39ec4130e74897a2f304da8921ff5dcb90515b3771dfd06d  644  5178  S3_加固实施与验收_20261212.md
 69c77494ddd5c63f92d6670f6b9b47e7ccacb32fe2e6e0c8d54f66b492264468  644  6213  S4前置接线_验收意见_20261215.md
+1891f073b29b132c82ac644ffe16affc8d75d320936ede6e194b4cac025c5c97  644  5082  S4开工令_SpaceBunny条件修订与预注册重填_20261216.md
 62afba9afc4397ee804dc1b3db1b0c17d9e4b5e631d7610ca7416ee8b6c91c44  644  6681  S4开工令_何工签发_20261216.md
 94da0c74508457d7b7858b8d874ce130eefec2334ec03595bfd95a5e1c890a2d  644  10401  SCNet审核评估与框架迭代记录.md
 a79174965b5ed6059d09b566164a18d02de2e73044613da336cab25905d8ac9b  644  3844  SCNet技术审核记录.md
