@@ -223,10 +223,14 @@ def parse_result(stdout: str) -> Dict[str, Any]:
     return {"parse_ok": False}
 
 
-def prepare_cwd(root: Path, slot: Dict[str, Any], fixtures: Path) -> Path:
+def prepare_cwd(root: Path, slot: Dict[str, Any], fixtures: Path,
+                ledger: Optional[Path] = None) -> Path:
     cwd = unique_cwd(root, slot)
     if cwd.exists():
-        raise PlanError("unique cwd 已存在：%s" % cwd)
+        if ledger is not None and ledger_has_validator(ledger, slot["task_id"]):
+            raise PlanError("unique cwd 已存在且该槽已有 validator：%s" % cwd)
+        # 断点重试：无 validator 的残留 cwd 清理重建；有 validator 由主循环 resume 跳过。
+        shutil.rmtree(cwd)
     (cwd / "input").mkdir(parents=True)
     src = (AGENT_SOP / slot["fixture"]).resolve()
     for name in ("summary.csv", "detail.csv"):
@@ -238,7 +242,7 @@ def prepare_cwd(root: Path, slot: Dict[str, Any], fixtures: Path) -> Path:
     body, evidence = render_prompt(slot["case_id"], slot["label"], inject)
     (cwd / "request.txt").write_text(body, encoding="utf-8")
     (cwd / "request.sha256").write_text(evidence, encoding="utf-8")
-    if slot["arm"] in ("C", "C@retrieval_off"):
+    if slot["arm"] == "C" and slot["condition"] == "retrieval_on":
         dst = cwd / "skills"
         shutil.copytree(AGENT_SOP / "skills", dst)
     return cwd
@@ -278,7 +282,7 @@ def run_slot(root: Path, slot: Dict[str, Any], fixtures: Path, codebuddy: str,
     out = slot_dir(root, slot)
     out.mkdir(parents=True, exist_ok=True)
     before = {"skills": snapshot_tree(SKILLS), "memory": snapshot_tree(MEMORY)}
-    cwd = prepare_cwd(root, slot, fixtures)
+    cwd = prepare_cwd(root, slot, fixtures, root / "ledger.jsonl")
     prompt = (cwd / "request.txt").read_text(encoding="utf-8")
     cmd = build_command(codebuddy, prompt)
     manifest = {
@@ -301,6 +305,9 @@ def run_slot(root: Path, slot: Dict[str, Any], fixtures: Path, codebuddy: str,
         return 0
 
     env = strip_proxy_env(os.environ)
+    harness_dir = PROJECT_ROOT / "G2_PROBE_20261204" / "harness"
+    env["PYTHONPATH"] = os.pathsep.join(
+        [str(harness_dir), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
     started = time.time()
     try:
         proc = subprocess.run(cmd, cwd=str(cwd), env=env, text=True,
@@ -398,6 +405,31 @@ def self_test() -> int:
         rows = [json.loads(x) for x in (root / "boundary_ledger.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
         if len(rows) != 2:
             print("[self-test] FAIL: boundary 复合键"); return 1
+
+        # C@on 必须有 skills/；C@off 必须无 skills/（检索消融关键断言）
+        entry = load_entries(DEFAULT_POOL)[0]
+        on_slot = next(x for x in plan_slots([entry])
+                       if x["arm"] == "C" and x["condition"] == "retrieval_on")
+        off_slot = next(x for x in plan_slots([entry])
+                        if x["arm"] == "C" and x["condition"] == "retrieval_off")
+        on_cwd = prepare_cwd(root / "on", on_slot, DEFAULT_FIXTURES, root / "on" / "ledger.jsonl")
+        off_cwd = prepare_cwd(root / "off", off_slot, DEFAULT_FIXTURES, root / "off" / "ledger.jsonl")
+        if not (on_cwd / "skills").is_dir():
+            print("[self-test] FAIL: C@on 缺 skills/"); return 1
+        if (off_cwd / "skills").exists():
+            print("[self-test] FAIL: C@off 不应落 skills/"); return 1
+        print("[self-test] PASS: C@on skills/ 存在；C@off skills/ 不存在")
+
+        # 已存在但无 validator 的 cwd 应可清理重建
+        retry_root = root / "retry"
+        retry_cwd = unique_cwd(retry_root, on_slot)
+        retry_cwd.mkdir(parents=True)
+        (retry_cwd / "stale.txt").write_text("stale", encoding="utf-8")
+        rebuilt = prepare_cwd(retry_root, on_slot, DEFAULT_FIXTURES, retry_root / "ledger.jsonl")
+        if (rebuilt / "stale.txt").exists() or not (rebuilt / "input" / "summary.csv").is_file():
+            print("[self-test] FAIL: 无 validator 的 cwd 未重建"); return 1
+        print("[self-test] PASS: 已存在无 validator 的 cwd 已清理重建")
+
     print("[self-test] PASS: 四臂注入/工具白名单/硬参数/合法失败 resume/boundary 复合键")
     return 0
 
