@@ -1,0 +1,59 @@
+# v22 pool-kind minimal patch (2026-12-16)
+# backup suffix: .bak-20261216-pre-v22
+--- a/run_arms.py
++++ b/run_arms.py
+@@ -161,8 +161,8 @@
+     ap.add_argument("--round", required=True, help="轮次 id（须与 RUN.lock 同一轮）")
+     ap.add_argument("--pool", default=str(ROOT / "eval" / "golden_holdout.md"))
+     ap.add_argument("--pool-kind", dest="pool_kind", default=None,
+-                    choices=("dev", "holdout", "candidate"),
+-                    help="池的语义值，显式下传 record_run；缺省按文件名提示（holdout/dev/candidate）")
++                    choices=("dev", "holdout", "candidate", "v22"),
++                    help="池的语义值，显式下传 record_run；缺省按文件名提示（holdout/dev/candidate/v22）")
+     ap.add_argument("--fixtures-root", dest="fixtures_root", default=None,
+                     help="v2.2 fixtures 根（meta 查找）；给出时原样透传给 outer_runner，"
+                          "相对路径按 --repo 解析")
+@@ -233,7 +233,7 @@
+     # 本段按 case_id 前缀做**内容侧**判定，与文件名侧、显式声明侧三方交叉：
+     #   HLD- ⇒ holdout ｜ DEV- ⇒ dev ｜ CAND- ⇒ candidate ｜ V22- ⇒ v22（独立池，不参与本题校验）
+     # 任两侧不一致 ⇒ **直接拒绝**（dry-run 与 commit 同等拒绝，避免 dry-run 预览给出错误命令）。
+-    _PREFIX_KIND = {"HLD": "holdout", "DEV": "dev", "CAND": "candidate"}
++    _PREFIX_KIND = {"HLD": "holdout", "DEV": "dev", "CAND": "candidate", "V22": "v22"}
+     try:
+         _entries = parse_pool(pool)
+     except Exception as exc:
+@@ -258,9 +258,10 @@
+     # 文件名侧与显式声明侧的一致性（仅当题库内容无标准前缀时无法判定，故以内容侧为准）
+     if _content_kind is None:
+         _name = pool.name.lower()
+-        _name_kind = ("holdout" if "holdout" in _name else
++        _name_kind = ("v22" if "v22" in _name else
++                      "holdout" if "holdout" in _name else
+                       "candidate" if "candidate" in _name else
+-                      "dev" if ("dev" in _name or "v22" in _name) else None)
++                      "dev" if "dev" in _name else None)
+         if _name_kind is not None and _name_kind != pool_kind:
+             print("[run_arms] 拒绝执行：pool-kind 与题库文件名不一致 —— 声明=%s，文件名提示=%s，"
+                   "题库=%s（fail-closed）" % (pool_kind, _name_kind, pool.name), file=sys.stderr)
+--- a/record_run.py
++++ b/record_run.py
+@@ -318,7 +318,7 @@
+     ap.add_argument("--round", dest="round_id", required=True, help="轮次 id（对应 RUN.lock 一轮）")
+     ap.add_argument("--case", dest="case_id", required=True, help="题号，如 P-01 / H-03")
+     ap.add_argument("--arm", required=True, help="A=裸模型 B=全量常驻 C=按需路由 C'=编纂臂")
+-    ap.add_argument("--pool", required=True, choices=("dev", "holdout", "candidate"),
++    ap.add_argument("--pool", required=True, choices=("dev", "holdout", "candidate", "v22"),
+                     help="本题所属池（语义值，必填；不得由 case 前缀推断）")
+     ap.add_argument("--task-id", dest="task_id", required=True, help="本题 task_id（事件归因主键）")
+     ap.add_argument("--class", dest="task_class", required=True, help="task_class，如 monthly_close")
+--- a/outer_runner.py
++++ b/outer_runner.py
+@@ -679,7 +679,7 @@
+     ap.add_argument("--round", dest="round_id", required=True)
+     ap.add_argument("--case", dest="case_id", required=True)
+     ap.add_argument("--arm", required=True, choices=tuple(ARM_MAP))
+-    ap.add_argument("--pool", required=True, choices=("dev", "holdout", "candidate"),
++    ap.add_argument("--pool", required=True, choices=("dev", "holdout", "candidate", "v22"),
+                     help="本题所属池（语义值，必填）")
+     ap.add_argument("--class", dest="task_class", default="monthly_close")
+     ap.add_argument("--inject", default=None, help="注入正文文件（A 禁；B/C/C@off 必给）")
