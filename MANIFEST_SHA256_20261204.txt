@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：3558
+# 文件总数：3560
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -2419,9 +2419,10 @@ e73a0f3bd793dde2dfa0423d762726af75c50a8d485e779eede8c0a99f968406  644  4558  /Us
 40f83793605cf9873164fc91d4b43b275dcfc59071293cd4b1750573ee7d6409  644  9984  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/prepare_materials.py
 30d440a5e4e149c8cb6e59392d6c77b1d70387bfe63e152e7fb8bc74c12c80d5  644  8497  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/probe_sandbox.py
 bcf75cdae0923bc080cf683ce032e0af133d551ff5f8a42bd8d1c12b883fd132  644  9864  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/probe_temperature.py
-a65173f3c828dcd790e468653aa5269b7190906453934c16b5554862bd98e5ed  644  26423  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/record_run.py
+88d899a6e9e17741eabd3112c7356ebcec1a58159ca2206f85ec1e17d38bb626  644  26768  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/record_run.py
 b8ce9f233e3b9907323e1b726b83d82eca9a9b8b282f4dc606b3ce3db2baeff0  644  25968  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/record_run.py.bak-20261216-pre-v22
 4c2a8159af2adb4dcd519b78a84833ad46b2fed0125845555e58902b79ee587d  644  25975  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/record_run.py.bak-20261217-pre-rc1expect
+a65173f3c828dcd790e468653aa5269b7190906453934c16b5554862bd98e5ed  644  26423  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/record_run.py.bak-20261217-pre-s5fixtures
 10f1eca1b7c28df9266a86535820026b87693c48b3a9b5c8828bf18c2ca118bd  644  10423  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/registry_sync.py
 840acb8724e5ba327c9e7393657b8593153c5520dad7c2dd90038c9a1e2660ee  644  6939  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/render_prompt.py
 173a56b7c1e16ab2cf54cb7e3d0ec48ed2105af2d1e86947ececbbafa5032e3b  644  20235  /Users/apple/.sclaw/workspace/agent_sop/eval/validators/run_arms.py
@@ -2518,6 +2519,7 @@ d5d13eceaf760cbbc495cc7948abb6fba77c59f1d8a16b71069268dd21171fff  644  3512  A2A
 663b8a82dcd42bc4ed24473789c2214e15128f12368e7901a9787f713ddfabcf  644  1281  A2A-VEC/S4_前置_record_run_rc1expect_patch_20261217.diff
 7209bc3910fa2510f4627748542aa3881442ac6a87509b0f6a6bb0cd77456bcd  644  4064  A2A-VEC/S4_前置_v22_pool_kind_patch_20261216.diff
 daf079eba907798752cb41cf99b61464d360659b5391706d6c866494bb3064f6  644  4761  A2A-VEC/S4_前置_边界变化安全回退验证用例设计_20261215.md
+2e84e69e70f1f18b9b843bfa393d5b21a6cd5bfc31966e51828776bba7f90475  644  1839  A2A-VEC/S5_record_run_fixtures_root_patch_20261217.diff
 f06c3fa341b521c0799740da0cabf5f768f542e93820dcbd78bb74227a850cbd  644  1796  A2A-VEC/T2-10_S1错峰锁_20261211.md
 ca1c4a86e53769f4ec841f2c924ddd7e8b8bf1eccd28612593413a169c730724  644  678  A2A-VEC/m4_audit_snapshot_20261203/ENVIRONMENT.txt
 b82501fe1aca12697faf5a80264f79113e59cfaaf5cf11a953e6931c74c557f3  644  1227  A2A-VEC/m4_audit_snapshot_20261203/GAPS.md
