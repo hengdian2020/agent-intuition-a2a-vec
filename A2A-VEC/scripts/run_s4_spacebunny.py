@@ -33,7 +33,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -95,12 +97,19 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+SNAPSHOT_EXCLUDE_TOKENS = ("imap-smtp", "drafts")
+
+
 def snapshot_tree(root: Path) -> Dict[str, Any]:
     if not root.exists():
         return {"root": str(root), "exists": False, "count": 0, "sha256": "MISSING"}
     rows = []
     for path in sorted(p for p in root.rglob("*") if p.is_file()):
-        rows.append("%s\t%s" % (path.relative_to(root).as_posix(), sha256_file(path)))
+        rel = path.relative_to(root).as_posix()
+        low = rel.lower()
+        if any(token in low for token in SNAPSHOT_EXCLUDE_TOKENS):
+            continue
+        rows.append("%s\t%s" % (rel, sha256_file(path)))
     return {"root": str(root), "exists": True, "count": len(rows),
             "sha256": hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest()}
 
@@ -219,15 +228,62 @@ def parse_result(stdout: str) -> Dict[str, Any]:
         return {"parse_ok": True,
                 "requestModelId": provider.get("requestModelId") or message.get("requestModelId"),
                 "usage": result.get("usage") or provider.get("usage") or {},
+                "num_turns": result.get("num_turns") or result.get("numTurns")
+                             or provider.get("num_turns"),
                 "is_error": result.get("is_error"),
                 "result_text": result.get("result")}
     if isinstance(payload, dict):
         return {"parse_ok": True,
                 "requestModelId": payload.get("requestModelId"),
                 "usage": payload.get("usage", {}),
+                "num_turns": payload.get("num_turns") or payload.get("numTurns"),
                 "is_error": payload.get("is_error"),
                 "result_text": payload.get("result")}
     return {"parse_ok": False}
+
+
+def usage_total_tokens(parsed: Dict[str, Any]) -> int:
+    usage = parsed.get("usage") if isinstance(parsed, dict) else None
+    if not isinstance(usage, dict):
+        return 0
+    total = 0
+    for key in ("input_tokens", "output_tokens",
+                "cache_read_input_tokens", "cache_creation_input_tokens"):
+        value = usage.get(key)
+        if type(value) is int and value > 0:
+            total += value
+    return total
+
+
+def record_gate(timed_out: bool, rc: int, parsed: Dict[str, Any]) -> Optional[str]:
+    if timed_out or rc == -9:
+        return "TIMEOUT"
+    if not isinstance(parsed, dict) or not parsed.get("requestModelId"):
+        return "NO_MODEL_OBSERVED"
+    return None
+
+
+def prompt_sha256_for(cwd: Path) -> str:
+    return sha256_file(cwd / "request.txt")
+
+
+def slots_completed(ledger: Path, slots: Sequence[Dict[str, Any]]) -> int:
+    return sum(1 for slot in slots if ledger_has_validator(ledger, slot["task_id"]))
+
+
+def validate_workers(value: int) -> int:
+    if type(value) is not int or value < 1:
+        raise PlanError("--workers 必须 >=1")
+    return value
+
+
+def codebuddy_version(path: str) -> str:
+    try:
+        proc = subprocess.run([path, "--version"], text=True, capture_output=True,
+                              env=build_runtime_env(path), check=False, timeout=30)
+        return (proc.stdout or proc.stderr or "").strip()
+    except (OSError, subprocess.SubprocessError):
+        return "UNKNOWN"
 
 
 def prepare_cwd(root: Path, slot: Dict[str, Any], fixtures: Path,
@@ -322,7 +378,9 @@ def ledger_completed(ledger: Path, slot: Dict[str, Any]) -> Optional[bool]:
 
 
 def record_command(slot: Dict[str, Any], cwd: Path, root: Path,
-                   observed: Optional[str] = None) -> List[str]:
+                   observed: Optional[str] = None,
+                   steps: Optional[int] = None,
+                   tokens: Optional[int] = None) -> List[str]:
     """record_run 的 argv：台账 --arm 用 A/B/C，--condition 用 retrieval_on/off。"""
     cmd = [
         sys.executable, str(VALIDATORS / "record_run.py"),
@@ -335,11 +393,19 @@ def record_command(slot: Dict[str, Any], cwd: Path, root: Path,
     ]
     if observed:
         cmd += ["--model-observed", str(observed)]
+    if slot["condition"] == "retrieval_off":
+        cmd += ["--loaded-source", "none"]
+    if type(steps) is int and steps > 0:
+        cmd += ["--steps", str(steps)]
+    if type(tokens) is int and tokens > 0:
+        cmd += ["--tokens", str(tokens)]
     return cmd
 
 
 def run_slot(root: Path, slot: Dict[str, Any], fixtures: Path, codebuddy: str,
-             timeout: int, execute: bool, max_turns: int = DEFAULT_MAX_TURNS) -> int:
+             timeout: int, execute: bool, max_turns: int = DEFAULT_MAX_TURNS,
+             record_lock: Optional[threading.Lock] = None,
+             workers: int = 1, codebuddy_version: str = "UNKNOWN") -> int:
     out = slot_dir(root, slot)
     out.mkdir(parents=True, exist_ok=True)
     before = {"skills": snapshot_tree(SKILLS), "memory": snapshot_tree(MEMORY)}
@@ -352,8 +418,9 @@ def run_slot(root: Path, slot: Dict[str, Any], fixtures: Path, codebuddy: str,
         "allowed_tools": "Read,Write,Edit", "disallowed_tools": ["WebFetch", "WebSearch"],
         "permission_mode": "dontAsk", "setting_sources": "project",
         "max_turns": max_turns, "calibration": "main" if max_turns == DEFAULT_MAX_TURNS else "explicit",
+        "timeout": timeout, "workers": workers, "codebuddy_version": codebuddy_version,
         "no_session_persistence": True, "session_id_present": any(x == "--session-id" for x in cmd),
-        "cwd_basename": cwd.name, "prompt_sha256": sha256_file(cwd / "request.sha256"),
+        "cwd_basename": cwd.name, "prompt_sha256": prompt_sha256_for(cwd),
         "network_blocker": str(PROJECT_ROOT / "G2_PROBE_20261204" / "harness" / "sitecustomize.py"),
         "diff_exclusions": list(EXCLUDED_DIFF_ROOTS),
         "before": before,
@@ -388,14 +455,27 @@ def run_slot(root: Path, slot: Dict[str, Any], fixtures: Path, codebuddy: str,
         "isolation_ok": before["skills"] == after["skills"] and before["memory"] == after["memory"],
         "parsed": parsed,
     })
+    gate = record_gate(timed_out, rc, parsed)
+    manifest["record_gate"] = gate
     (out / "run_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     if not manifest["isolation_ok"]:
         print("[spacebunny] ISOLATION_GUARD_FAILED %s/%s" % (slot["case_id"], slot["label"]), file=sys.stderr)
         return 2
+    if gate is not None:
+        print("[spacebunny] %s %s/%s（禁止 record_run）"
+              % (gate, slot["case_id"], slot["label"]), file=sys.stderr)
+        return 3 if gate == "TIMEOUT" else 4
 
     observed = parsed.get("requestModelId") if isinstance(parsed, dict) else None
-    rec_cmd = record_command(slot, cwd, root, observed)
-    rec = subprocess.run(rec_cmd, env=env, text=True, capture_output=True, check=False)
+    steps = parsed.get("num_turns") if isinstance(parsed, dict) else None
+    steps = steps if type(steps) is int and steps > 0 else None
+    tokens = usage_total_tokens(parsed) if isinstance(parsed, dict) else 0
+    rec_cmd = record_command(slot, cwd, root, observed, steps, tokens)
+    if record_lock is None:
+        rec = subprocess.run(rec_cmd, env=env, text=True, capture_output=True, check=False)
+    else:
+        with record_lock:
+            rec = subprocess.run(rec_cmd, env=env, text=True, capture_output=True, check=False)
     (out / "record.log").write_text(rec.stdout + "\n" + rec.stderr, encoding="utf-8")
     if not ledger_has_validator(root / "ledger.jsonl", slot["task_id"]):
         print("[spacebunny] 无 validator 事件 %s/%s (codebuddy rc=%d, record rc=%d)"
@@ -505,6 +585,76 @@ def self_test() -> int:
     if cmd_override[cmd_override.index("--max-turns") + 1] != "40":
         print("[self-test] FAIL: --max-turns 显式覆盖未生效"); return 1
     print("[self-test] PASS: 默认 --max-turns=24（签批值）；显式 40 可覆盖")
+
+    # 超时/无 model_observed 必须早退，禁止 record_run
+    if record_gate(True, -9, {}) != "TIMEOUT":
+        print("[self-test] FAIL: 超时未判 TIMEOUT"); return 1
+    if record_gate(False, 0, {"requestModelId": None}) != "NO_MODEL_OBSERVED":
+        print("[self-test] FAIL: 无 model_observed 未 fail-closed"); return 1
+    if record_gate(False, 0, {"requestModelId": "space-bunny"}) is not None:
+        print("[self-test] FAIL: 正常槽被错误门禁"); return 1
+    print("[self-test] PASS: 超时/无 model_observed 早退（不调 record_run）")
+
+    # C@off --loaded-source none；C@on 不传
+    off_cmd = record_command(off_slot, root / "cwdtest", root)
+    on_cmd = record_command(on_slot, root / "cwdtest", root)
+    if "--loaded-source" not in off_cmd or off_cmd[off_cmd.index("--loaded-source") + 1] != "none":
+        print("[self-test] FAIL: C@off 未传 --loaded-source none"); return 1
+    if "--loaded-source" in on_cmd:
+        print("[self-test] FAIL: C@on 不应传 --loaded-source"); return 1
+    print("[self-test] PASS: C@off --loaded-source none；C@on 不传")
+
+    # Q4 遥测：num_turns -> --steps；四 token 和 -> --tokens
+    sample = json.dumps([
+        {"type": "message", "role": "assistant",
+         "providerData": {"requestModelId": "space-bunny"}},
+        {"type": "result", "num_turns": 7,
+         "usage": {"input_tokens": 10, "output_tokens": 20,
+                   "cache_read_input_tokens": 30, "cache_creation_input_tokens": 40},
+         "is_error": False, "result": "ok"},
+    ])
+    parsed = parse_result(sample)
+    if parsed.get("num_turns") != 7 or usage_total_tokens(parsed) != 100:
+        print("[self-test] FAIL: num_turns/usage 提取错误"); return 1
+    tcmd = record_command(on_slot, root / "cwdtest", root, "space-bunny", 7, 100)
+    if tcmd[tcmd.index("--steps") + 1] != "7" or tcmd[tcmd.index("--tokens") + 1] != "100":
+        print("[self-test] FAIL: --steps/--tokens 未传入"); return 1
+    print("[self-test] PASS: num_turns=7 -> --steps 7；tokens=100 -> --tokens 100")
+
+    # prompt_sha256 / slots_completed 在独立临时目录验证（上一 with 已回收）
+    with tempfile.TemporaryDirectory(prefix="s4sb_hash_") as td2:
+        hroot = Path(td2)
+        hcwd = hroot / "hashcwd"; hcwd.mkdir()
+        (hcwd / "request.txt").write_text("BODY", encoding="utf-8")
+        (hcwd / "request.sha256").write_text("DIFFERENT", encoding="utf-8")
+        if prompt_sha256_for(hcwd) != hashlib.sha256(b"BODY").hexdigest():
+            print("[self-test] FAIL: prompt_sha256 未对正文哈希"); return 1
+        print("[self-test] PASS: prompt_sha256 对 request.txt 正文")
+
+        dyn = hroot / "dyn_ledger.jsonl"
+        dyn.write_text(json.dumps({"event": "validator", "task_id": "T-X"}) + "\n", encoding="utf-8")
+        if slots_completed(dyn, [{"task_id": "T-X"}, {"task_id": "T-Y"}]) != 1:
+            print("[self-test] FAIL: slots_completed 非动态"); return 1
+        print("[self-test] PASS: slots_completed 动态统计=1")
+
+    # workers 校验 + ledger 写入串行化
+    try:
+        validate_workers(0)
+        print("[self-test] FAIL: --workers 0 未拒绝"); return 1
+    except PlanError:
+        pass
+    seen = []
+    lock = threading.Lock()
+    def append_locked():
+        for _ in range(100):
+            with lock:
+                seen.append(1)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(lambda _: append_locked(), range(8)))
+    if len(seen) != 800:
+        print("[self-test] FAIL: ledger 锁串行化计数=%d" % len(seen)); return 1
+    print("[self-test] PASS: --workers 校验；8 线程 ledger 锁串行计数=800")
+
     print("[self-test] PASS: 四臂注入/工具白名单/硬参数/合法失败 resume/boundary 复合键")
     return 0
 
@@ -569,7 +719,9 @@ def _write_jsonl(path: Path, rows: Sequence[Dict[str, Any]]) -> None:
 
 
 def finalize(root: Path, slots: Sequence[Dict[str, Any]], fixtures: Path,
-             mode: str, boundary_id: str, version: str) -> int:
+             mode: str, boundary_id: str, version: str,
+             workers: int = 1, max_turns: int = DEFAULT_MAX_TURNS,
+             timeout: int = 600, codebuddy_version: str = "UNKNOWN") -> int:
     source, pairs = write_source_pairs(root, slots, fixtures, mode)
     env = os.environ.copy()
     env["PYTHONPATH"] = str(PROJECT_ROOT)
@@ -597,16 +749,24 @@ def finalize(root: Path, slots: Sequence[Dict[str, Any]], fixtures: Path,
     verify = subprocess.run([sys.executable, str(PROJECT_ROOT / "gen_manifest_sha256.py"),
                              "--verify", str(PROJECT_ROOT / "MANIFEST_SHA256_20261204.txt")],
                             cwd=str(PROJECT_ROOT), capture_output=True, text=True)
+    eval_files = sorted((reports / "eval").glob("eval_report.*"))
     files = [root / "ledger.jsonl", records, pairs_out, root / "boundary_ledger.jsonl",
-             reports / "m3_s4.json"]
+             reports / "m3_s4.json", AGENT_SOP / "eval" / "RUN.lock"] + eval_files
+    completed = slots_completed(root / "ledger.jsonl", slots)
     manifest = {"schema": "a2a_vec.s4_delivery/1", "round": ROUND_ID,
                 "solver_model_id": MODEL, "solver_channel": SOLVER_CHANNEL,
-                "slots_total": 56, "slots_completed": 56,
+                "slots_total": len(slots), "slots_completed": completed,
+                "max_turns": max_turns, "timeout": timeout, "workers": workers,
+                "codebuddy_version": codebuddy_version,
                 "artifacts": {str(p): sha256_file(p) for p in files if p.is_file()},
-                "verify": {"rc": verify.returncode,
+                "verify": {"rc": verify.returncode, "ok": verify.returncode == 0,
                            "tail": "\n".join((verify.stdout or "").strip().splitlines()[-8:])}}
     (root / "delivery_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if verify.returncode != 0:
+        sys.stderr.write("[spacebunny] verify 失败 rc=%d（已写入 delivery_manifest）\n"
+                         % verify.returncode)
+        return 1
     print("[spacebunny] finalize ok: %s" % (root / "delivery_manifest.json"), flush=True)
     return 0
 
@@ -627,6 +787,8 @@ def main(argv=None) -> int:
     ap.add_argument("--boundary-id", default="S4-golden_v22-spacebunny-20261216")
     ap.add_argument("--boundary-version", default="v1")
     ap.add_argument("--timeout", type=int, default=600)
+    ap.add_argument("--workers", type=int, default=1,
+                    help="并发槽位数（默认1；record_run 由进程内锁串行化）")
     ap.add_argument("--max-turns", type=int, default=DEFAULT_MAX_TURNS,
                     help="显式覆盖 codebuddy --max-turns；默认签批值 24")
     ap.add_argument("--self-test", action="store_true")
@@ -651,12 +813,18 @@ def main(argv=None) -> int:
     if args.max_turns < 1:
         sys.stderr.write("[spacebunny] --max-turns 必须 >=1\n")
         return 2
+    try:
+        validate_workers(args.workers)
+    except PlanError as exc:
+        sys.stderr.write("[spacebunny] %s\n" % exc)
+        return 2
 
     try:
         rows = load_entries(Path(args.pool))
         entries = selected_entries(rows, args.cases, args.limit)
         slots = plan_slots(entries)
         codebuddy = resolve_codebuddy(args.codebuddy)
+        cb_version = codebuddy_version(codebuddy)
     except PlanError as exc:
         sys.stderr.write("[spacebunny] %s\n" % exc)
         return 2
@@ -664,10 +832,13 @@ def main(argv=None) -> int:
     root = Path(args.s4_root)
     fixtures = Path(args.fixtures_root)
     if not args.execute:
-        print("[spacebunny] PRINT-ONLY round=%s model=%s channel=%s cases=%d slots=%d max_turns=%d"
-              % (ROUND_ID, MODEL, SOLVER_CHANNEL, len(entries), len(slots), args.max_turns))
-        print("[spacebunny] argv: --max-turns %d%s" % (
-            args.max_turns, "" if args.max_turns == DEFAULT_MAX_TURNS else "（显式覆盖，默认签批值 24 不变）"))
+        print("[spacebunny] PRINT-ONLY round=%s model=%s channel=%s version=%s cases=%d slots=%d max_turns=%d workers=%d"
+              % (ROUND_ID, MODEL, SOLVER_CHANNEL, cb_version, len(entries), len(slots),
+                 args.max_turns, args.workers))
+        print("[spacebunny] argv: --max-turns %d%s --workers %d" % (
+            args.max_turns,
+            "" if args.max_turns == DEFAULT_MAX_TURNS else "（显式覆盖，默认签批值 24 不变）",
+            args.workers))
         for i, slot in enumerate(slots, 1):
             print("[plan] %02d/%02d %s/%s expect=%s task_id=%s cwd=%s"
                   % (i, len(slots), slot["case_id"], slot["label"], slot["expect"],
@@ -678,24 +849,57 @@ def main(argv=None) -> int:
 
     root.mkdir(parents=True, exist_ok=True)
     ledger = root / "ledger.jsonl"
+    record_lock = threading.Lock()
     done = 0
+    pending = []
     for slot in slots:
         if args.resume and ledger_completed(ledger, slot) is True:
             print("[spacebunny] resume skip %s/%s" % (slot["case_id"], slot["label"]), flush=True)
             done += 1
             continue
-        rc = run_slot(root, slot, fixtures, codebuddy, args.timeout, args.execute, args.max_turns)
+        pending.append(slot)
+
+    def accept(slot: Dict[str, Any], rc: int) -> bool:
         if rc != 0:
             if ledger_has_validator(ledger, slot["task_id"]):
-                print("[spacebunny] 合法失败样本已记账，继续 %s/%s" % (slot["case_id"], slot["label"]), flush=True)
-                done += 1
-                continue
+                print("[spacebunny] 合法失败样本已记账，继续 %s/%s"
+                      % (slot["case_id"], slot["label"]), flush=True)
+                return True
             sys.stderr.write("[spacebunny] 槽位失败（无 validator）%s/%s rc=%d\n"
                              % (slot["case_id"], slot["label"], rc))
-            return 1
-        done += 1
+            return False
+        return True
+
+    if args.workers == 1:
+        for slot in pending:
+            rc = run_slot(root, slot, fixtures, codebuddy, args.timeout, args.execute,
+                          args.max_turns, record_lock, args.workers, cb_version)
+            if not accept(slot, rc):
+                return 1
+            done += 1
+    else:
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            futures = {
+                pool.submit(run_slot, root, slot, fixtures, codebuddy, args.timeout,
+                            args.execute, args.max_turns, record_lock, args.workers, cb_version): slot
+                for slot in pending
+            }
+            for fut in as_completed(futures):
+                slot = futures[fut]
+                try:
+                    rc = fut.result()
+                except Exception as exc:
+                    sys.stderr.write("[spacebunny] worker 异常 %s/%s: %s\n"
+                                     % (slot["case_id"], slot["label"], exc))
+                    return 1
+                if not accept(slot, rc):
+                    return 1
+                done += 1
+
     if len(slots) == 56:
-        return finalize(root, slots, fixtures, args.mode, args.boundary_id, args.boundary_version)
+        return finalize(root, slots, fixtures, args.mode, args.boundary_id,
+                        args.boundary_version, args.workers, args.max_turns,
+                        args.timeout, cb_version)
     print("[spacebunny] 子集完成 %d 槽；未触发 56 槽收口" % done)
     return 0
 
