@@ -1,0 +1,25 @@
+--- a/record_run.py
++++ b/record_run.py
+@@ -304,10 +304,18 @@
+     verdict = data.get("verdict_rc") if isinstance(data, dict) else None
+     if not isinstance(verdict, int):
+         verdict = None
+-    if verdict is not None and (verdict == 0) != (proc.returncode == 0):
+-        raise RefuseWrite(EXIT_NOVERDICT,
+-                          "判定与进程码矛盾：verdict_rc=%d 但进程码=%d（拒写，先查验收器）"
+-                          % (verdict, proc.returncode))
++    if verdict is not None:
++        # expect=rc0：判定0 ⇔ 进程码0（原逻辑不变）。
++        # expect=rc1：反例语义为“判定非0 即命中”，此时验收器有意返回进程码0；
++        #              一致性应是 (verdict != 0) ⇔ (process_rc == 0)。
++        if expect == "rc1":
++            consistent = (verdict != 0) == (proc.returncode == 0)
++        else:
++            consistent = (verdict == 0) == (proc.returncode == 0)
++        if not consistent:
++            raise RefuseWrite(EXIT_NOVERDICT,
++                              "判定与进程码矛盾（expect=%s）：verdict_rc=%d 但进程码=%d（拒写，先查验收器）"
++                              % (expect, verdict, proc.returncode))
+     return proc.returncode, verdict, data
+ 
+ 
