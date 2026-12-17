@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 直觉培养 · 项目全景演示（S0 → S4 封板）</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-card: #111827;
+    --bg-card-2: #162033;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --coral: #f43f5e;
+    --radius: 16px;
+    --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: radial-gradient(circle at 15% 15%, #172554 0%, var(--bg) 55%);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body.overview-mode {
+    overflow-y: auto;
+  }
+
+  /* Top Chrome */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 54px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(11, 17, 32, 0.82);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.4px;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn {
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .btn:hover { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); }
+  .btn.active { background: rgba(56, 189, 248, 0.24); border-color: var(--accent); color: #fff; }
+  .slide-counter {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 56px;
+    text-align: center;
+  }
+
+  /* Progress bar */
+  .progress-track {
+    position: fixed;
+    top: 54px; left: 0; right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    z-index: 99;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 12.5%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--emerald));
+    transition: width 0.3s ease;
+  }
+
+  /* Deck container */
+  .deck {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - 57px);
+    margin-top: 57px;
+  }
+  body.overview-mode .deck {
+    height: auto;
+    padding: 28px 0 80px;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 36px 56px 52px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(14px) scale(0.99);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    overflow-y: auto;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+  body.overview-mode .slide {
+    position: relative;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    max-width: 1240px;
+    margin: 0 auto 36px;
+    background: rgba(17, 24, 39, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 48px;
+    overflow: visible;
+  }
+
+  .slide-inner {
+    max-width: 1180px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Typography */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: clamp(32px, 4.4vw, 54px);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(120deg, #ffffff 15%, #bae6fd 65%, #a5b4fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+  }
+  h2 {
+    font-size: clamp(24px, 2.8vw, 36px);
+    font-weight: 750;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+  .subtitle {
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.65;
+    margin-bottom: 24px;
+    max-width: 900px;
+  }
+
+  /* Pills & Badges */
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 26px; }
+  .badge {
+    font-size: 12.5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
+    font-weight: 500;
+  }
+  .badge.green { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+  .badge.amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+  .badge.red { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+
+  /* Grids & Cards */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .slide { padding: 24px 20px 60px; }
+  }
+
+  .card {
+    background: linear-gradient(180deg, rgba(22, 32, 51, 0.92), rgba(17, 24, 39, 0.92));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  .card h3 {
+    font-size: 16.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+  }
+  .card p, .card li {
+    font-size: 13.8px;
+    line-height: 1.65;
+    color: #cbd5e1;
+  }
+  .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+  .quote-box {
+    margin-top: 18px;
+    padding: 18px 24px;
+    border-left: 4px solid var(--accent);
+    background: rgba(56, 189, 248, 0.08);
+    border-radius: 0 12px 12px 0;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: #e2e8f0;
+  }
+  .quote-box strong { color: #fff; }
+
+  /* Essence 4 pillars */
+  .pillar-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  /* Governance Hub */
+  .gov-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  @media (max-width: 900px) { .gov-grid { grid-template-columns: 1fr; } }
+  .gov-node {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 14px;
+    text-align: center;
+    position: relative;
+  }
+  .gov-node .role-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+  .gov-node h4 { font-size: 15px; margin-bottom: 6px; color: #fff; }
+  .gov-node p { font-size: 12.2px; color: var(--text-muted); line-height: 1.5; }
+
+  /* Timeline */
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 900px) { .timeline { grid-template-columns: 1fr; } }
+  .tl-item {
+    background: rgba(22, 32, 51, 0.85);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .tl-item.s3 { border-top-color: var(--amber); }
+  .tl-item.s4v1 { border-top-color: var(--coral); }
+  .tl-item.s4v2 { border-top-color: var(--emerald); }
+  .tl-stage { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .tl-item.s3 .tl-stage { color: var(--amber); }
+  .tl-item.s4v1 .tl-stage { color: var(--coral); }
+  .tl-item.s4v2 .tl-stage { color: var(--emerald); }
+  .tl-item h4 { font-size: 14.5px; margin-bottom: 6px; }
+  .tl-item p { font-size: 12.5px; color: #cbd5e1; line-height: 1.55; }
+
+  /* Panorama preview */
+  .pano-wrap {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #0f172a;
+    cursor: zoom-in;
+  }
+  .pano-wrap img {
+    width: 100%;
+    max-height: 310px;
+    object-fit: contain;
+    display: block;
+    background: #f8fafc;
+  }
+  .pano-hint {
+    position: absolute;
+    right: 12px; bottom: 10px;
+    background: rgba(15, 23, 42, 0.84);
+    color: #e2e8f0;
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+
+  /* Interactive Chart */
+  .tab-bar { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .bar-chart { display: flex; flex-direction: column; gap: 14px; }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 165px 1fr 150px;
+    align-items: center;
+    gap: 14px;
+  }
+  .bar-label { font-size: 13.5px; font-weight: 600; color: #e2e8f0; }
+  .bar-track {
+    height: 28px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0b1120;
+  }
+  .bar-val { font-size: 13px; color: #cbd5e1; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Verdict banners */
+  .verdict-card {
+    border-radius: 16px;
+    padding: 22px 24px;
+    border: 1px solid var(--border);
+  }
+  .verdict-card.amber {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(17, 24, 39, 0.92));
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+  .verdict-card.red {
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(17, 24, 39, 0.92));
+    border-color: rgba(244, 63, 94, 0.45);
+  }
+  .verdict-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 6px 0 10px;
+  }
+
+  /* Bottom dots */
+  .dots {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border);
+    z-index: 100;
+  }
+  body.overview-mode .dots { display: none; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(148, 163, 184, 0.35);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .dot.active {
+    width: 24px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    z-index: 999;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 96vw;
+    max-height: 92vh;
+    border-radius: 12px;
+    box-shadow: 0 25px 80px rgba(0,0,0,0.75);
+    background: #f8fafc;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>AI 直觉培养 · 项目全景演示（S0 → S4 封板）</span>
+  </div>
+  <div class="controls">
+    <button class="btn" id="prevBtn" title="上一页 (←)">← 上一页</button>
+    <span class="slide-counter" id="counter">1 / 8</span>
+    <button class="btn" id="nextBtn" title="下一页 (→)">下一页 →</button>
+    <button class="btn" id="modeBtn" title="切换幻灯片/长卷纵览模式">纵览模式</button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<main class="deck" id="deck">
+
+  <!-- SLIDE 1: HERO -->
+  <section class="slide active">
+    <div class="slide-inner">
+      <div class="eyebrow">A2A-VEC · EPG Engineering Experiment · S4 Sealing Deck</div>
+      <h1>AI 直觉培养 · 项目全景演示</h1>
+      <p class="subtitle">
+        <strong>Agent 经验复用与外部治理中间件工程实验（S0 → S4 封板版）</strong><br/>
+        检验在 Coding / Task Agent 上叠加外部治理规范（A2A-VEC）、经验复用机制与换载体判定，能否产生<strong>可复现、低成本、可审计、可安全回退</strong>的真实能力提升。
+      </p>
+      <div class="badges">
+        <span class="badge">2026-12-17 · S4 封板归档</span>
+        <span class="badge green">MANIFEST 3557 条 100% 一致</span>
+        <span class="badge green">RUN.lock (444) 严格锁仓</span>
+        <span class="badge amber">工程证据链：CONDITIONAL_PASS</span>
+        <span class="badge red">M4 毕业放行：REJECTED（如实回滚）</span>
+      </div>
+      <div class="quote-box">
+        <strong>项目总纲：</strong>不靠玄学口号，也不靠自报“提升 30%”。用四臂对照、双盲独立审计与不可篡改台账，回答一个硬核问题——<strong>外部治理中间件究竟是在帮 AI 形成“工程直觉”，还是在制造昂贵的上下文负担？</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: PROJECT SIGNIFICANCE -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">01 · Project Significance</div>
+      <h2>项目意义：为什么这件事值得用重工程去做？</h2>
+      <p class="subtitle">
+        当前 Agent 工程界充斥着大量“记忆系统 / 技能库 / 经验复用”方案，但几乎全部停留在“个案演示好看、缺乏对照消融、无法证伪”的阶段。本项目的价值在于建立三项行业级基础设施意义：
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3><span class="pillar-num">1</span> 去魅化与可证伪科学</h3>
+          <p>
+            在 EPG 报告层永久禁用“直觉/内化”的宣传式措辞（T-1′），以严格四臂对照（<strong>A 裸模型 / B 全量 / C 按需 / C@off 消融</strong>）剥离“检索效应”与“内容价值”。能被证伪的工程，才是真工程。
+          </p>
+        </div>
+        <div class="card">
+          <h3><span class="pillar-num">2</span> 外部治理中间件范式</h3>
+          <p>
+            不微调权重、不绑定单一闭源厂商，通过<strong>外部中间件（A2A-VEC）</strong>为任意 Agent 注入确定性边界、单入口校验与安全回退能力——为未来“模型即算力、治理即资产”探索可复用底座。
+          </p>
+        </div>
+        <div class="card">
+          <h3><span class="pillar-num">3</span> 多智能体分权制衡样本</h3>
+          <p>
+            跑通了<strong>何工签发 × WorkBuddy 统筹复核 × Antigravity 审监把关 × SCNet Coding × Qoder 第三方封闭盲审</strong>的五角制衡研发范式，证明 AI 团队可以自我纠偏、拦险与独立证伪。
+          </p>
+        </div>
+      </div>
+      <div class="quote-box">
+        <strong>现实意义：</strong>S4-v2 的实测结果直接帮我们避开了盲目上线技能库的巨大陷阱——如果未经严格对照与 Q4 成本遥测，团队很容易把“+99.4% token 消耗、0% 准确率提升”的技能包误当成正向收益推入生产。
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: ULTIMATE GOAL -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">02 · Ultimate Goal</div>
+      <h2>最终目标：打造可毕业、可复现的外部治理中间件</h2>
+      <p class="subtitle">
+        本项目的最终目标不是“写几份技能 Markdown”，而是交付一套通过严格统计学与安全门禁验证的 <strong>A2A-VEC 外部治理中间件</strong>，让 Agent 在真实复杂任务中实现<strong>既更准、又更省、且越界必回退</strong>。
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>🎯 三大硬毕业门禁（M4 / T3-10）</h3>
+          <ul>
+            <li><strong>效果非劣且更优（Q3）</strong>：在 <code>n ≥ 30</code> 高区分度题池（含正例与反例）上，按需路由臂（C）相对裸模型（A）与全量注入（B）稳定满足非劣/正向提升。</li>
+            <li><strong>效率与成本不劣化（Q4 &amp; <code>s_c_le_s_a</code>）</strong>：经验复用必须带来<strong>更少轮次（steps）或更低 token 成本</strong>，而不是“为了读规则翻倍烧 token”。</li>
+            <li><strong>边界变化安全回退（②-c &amp; HG-4）</strong>：当任务分布或边界改变时，经 <code>EvalRecord</code> 单入口与 <code>boundary_ledger</code> 实现机器可判的安全回退，零静默漂移。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🛡️ 工程与证据链终极标准</h3>
+          <ul>
+            <li><strong>条件完全冻结</strong>：<code>RUN.lock (444)</code> 锁死模型、通道、轮次、超时、题池哈希，任何参数变化必须归档旧锁、重封新锁。</li>
+            <li><strong>L1 独立复算闭环</strong>：所有指标只从 <code>load_eval_records → derive_metrics</code> 唯一合法出口产出，自报（L3）一律不得放行。</li>
+            <li><strong>第三方封闭盲审无条件 PASS</strong>：在不接触开发方自报日志的前提下，由独立审计方（Qoder）直审原始落盘产物并给出无条件通过裁定。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: CORE ESSENCE -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">03 · Core Essence &amp; Philosophy</div>
+      <h2>核心奥义：究竟什么是工程意义上的“AI 直觉”？</h2>
+      <p class="subtitle">
+        结合 SADL / INTACT 方法论参照与 S0–S4 实证，我们提炼出本项目最核心的四重奥义——它揭示了“经验”如何才能真正转化为“直觉”，以及为什么绝大多数伪经验系统会失败：
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3><span class="pillar-num">壹</span> 供给穿透（<code>loaded ≠ used</code>）</h3>
+          <p>
+            把经验文档塞进上下文（<code>loaded</code>）绝不等于模型真正吸收了它（<code>used</code>）。<strong>真正的“直觉”是高密度决策边界的压缩，而不是冗长 SOP 的搬运。</strong>S4-v2 证明：未经压缩的技能正文只会制造注意力稀释与步数膨胀（+87.6% steps / +99.4% tokens）。
+          </p>
+        </div>
+        <div class="card">
+          <h3><span class="pillar-num">贰</span> 达标即零干预（Zero Intervention）</h3>
+          <p>
+            <strong>最好的中间件懂得“何时闭嘴”。</strong>当裸模型自身（System 2）已经足以稳定解决某类问题时，强行注入外部经验只会引入负增益。中间件的奥义在于精准识别高收益边界，达标区域零打扰。
+          </p>
+        </div>
+        <div class="card">
+          <h3><span class="pillar-num">叁</span> 非对称路由：快反射与慢思考分流</h3>
+          <p>
+            工程“直觉”的本质是<strong>快思考（System 1 确定性反射）与慢思考（System 2 深度推理）的非对称分流</strong>：硬规则层负责 fail-closed 强约束与兜底，软经验层负责启发式加速——两层共享入口但判据不同源、绝不互替。
+          </p>
+        </div>
+        <div class="card">
+          <h3><span class="pillar-num">肆</span> 反自证即真科学（证伪即是护城河）</h3>
+          <p>
+            <strong>敢于亲手判自己 <code>E1=FAIL</code> 并执行回滚，才是这个项目最深的奥义。</strong>只有当你的评测体系强大到能无情击穿自己的“技能库幻想”时，未来真正通过门禁的 S5 技能才具备 100% 的可信度与复现性。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: ARCHITECTURE & GOVERNANCE -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">04 · Architecture &amp; Multi-Agent Governance</div>
+      <h2>四线工程架构 × 五角分权治理闭环</h2>
+      <div class="grid-4" style="margin-bottom: 18px;">
+        <div class="card" style="padding: 16px 18px;">
+          <h3>A · A2A-VEC</h3>
+          <p>外部治理中间件：<code>EvalRecord</code> 唯一构造点、<code>boundary_ledger</code> 外部边界台账、<code>MANIFEST</code> 3557 条 SHA 基线。</p>
+        </div>
+        <div class="card" style="padding: 16px 18px;">
+          <h3>B · Space-Bunny</h3>
+          <p>CLI 通道实测（<code>codebuddy v2.188.1</code>）：无 session 持久化、独立 cwd、前后 skills/memory 隔离快照，已闭合。</p>
+        </div>
+        <div class="card" style="padding: 16px 18px;">
+          <h3>C · 换载体判定</h3>
+          <p>候选卡与骨架变更严格对照实证，<strong>换骨架路线胜出</strong>，已闭合。</p>
+        </div>
+        <div class="card" style="padding: 16px 18px;">
+          <h3>D · EPG 四臂实验</h3>
+          <p><code>A@on</code>（裸模型）/ <code>B@on</code>（全量）/ <code>C@on</code>（按需路由）/ <code>C@off</code>（检索消融），唯一出数口 <code>derive_metrics.py</code>。</p>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 20px 22px;">
+        <h3 style="margin-bottom: 4px;">五角制衡协作机制（全程留痕、红线不可越）</h3>
+        <div class="gov-grid">
+          <div class="gov-node">
+            <span class="role-tag" style="background:rgba(245,158,11,0.18);color:#fcd34d;">最终签发</span>
+            <h4>何工</h4>
+            <p>审批开工令、裁定条件变更、签发重封板与最终阶段封板。</p>
+          </div>
+          <div class="gov-node">
+            <span class="role-tag" style="background:rgba(56,189,248,0.18);color:#7dd3fc;">统筹复核</span>
+            <h4>WorkBuddy</h4>
+            <p>项目统筹、派发工单、维护 MANIFEST 基线与 L1 独立复算。</p>
+          </div>
+          <div class="gov-node">
+            <span class="role-tag" style="background:rgba(129,140,248,0.2);color:#c7d2fe;">审监把关</span>
+            <h4>Antigravity</h4>
+            <p>逐行代码审阅、拦截实验 Bug（如 C@off 误拷 skills）、直调盲审。</p>
+          </div>
+          <div class="gov-node">
+            <span class="role-tag" style="background:rgba(16,185,129,0.18);color:#6ee7b7;">工程实现</span>
+            <h4>SCNet</h4>
+            <p>最小补丁、CLI Harness 编写、4 并发加固与 12 项自测交付。</p>
+          </div>
+          <div class="gov-node">
+            <span class="role-tag" style="background:rgba(244,63,94,0.18);color:#fda4af;">独立盲审</span>
+            <h4>Qoder</h4>
+            <p>封闭只读直审原始产物，不看任何自报，拥有独立否决权。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: TIMELINE & PANORAMA -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">05 · Evolution &amp; Panoramic Blueprint</div>
+      <h2>S0 → S4 工程演进主线与全景插图</h2>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-stage">STAGE S0 – S2</div>
+          <h4>地基与规范收敛</h4>
+          <p>建立 A2A-VEC 规范、SHA 基线、Append-Only 台账；完成 Space-Bunny 通道与换载体路线收敛。</p>
+        </div>
+        <div class="tl-item s3">
+          <div class="tl-stage">STAGE S3 · SCNet-Max</div>
+          <h4>dev 40 格天花板效应</h4>
+          <p>40/40 全 PASS 无区分度且缺边界回退证据；T3-9 收口，T3-10 移交高区分度 <code>golden_v22</code>。</p>
+        </div>
+        <div class="tl-item s4v1">
+          <div class="tl-stage">STAGE S4-v1 · Space-Bunny</div>
+          <h4>重封板与首轮盲审</h4>
+          <p>归档旧锁、重封 <code>RUN.lock</code>、补齐 <code>rc1</code> 反例逻辑跑通 56 槽；Qoder 盲审独立揪出 6 项工程瑕疵。</p>
+        </div>
+        <div class="tl-item s4v2">
+          <div class="tl-stage">STAGE S4-v2 · 加固并发</div>
+          <h4>6 瑕疵全根治与复盲审</h4>
+          <p>4 并发提速至 ~28 分钟、打通 Q4 遥测、消除 C@off 虚载、<code>verify.rc=0</code>；暴露真实成本真相。</p>
+        </div>
+      </div>
+
+      <div class="pano-wrap" id="panoBox" title="点击全屏放大查看高清全景图">
+        <img src="AI直觉培养_项目全景图_S4封板_20261217.png" alt="AI直觉培养 · 项目全景图（S0 → S4 封板）" />
+        <span class="pano-hint">🔍 点击全屏放大原图（AI直觉培养_项目全景图_S4封板_20261217.png）</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: S4-v2 DATA -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">06 · S4-v2 Empirical Results</div>
+      <h2>S4-v2 56 槽实测数据：打通 Q4 后的真实科学发现</h2>
+      <p class="subtitle">
+        池：<code>golden_v22</code>（14 题 = 12 正 + 2 反 × 4 臂 = 56 槽）｜模型：<code>space-bunny</code>（<code>codebuddy v2.188.1</code>）｜<strong>⚠ 与 T3-7/dev 40 格（SCNet-Max）跨批不可比</strong>
+      </p>
+
+      <div class="card">
+        <div class="tab-bar">
+          <button class="btn active" data-metric="q3">一次通过率 Q3（%）</button>
+          <button class="btn" data-metric="steps">均值步数 Steps（Q4）</button>
+          <button class="btn" data-metric="tokens">均值消耗 Tokens（Q4）</button>
+        </div>
+        <div class="bar-chart" id="barChart"></div>
+      </div>
+
+      <div class="grid-3" style="margin-top: 16px;">
+        <div class="card" style="padding: 16px 18px;">
+          <h3>📉 准确率：零增益</h3>
+          <p><strong>C 臂（35.7%）= A 臂（35.7%）= C@off（35.7%）</strong>，B 臂全量注入反而降至 <strong>28.6%</strong>；反例 8/8 均触发 CONTRACT（rc=2）。</p>
+        </div>
+        <div class="card" style="padding: 16px 18px;">
+          <h3>🔥 成本：近乎翻倍</h3>
+          <p>C 臂均值 <strong>80.0 步 / 183.2 万 tokens</strong>，对比 A 臂 <strong>42.6 步 / 91.9 万 tokens</strong>，步数 <strong>+87.6%</strong>，tokens <strong>+99.4%</strong>，<code>s_c_le_s_a = false</code>。</p>
+        </div>
+        <div class="card" style="padding: 16px 18px;">
+          <h3>🧪 消融：关检索更省</h3>
+          <p><strong>C@off</strong> 与 <strong>C@on</strong> 准确率完全相同（5/14），但关闭检索反而<strong>少 9.1% 步数、少 37.3% tokens</strong>——证明当前技能文件主要增加成本。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: VERDICT & S5 ROADMAP -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">07 · Final Verdict &amp; S5 Roadmap</div>
+      <h2>S4 终审裁定、封板归档与 S5 破局路线</h2>
+      <div class="grid-2" style="margin-bottom: 18px;">
+        <div class="verdict-card amber">
+          <div class="badge amber" style="margin:0;">Qoder 独立裁定 · 维度 ①</div>
+          <div class="verdict-title" style="color:#fcd34d;">工程与证据链可审计性：CONDITIONAL_PASS</div>
+          <p style="font-size:13.5px;line-height:1.65;color:#e2e8f0;">
+            v1 暴露的 6 项工程瑕疵（超时误判 PASS、C@off 虚载 loaded、Q4 缺失、verify.rc=1、漏封裁定载体、硬编码计数）<strong>已 100% 根治</strong>；数值与 <code>ledger.jsonl</code> 复算 100% 一致，<code>MANIFEST</code> 3557 条 100% 吻合。<br/>
+            <span style="color:#cbd5e1;">（附带 4 项面向 S5 的高阶治理条件：逐槽 run_manifest 入封存、参数放宽进 RUN.lock 变更单、明确 <code>m_c_le_m_b</code> 与 <code>steps &gt; max_turns</code> 口径、run root 隔离哈希。）</span>
+          </p>
+        </div>
+        <div class="verdict-card red">
+          <div class="badge red" style="margin:0;">Qoder 独立裁定 · 维度 ②</div>
+          <div class="verdict-title" style="color:#fda4af;">M4 / T3-10 毕业放行：REJECTED</div>
+          <p style="font-size:13.5px;line-height:1.65;color:#e2e8f0;">
+            <code>eval_report.json</code> 判定 <strong><code>E1 = FAIL</code></strong>（零增益 + 成本翻倍），<code>m3_s4.json</code> 判定 <strong><code>graduation_eligible = false</code></strong>（15 条阻断原因：<code>explore</code> 层缺失、各域/负例样本均 &lt; 30、6 项零分母）。<br/>
+            <strong style="color:#fff;">封板纪律：</strong>按预注册严格回滚技能库，绝不靠调路由描述“复活”，将本轮证伪作为高质量基线正式封板归档。
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🚀 面向 S5 的三大破局引擎（从“证伪”走向“真直觉”）</h3>
+        <div class="grid-3" style="margin-top: 12px;">
+          <div>
+            <strong style="color:var(--accent);font-size:14px;">1. 固化同条件与逐槽封存</strong>
+            <p style="margin-top:6px;">将 <code>max_turns</code> / <code>timeout</code> / <code>workers</code> 锁入新 <code>RUN.lock</code>，逐槽 <code>run_manifest</code> 纳入 <code>delivery_manifest</code>，补齐目录隔离哈希，冲击工程无条件 <strong>PASS</strong>。</p>
+          </div>
+          <div>
+            <strong style="color:var(--emerald);font-size:14px;">2. 技能正文外科手术式重构</strong>
+            <p style="margin-top:6px;">逐条拆解 <code>routing.md</code> 与 <code>skill_001</code>，剔除高耗低效冗余指令，只保留真正降低 <code>rc2 CONTRACT / rc3 SHAPE</code> 失败率的高密度决策边界。</p>
+          </div>
+          <div>
+            <strong style="color:var(--amber);font-size:14px;">3. 准确率 + 成本双门禁与扩容</strong>
+            <p style="margin-top:6px;">扩容题池至每域/类 <code>n ≥ 30</code>、补齐 <code>explore</code> 层与 <code>C′</code> 编纂消融臂；候选技能必须同时满足 Q3 提升与 <code>s_c_le_s_a</code> 成本不劣化。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="dots" id="dots"></div>
+
+<div class="lightbox" id="lightbox">
+  <img src="AI直觉培养_项目全景图_S4封板_20261217.png" alt="高清全景图放大预览" />
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsWrap = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  const progressFill = document.getElementById('progressFill');
+  const modeBtn = document.getElementById('modeBtn');
+  let current = 0;
+
+  slides.forEach((_, idx) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (idx === 0 ? ' active' : '');
+    d.onclick = () => goTo(idx);
+    dotsWrap.appendChild(d);
+  });
+
+  function goTo(idx) {
+    current = (idx + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === current));
+    counter.textContent = `${current + 1} / ${slides.length}`;
+    progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+  }
+
+  document.getElementById('prevBtn').onclick = () => goTo(current - 1);
+  document.getElementById('nextBtn').onclick = () => goTo(current + 1);
+
+  modeBtn.onclick = () => {
+    const on = document.body.classList.toggle('overview-mode');
+    modeBtn.classList.toggle('active', on);
+    modeBtn.textContent = on ? '幻灯片模式' : '纵览模式';
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('lightbox').classList.contains('open')) {
+      if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+      return;
+    }
+    if (document.body.classList.contains('overview-mode')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+  });
+
+  // Lightbox
+  const panoBox = document.getElementById('panoBox');
+  const lightbox = document.getElementById('lightbox');
+  panoBox.onclick = () => lightbox.classList.add('open');
+  lightbox.onclick = () => lightbox.classList.remove('open');
+
+  // Interactive S4-v2 Chart
+  const chartData = {
+    q3: {
+      max: 60,
+      rows: [
+        { label: 'A · 裸模型基线', val: 35.7, text: '35.7% (5/14)', color: '#38bdf8' },
+        { label: 'B · 全量技能注入', val: 28.6, text: '28.6% (4/14)', color: '#f59e0b' },
+        { label: 'C · 按需路由 + 技能', val: 35.7, text: '35.7% (5/14)', color: '#10b981' },
+        { label: 'C@off · 检索关闭', val: 35.7, text: '35.7% (5/14)', color: '#818cf8' },
+      ]
+    },
+    steps: {
+      max: 90,
+      rows: [
+        { label: 'A · 裸模型基线', val: 42.6, text: '42.6 步 (基准)', color: '#38bdf8' },
+        { label: 'B · 全量技能注入', val: 80.5, text: '80.5 步 (+88.8%)', color: '#f59e0b' },
+        { label: 'C · 按需路由 + 技能', val: 80.0, text: '80.0 步 (+87.6%)', color: '#f43f5e' },
+        { label: 'C@off · 检索关闭', val: 72.7, text: '72.7 步 (比C少9.1%)', color: '#818cf8' },
+      ]
+    },
+    tokens: {
+      max: 200,
+      rows: [
+        { label: 'A · 裸模型基线', val: 91.9, text: '91.9 万 (基准)', color: '#38bdf8' },
+        { label: 'B · 全量技能注入', val: 182.9, text: '182.9 万 (+99.0%)', color: '#f59e0b' },
+        { label: 'C · 按需路由 + 技能', val: 183.2, text: '183.2 万 (+99.4%)', color: '#f43f5e' },
+        { label: 'C@off · 检索关闭', val: 114.8, text: '114.8 万 (比C省37.3%)', color: '#10b981' },
+      ]
+    }
+  };
+
+  function renderChart(key) {
+    const wrap = document.getElementById('barChart');
+    const cfg = chartData[key];
+    wrap.innerHTML = cfg.rows.map(r => `
+      <div class="bar-row">
+        <div class="bar-label">${r.label}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${(r.val / cfg.max * 100).toFixed(1)}%;background:${r.color};"></div>
+        </div>
+        <div class="bar-val">${r.text}</div>
+      </div>
+    `).join('');
+  }
+
+  document.querySelectorAll('.tab-bar .btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab-bar .btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderChart(btn.dataset.metric);
+    };
+  });
+  renderChart('q3');
+</script>
+</body>
+</html>
