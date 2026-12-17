@@ -783,6 +783,10 @@ def self_test() -> int:
             print("[self-test] FAIL: source latency 非真实来源"); return 1
     print("[self-test] PASS: SHA 完整性 + source tokens/latency 真实来源")
 
+    skill = (DEFAULT_SKILLS / "probation" / "skill_001_monthly_close_recon.md").read_text(encoding="utf-8")
+    if "反例秒判" not in skill or "claim.json" not in skill:
+        print("[self-test] FAIL: 技能包缺反例秒判/claim 协议"); return 1
+    print("[self-test] PASS: skills_s5 反例秒判 + claim.json 收口协议")
     print("[self-test] PASS: 四臂注入/工具白名单/硬参数/合法失败 resume/boundary 复合键")
     return 0
 
