@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：3560
+# 文件总数：3564
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -2963,6 +2963,10 @@ ef1fbd00838b1ce469d16329e1829effb1aa6c675642f8f178bbadd90cec0b9b  755  10223  A2
 02b0c05318b8e2768e2e7fd01584e97f8fc14e3f3b454eeb06121566eb2c3d7b  755  1712  A2A-VEC/scripts/compute_five_hashes.py
 e9c98b1d17ff5afefc24b2041c641f2fdc5092d53c3efc0cac5ed4e0e1200ac3  755  19746  A2A-VEC/scripts/run_s4_golden_v22.py
 6d539f2722ac5c0119d8a54d97a4495997d64c4bafc3a4d057acb18d651abe38  755  42997  A2A-VEC/scripts/run_s4_spacebunny.py
+ffc83e0314a1322834795c21efa23baf5e351675786a4688bc32b42aa7cdb90b  755  52597  A2A-VEC/scripts/run_s5_spacebunny.py
+cf44b5a025ba2e236048916b0d1521501a3446c1363b70977f324be933362cca  644  1397  A2A-VEC/skills_s5/probation/skill_001_monthly_close_recon.md
+a3f80c784087fe085b6856db9f3b3ee788784c175d8e01710ea5c7d7cdce0664  644  195  A2A-VEC/skills_s5/registry.md
+b6d7d23b1be34836afd14b8c7a2b6872284946739aff262033e60052ec922f2f  644  272  A2A-VEC/skills_s5/routing.md
 9ad49ae430f1a509a506d4fdc7aac2312e4f01c9fb68f0de0d235bf1409589b2  644  536  A2A-VEC/v1.0.2签认包_SHA256SUMS.txt
 051bb80d094cc7b89f89c36556806dd0950bb3d8839df48e8fce290e5c0dfa9e  644  5804  A2A-VEC/v1.0.2补丁讨论稿.md
 bf2fe704ca122be019d7cbac7d9a3fb983d380d993cbbcde17cea8cd927482c9  644  6217  A2A-VEC/v1.0.2逐条签认台账_20261203.md
