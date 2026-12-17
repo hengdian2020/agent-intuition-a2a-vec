@@ -1,0 +1,37 @@
+--- a/record_run.py
++++ b/record_run.py
+@@ -275,7 +275,7 @@
+ 
+ 
+ def run_checker(input_dir, report_dir, checker=None, claim_path=None,
+-                expect="rc0", case_id=None):
++                expect="rc0", case_id=None, fixtures_root=None):
+     """跑验收器，返回 (进程码, 判定码或 None, 报告 dict 或 None)。
+ 
+     check_recon.py：沿用 cwd=report_dir + 固定 ./recon_report.json（行为字节不变）。
+@@ -292,6 +292,8 @@
+         cmd += ["--claim", str(claim),
+                 "--case-id", str(case_id or ""),
+                 "--json-out", str(report_path)]
++        if fixtures_root is not None:
++            cmd += ["--fixtures-root", str(fixtures_root)]
+     proc = subprocess.run(
+         cmd, cwd=str(report_dir), capture_output=True, text=True,
+     )
+@@ -357,6 +359,8 @@
+                          "缺省 check_recon.py）")
+     ap.add_argument("--claim-name", dest="claim_name", default="claim.json",
+                     help="Agent 交付文件名（相对报告目录；缺省 claim.json）")
++    ap.add_argument("--fixtures-root", dest="fixtures_root", default=None,
++                    help="v2.2 fixtures 根；仅 check_claim.py 透传，缺省不传（向后兼容）")
+     ap.add_argument("--expect", default="rc0", choices=("rc0", "rc1"),
+                     help="预期判定（缺省 rc0）")
+     ap.add_argument("--log", default=None, help="台账路径（缺省 <repo>/logs/skill_events.jsonl）")
+@@ -416,6 +420,7 @@
+             claim_path=report_dir / args.claim_name,
+             expect=args.expect,
+             case_id=args.case_id,
++            fixtures_root=args.fixtures_root,
+         )
+         # 交付物 1：哨兵 claim 的唯一机读证据（只对 check_claim 生效，rc/schema 不变）
+         sentinel = ("" if checker_path.name != "check_claim.py"
