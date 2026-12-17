@@ -2290,7 +2290,7 @@ b43cb53648107f363f304850ca176ae24dcb437e511fb3d6012a0248aea42568  644  4468  A2A
 ef1fbd00838b1ce469d16329e1829effb1aa6c675642f8f178bbadd90cec0b9b  755  10223  A2A-VEC/scripts/build_eval_records.py
 02b0c05318b8e2768e2e7fd01584e97f8fc14e3f3b454eeb06121566eb2c3d7b  755  1712  A2A-VEC/scripts/compute_five_hashes.py
 e9c98b1d17ff5afefc24b2041c641f2fdc5092d53c3efc0cac5ed4e0e1200ac3  755  19746  A2A-VEC/scripts/run_s4_golden_v22.py
-bbe8ad905993e6bd1cb620aa23fde5e75e9239d9deb76db27f4e1d72c8be4284  755  33748  A2A-VEC/scripts/run_s4_spacebunny.py
+6d539f2722ac5c0119d8a54d97a4495997d64c4bafc3a4d057acb18d651abe38  755  42997  A2A-VEC/scripts/run_s4_spacebunny.py
 9ad49ae430f1a509a506d4fdc7aac2312e4f01c9fb68f0de0d235bf1409589b2  644  536  A2A-VEC/v1.0.2签认包_SHA256SUMS.txt
 051bb80d094cc7b89f89c36556806dd0950bb3d8839df48e8fce290e5c0dfa9e  644  5804  A2A-VEC/v1.0.2补丁讨论稿.md
 bf2fe704ca122be019d7cbac7d9a3fb983d380d993cbbcde17cea8cd927482c9  644  6217  A2A-VEC/v1.0.2逐条签认台账_20261203.md
