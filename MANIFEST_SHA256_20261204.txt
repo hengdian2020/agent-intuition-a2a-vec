@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：5424
+# 文件总数：5425
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -5309,6 +5309,7 @@ b8191323e38bafa536be62a584a36c90a754871582c01fc7b6c67585a8a487c2  644  3447  S4_
 1891f073b29b132c82ac644ffe16affc8d75d320936ede6e194b4cac025c5c97  644  5082  S4开工令_SpaceBunny条件修订与预注册重填_20261216.md
 62afba9afc4397ee804dc1b3db1b0c17d9e4b5e631d7610ca7416ee8b6c91c44  644  6681  S4开工令_何工签发_20261216.md
 0ee18eb3b8d50acf56ac20414fe8ca57bdc40799672cb7045186384128e3ac50  644  4597  S5-A_E1翻盘里程碑封板纪要_20261218.md
+9b38123bddb923364145b11e974196ff50dbbda7720fbede1b02357ad9e8303a  644  5776  S5-B_SpaceBunny_80槽_Qoder第三方独立盲审报告_20261218.md
 f8871e65224e90e7beb5b9916cbfbdfde16836fb736bedab4f98eccbda17580b  644  5640  S5-B_SpaceBunny_80槽_WorkBuddy独立复核报告_20261218.md
 094a7957c6d733b460aab211f2bd9756fbc327e60a2c119f0bbbe1ace0ca1e00  644  7366  S5_SpaceBunny_56槽_Qoder第三方独立盲审报告_20261217.md
 4195058393ee1c79093b18d4ca86b8c8ebe1384a1249b204a36db5b7e97f2ca2  644  6464  S5_SpaceBunny_56槽_WorkBuddy独立复核报告_20261217.md
