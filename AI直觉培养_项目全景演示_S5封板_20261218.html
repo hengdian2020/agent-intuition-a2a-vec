@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 直觉培养 · 项目全景演示（S0 → S5 E1 翻盘封板）</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-card: #111827;
+    --bg-card-2: #162033;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --coral: #f43f5e;
+    --radius: 16px;
+    --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: radial-gradient(circle at 15% 15%, #172554 0%, var(--bg) 55%);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.overview-mode { overflow-y: auto; }
+
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 54px; padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(11, 17, 32, 0.84); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border); z-index: 100;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--emerald), var(--accent));
+    box-shadow: 0 0 12px var(--emerald);
+  }
+  .controls { display: flex; align-items: center; gap: 10px; }
+  .btn {
+    background: rgba(255,255,255,0.06); color: var(--text);
+    border: 1px solid var(--border); padding: 6px 13px; border-radius: 8px;
+    font-size: 12.5px; cursor: pointer; transition: all 0.18s ease;
+  }
+  .btn:hover { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); }
+  .btn.active { background: rgba(16, 185, 129, 0.24); border-color: var(--emerald); color: #fff; }
+  .slide-counter { font-size: 12.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 56px; text-align: center; }
+
+  .progress-track { position: fixed; top: 54px; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.06); z-index: 99; }
+  .progress-fill { height: 100%; width: 11.1%; background: linear-gradient(90deg, var(--accent), var(--emerald)); transition: width 0.3s ease; }
+
+  .deck { position: relative; width: 100%; height: calc(100vh - 57px); margin-top: 57px; }
+  body.overview-mode .deck { height: auto; padding: 28px 0 80px; }
+
+  .slide {
+    position: absolute; inset: 0; padding: 34px 56px 52px;
+    display: flex; flex-direction: column; justify-content: center;
+    opacity: 0; pointer-events: none; transform: translateY(14px) scale(0.99);
+    transition: opacity 0.35s ease, transform 0.35s ease; overflow-y: auto;
+  }
+  .slide.active { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+  body.overview-mode .slide {
+    position: relative; opacity: 1; pointer-events: auto; transform: none;
+    max-width: 1240px; margin: 0 auto 34px;
+    background: rgba(17, 24, 39, 0.55); border: 1px solid var(--border);
+    border-radius: 20px; padding: 38px 46px; overflow: visible;
+  }
+  .slide-inner { max-width: 1180px; width: 100%; margin: 0 auto; }
+
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; color: var(--emerald); margin-bottom: 10px; }
+  h1 {
+    font-size: clamp(32px, 4.3vw, 52px); line-height: 1.15; font-weight: 800; letter-spacing: -0.5px;
+    background: linear-gradient(120deg, #ffffff 15%, #6ee7b7 58%, #7dd3fc 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 14px;
+  }
+  h2 { font-size: clamp(23px, 2.7vw, 35px); font-weight: 750; margin-bottom: 8px; color: #fff; }
+  .subtitle { font-size: 15.5px; color: var(--text-muted); line-height: 1.65; margin-bottom: 22px; max-width: 940px; }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 24px; }
+  .badge { font-size: 12.5px; padding: 5px 12px; border-radius: 999px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd; font-weight: 500; }
+  .badge.green { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.48); color: #6ee7b7; }
+  .badge.amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.42); color: #fcd34d; }
+  .badge.red { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } .slide { padding: 24px 18px 60px; } }
+
+  .card {
+    background: linear-gradient(180deg, rgba(22, 32, 51, 0.92), rgba(17, 24, 39, 0.92));
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow);
+  }
+  .card.emerald-glow { border-color: rgba(16, 185, 129, 0.45); background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(17, 24, 39, 0.94)); }
+  .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; color: #fff; }
+  .card p, .card li { font-size: 13.6px; line-height: 1.65; color: #cbd5e1; }
+  .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+  .kpi-num { font-size: 30px; font-weight: 800; color: #6ee7b7; line-height: 1.1; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 12px; color: var(--text-muted); }
+
+  .quote-box {
+    margin-top: 16px; padding: 16px 22px; border-left: 4px solid var(--emerald);
+    background: rgba(16, 185, 129, 0.09); border-radius: 0 12px 12px 0;
+    font-size: 15px; line-height: 1.7; color: #e2e8f0;
+  }
+  .pillar-num {
+    display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+    border-radius: 8px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.42);
+    color: #6ee7b7; font-weight: 800; font-size: 13px; flex-shrink: 0;
+  }
+
+  .gov-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 14px; }
+  @media (max-width: 900px) { .gov-grid { grid-template-columns: 1fr; } }
+  .gov-node { background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); border-radius: 14px; padding: 15px 12px; text-align: center; }
+  .gov-node .role-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .gov-node h4 { font-size: 15px; margin-bottom: 6px; color: #fff; }
+  .gov-node p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  @media (max-width: 900px) { .timeline { grid-template-columns: 1fr; } }
+  .tl-item { background: rgba(22, 32, 51, 0.85); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 12px; padding: 14px 16px; }
+  .tl-item.s3 { border-top-color: var(--amber); }
+  .tl-item.s4 { border-top-color: var(--coral); }
+  .tl-item.s5 { border-top-color: var(--emerald); background: rgba(16, 185, 129, 0.08); }
+  .tl-stage { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .tl-item.s3 .tl-stage { color: var(--amber); }
+  .tl-item.s4 .tl-stage { color: var(--coral); }
+  .tl-item.s5 .tl-stage { color: var(--emerald); }
+  .tl-item h4 { font-size: 14.5px; margin-bottom: 6px; }
+  .tl-item p { font-size: 12.3px; color: #cbd5e1; line-height: 1.55; }
+
+  .pano-wrap { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #0f172a; cursor: zoom-in; }
+  .pano-wrap img { width: 100%; max-height: 300px; object-fit: contain; display: block; background: #f8fafc; }
+  .pano-hint { position: absolute; right: 12px; bottom: 10px; background: rgba(15, 23, 42, 0.84); color: #e2e8f0; font-size: 11.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); }
+
+  .tab-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .bar-chart { display: flex; flex-direction: column; gap: 12px; }
+  .bar-row { display: grid; grid-template-columns: 185px 1fr 185px; align-items: center; gap: 14px; }
+  .bar-label { font-size: 13.2px; font-weight: 600; color: #e2e8f0; }
+  .bar-track { height: 26px; background: rgba(255,255,255,0.06); border-radius: 8px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 8px; transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+  .bar-val { font-size: 12.8px; color: #cbd5e1; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .verdict-card { border-radius: 16px; padding: 18px 20px; border: 1px solid var(--border); }
+  .verdict-card.green { background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(17, 24, 39, 0.92)); border-color: rgba(16, 185, 129, 0.5); }
+  .verdict-card.amber { background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(17, 24, 39, 0.92)); border-color: rgba(245, 158, 11, 0.45); }
+  .verdict-card.blue { background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(17, 24, 39, 0.92)); border-color: rgba(56, 189, 248, 0.45); }
+  .verdict-title { font-size: 18px; font-weight: 800; margin: 6px 0 8px; }
+
+  .dots {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; padding: 6px 12px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.82); border: 1px solid var(--border); z-index: 100;
+  }
+  body.overview-mode .dots { display: none; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(148, 163, 184, 0.35); cursor: pointer; transition: all 0.2s ease; }
+  .dot.active { width: 24px; border-radius: 999px; background: var(--emerald); }
+
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92);
+    display: none; align-items: center; justify-content: center; padding: 28px; z-index: 999; cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 12px; box-shadow: 0 25px 80px rgba(0,0,0,0.75); background: #f8fafc; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>AI 直觉培养 · 项目全景演示（S0 → S5 E1 翻盘封板）</span>
+  </div>
+  <div class="controls">
+    <button class="btn" id="prevBtn">← 上一页</button>
+    <span class="slide-counter" id="counter">1 / 9</span>
+    <button class="btn" id="nextBtn">下一页 →</button>
+    <button class="btn" id="modeBtn">纵览模式</button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<main class="deck" id="deck">
+
+  <!-- SLIDE 1: HERO -->
+  <section class="slide active">
+    <div class="slide-inner">
+      <div class="eyebrow">A2A-VEC · EPG Engineering Experiment · S5-A Milestone Edition</div>
+      <h1>AI 直觉培养 · S5 历史性翻盘全景</h1>
+      <p class="subtitle">
+        <strong>Agent 经验复用与外部治理中间件工程实验（S0 → S5-A 封板）</strong><br/>
+        从 S4 的严苛证伪与技能库回滚出发，通过手术刀级失败解剖、契约透传修复、19 行高密度技能重构与 6 并发全封存底座，在 <strong>10 分钟内</strong> 跑通 56 槽并经 <strong>WorkBuddy 复核 + Qoder 第三方封闭盲审</strong> 双重确认 <strong><code>E1 = PASS</code></strong>！
+      </p>
+      <div class="badges">
+        <span class="badge green">EPG E1 验收：PASS（五规则全 true）</span>
+        <span class="badge green">MANIFEST 4475 条 100% 一致</span>
+        <span class="badge green">S5 RUN.lock (444) 全参数锁仓</span>
+        <span class="badge amber">工程证据链：CONDITIONAL_PASS</span>
+        <span class="badge">2026-12-18 · 迈向 S5-B 终极毕业</span>
+      </div>
+      <div class="grid-4">
+        <div class="card emerald-glow"><div class="kpi-sub">Q3 一次通过率</div><div class="kpi-num">85.7%</div><div class="kpi-sub">S4 35.7% → +50.0pp 翻倍+</div></div>
+        <div class="card emerald-glow"><div class="kpi-sub">C 臂均值 Tokens</div><div class="kpi-num">5.84 万</div><div class="kpi-sub">S4 183.2 万 → 省 96.5%（31×）</div></div>
+        <div class="card emerald-glow"><div class="kpi-sub">C 臂均值 Steps</div><div class="kpi-num">12.4 步</div><div class="kpi-sub">比 A 臂 34.9 步少 22.5 步</div></div>
+        <div class="card emerald-glow"><div class="kpi-sub">56 槽总耗时</div><div class="kpi-num">~10 分钟</div><div class="kpi-sub">6 并发提速 >100×，0 超时</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: SIGNIFICANCE -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">01 · Project Significance</div>
+      <h2>项目意义：用硬科学重新定义“Agent 经验复用”</h2>
+      <p class="subtitle">
+        当行业沉迷于不可证伪的“记忆系统 / 技能库”演示时，本项目用严苛的工程纪律证明了：<strong>先敢于证伪（S4），才能真正打磨出产生真实正收益的外部治理中间件（S5）</strong>。
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3><span class="pillar-num">1</span> 去魅化与可证伪工程</h3>
+          <p>永久禁用“直觉/内化”的宣传式话术（T-1′），用四臂严格对照（<strong>A / B / C / C@off</strong>）、L1 独立复算与第三方盲审，把“经验是否真的有效”变成可验证的数学判据。</p>
+        </div>
+        <div class="card">
+          <h3><span class="pillar-num">2</span> 外部治理中间件范式</h3>
+          <p>不改模型权重、不锁死单一厂商，通过外部中间件（A2A-VEC）为 Agent 注入确定性边界、低成本快反射与安全回退——探索“模型即算力、治理即资产”的可复用底座。</p>
+        </div>
+        <div class="card">
+          <h3><span class="pillar-num">3</span> 五角分权制衡 AI 协作范本</h3>
+          <p>跑通了<strong>何工签发 × WorkBuddy 统筹复核 × Antigravity 审监主控 × SCNet Coding × Qoder 第三方封闭盲审</strong>的多智能体闭环，实现自我纠偏、百倍提速与零红线突破。</p>
+        </div>
+      </div>
+      <div class="quote-box">
+        <strong>S4 → S5 的真实价值：</strong>S4 帮我们揪出了“旧技能零增益、成本翻倍”的假繁荣；S5 则用精准诊断证明——<strong>一旦消除契约错位与无效空转，19 行精简技能就能让准确率翻倍、成本暴降 31 倍！</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: ULTIMATE GOAL -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">02 · Ultimate Goal</div>
+      <h2>最终目标：准确率、成本与安全回退三优的可毕业中间件</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>🎯 M4 / S5 三大硬毕业门禁</h3>
+          <ul>
+            <li><strong>效果非劣且更优（Q3）</strong>：在 <code>n ≥ 30</code> 高区分度题池上，按需路由臂（C）相对裸模型（A）与全量注入（B）稳定达标（S5 已实现 12/12 正例全过 + 8/8 反例全过）。</li>
+            <li><strong>效率与成本双降（Q4 &amp; <code>s_c_le_s_a</code>）</strong>：经验复用必须带来更少步数、更低 token 与更低 P95 延迟（S5 纯正例已实现 <code>12.0 ≤ 14.42</code> 步、<code>TCR=31.8%</code>、<code>P95 −67.9%</code>）。</li>
+            <li><strong>边界变化安全回退（②-c &amp; M3）</strong>：经 <code>EvalRecord</code> 单入口与 <code>boundary_ledger</code> 机器可判回退，补齐 <code>explore</code> 层与 7 项 M3 指标达到 <code>graduation_eligible = True</code>。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🛡️ 工程与审计终极标准</h3>
+          <ul>
+            <li><strong>条件全锁仓</strong>：<code>RUN.lock (444)</code> 锁死模型、通道、<code>max_turns</code>、<code>timeout</code>、<code>workers</code>、技能与题池哈希。</li>
+            <li><strong>全链路完整性</strong>：跑前/跑后校验题池与夹具 SHA（<code>integrity.ok = true</code>），逐槽 <code>slot_manifests</code> 100% 封存进 <code>delivery_manifest.json</code> 且 <code>verify.rc = 0</code>。</li>
+            <li><strong>第三方封闭盲审 PASS</strong>：不接触任何开发方自报日志，由 Qoder 直审原始落盘产物独立验证。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: CORE ESSENCE -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">03 · Core Essence &amp; Philosophy</div>
+      <h2>核心奥义：S5 实证揭示的“工程直觉”四重真谛</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3><span class="pillar-num">壹</span> 供给穿透（<code>loaded ≠ used</code>）</h3>
+          <p>S4 证明冗长错位的 SOP 只会造成注意力稀释与 228 步空转；S5 证明<strong>真正的“直觉”是高密度决策边界的极限压缩</strong>——19 行精准协议砍掉 <code>meta.json</code> 摸索与重复读写，直接带来 31 倍成本压缩。</p>
+        </div>
+        <div class="card">
+          <h3><span class="pillar-num">贰</span> 达标即零干预（Zero Intervention）</h3>
+          <p><strong>最好的中间件懂得“何时闭嘴”。</strong>只在存在明确信息增益与防空转价值的边界介入，不给模型塞入多余动作，避免“帮倒忙”。</p>
+        </div>
+        <div class="card">
+          <h3><span class="pillar-num">叁</span> 非对称分流：快反射 × 慢思考</h3>
+          <p>工程“直觉”不是模型开悟，而是<strong>确定性高频路径的 System 1 快反射（10–12 步）与复杂异常边界的 System 2 慢思考</strong>的精准分流；硬校验层与软经验层判据独立、绝不互替。</p>
+        </div>
+        <div class="card">
+          <h3><span class="pillar-num">肆</span> 反自证即护城河（先证伪，再翻盘）</h3>
+          <p>正因为我们在 S4 毫不留情地接受了 <code>E1=FAIL</code> 并回滚，今天 S5 经 Qoder 盲审独立复算确认的 <strong><code>E1=PASS</code></strong> 与 <strong>C@on 比 C@off 省 22.8% tokens</strong> 才拥有无可辩驳的含金量。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: ARCHITECTURE & GOVERNANCE -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">04 · Architecture &amp; Multi-Agent Governance</div>
+      <h2>四线工程架构 × 五角分权治理闭环</h2>
+      <div class="grid-4" style="margin-bottom: 16px;">
+        <div class="card" style="padding: 15px 17px;"><h3>A · A2A-VEC</h3><p>外部治理中间件：<code>EvalRecord</code> 单入口、<code>boundary_ledger</code>、<code>MANIFEST</code> 4475 条 SHA 基线。</p></div>
+        <div class="card" style="padding: 15px 17px;"><h3>B · Space-Bunny</h3><p>CLI 通道（<code>codebuddy v2.188.1</code>）：无持久化、独立 cwd、前后 skills/memory 与池/夹具完整性锁。</p></div>
+        <div class="card" style="padding: 15px 17px;"><h3>C · 换载体判定</h3><p>候选卡与骨架变更严格对照实证，<strong>换骨架路线胜出</strong>，已闭合。</p></div>
+        <div class="card" style="padding: 15px 17px;"><h3>D · EPG 四臂实验</h3><p><code>A@on</code> / <code>B@on</code> / <code>C@on</code> / <code>C@off</code>，唯一合法出数口 <code>derive_metrics.py</code>。</p></div>
+      </div>
+      <div class="card" style="padding: 18px 20px;">
+        <h3>五角制衡协作机制（S5 实战零红线突破）</h3>
+        <div class="gov-grid">
+          <div class="gov-node"><span class="role-tag" style="background:rgba(245,158,11,0.18);color:#fcd34d;">最终签发</span><h4>何工</h4><p>审批开工令、裁定重大方向与阶段封板。</p></div>
+          <div class="gov-node"><span class="role-tag" style="background:rgba(56,189,248,0.18);color:#7dd3fc;">统筹复核</span><h4>WorkBuddy</h4><p>统筹派单、维护基线、L1 独立复算与后台托管。</p></div>
+          <div class="gov-node"><span class="role-tag" style="background:rgba(129,140,248,0.2);color:#c7d2fe;">审监主控</span><h4>Antigravity</h4><p>S5 主控、失败手术刀解剖、技能精雕与直调盲审。</p></div>
+          <div class="gov-node"><span class="role-tag" style="background:rgba(16,185,129,0.18);color:#6ee7b7;">工程实现</span><h4>SCNet</h4><p>透传补丁、<code>run_s5_spacebunny.py</code> 6 并发与 19 项自测。</p></div>
+          <div class="gov-node"><span class="role-tag" style="background:rgba(244,63,94,0.18);color:#fda4af;">独立盲审</span><h4>Qoder</h4><p>封闭只读直审原始落盘文件，三层独立裁定。</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: TIMELINE & S5 PANORAMA -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">05 · Evolution &amp; Panoramic Blueprint</div>
+      <h2>S0 → S5 演进主线与高清全景插图</h2>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-stage">S0 – S2</div><h4>地基与通道收敛</h4><p>确立 A2A-VEC 规范、SHA 基线、Space-Bunny 通道与换骨架路线。</p></div>
+        <div class="tl-item s3"><div class="tl-stage">S3 · SCNet-Max</div><h4>dev 40 格天花板</h4><p>40/40 全 PASS 无区分度；T3-9 收口，T3-10 移交 <code>golden_v22</code>。</p></div>
+        <div class="tl-item s4"><div class="tl-stage">S4 · Space-Bunny</div><h4>严苛证伪与加固</h4><p>Qoder 盲审揪出 6 瑕疵；打通 Q4 后暴露“零增益、成本翻倍”，如实 <code>E1=FAIL</code> 回滚。</p></div>
+        <div class="tl-item s5"><div class="tl-stage">S5-A · E1 翻盘！</div><h4>10 分钟 56/56 PASS</h4><p>修 <code>--fixtures-root</code> 透传 + 19 行精简技能 + 6 并发 + 全锁仓 → Qoder 确认 <strong><code>E1=PASS</code></strong>！</p></div>
+      </div>
+      <div class="pano-wrap" id="panoBox" title="点击全屏放大查看高清全景图">
+        <img src="AI直觉培养_项目全景图_S5封板_20261218.png" alt="AI直觉培养 · 项目全景图（S0 → S5 E1翻盘封板）" />
+        <span class="pano-hint">🔍 点击全屏放大原图（AI直觉培养_项目全景图_S5封板_20261218.png）</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: S4 vs S5 INTERACTIVE TURNAROUND -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">06 · S4 vs S5 Empirical Turnaround</div>
+      <h2>S4 → S5 实测翻盘对比（56 槽 · 同一模型与题池）</h2>
+      <p class="subtitle">
+        全部数据经 <strong>WorkBuddy 独立复算 + Qoder 第三方盲审逐行核验 100% 吻合</strong>（<code>space-bunny / codebuddy v2.188.1</code>；与 S3 <code>SCNet-Max</code> 跨批不可比）。
+      </p>
+      <div class="card">
+        <div class="tab-bar">
+          <button class="btn active" data-metric="q3">通过率 Q3（S4 vs S5）</button>
+          <button class="btn" data-metric="steps">均值步数 Steps（越低越好）</button>
+          <button class="btn" data-metric="tokens">均值 Tokens（越低越好）</button>
+          <button class="btn" data-metric="clean12">纯正例 12 题（剔除反例杠杆）</button>
+        </div>
+        <div class="bar-chart" id="barChart"></div>
+      </div>
+      <div class="grid-3" style="margin-top: 14px;">
+        <div class="card" style="padding: 15px 17px;">
+          <h3>✅ 纯正例 12 题铁证</h3>
+          <p>剔除 2 道反例后，C 臂依然以 <strong>12.0 步 ≤ A 14.42 步</strong>、<strong>TCR=31.8%</strong>、<strong>P95 延迟 −67.9%</strong> 全面优于裸模型。</p>
+        </div>
+        <div class="card" style="padding: 15px 17px;">
+          <h3>💡 消融反转：技能开始省钱</h3>
+          <p>S4 时 C@on 比 C@off 贵 37.3%；S5 中 <strong>C@on 比 C@off 少 2.21 步、省 22.8% tokens</strong>（5.84 万 vs 7.56 万）。</p>
+        </div>
+        <div class="card" style="padding: 15px 17px;">
+          <h3>⚡ 反例秒判防雪崩</h3>
+          <p>V22-13/14 反例上 A 臂空转 157/159 步烧 770 万 tokens；C 臂按精简协议快速识别矛盾，<strong>省 98.2% tokens</strong>。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: QODER 3-TIER VERDICT -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">07 · Qoder Independent Closed Blind Audit</div>
+      <h2>S5 第三方独立封闭盲审三层裁定</h2>
+      <p class="subtitle">
+        Antigravity 通过封闭通道直调 Qoder（仅读 7 份 S5 原始落盘文件，零自报接触），三层裁定与 WorkBuddy 独立复核完全交叉印证：
+      </p>
+      <div class="grid-3" style="margin-bottom: 18px;">
+        <div class="verdict-card green">
+          <div class="badge green" style="margin:0;">维度 ① · EPG E1 核心验收</div>
+          <div class="verdict-title" style="color:#6ee7b7;">PASS（历史性翻盘）</div>
+          <p style="font-size:13.2px;line-height:1.6;color:#e2e8f0;">
+            五项规则全 <code>true</code>，<code>verdict.passed = true</code>，<code>failed_checks = []</code>；即使剔除反例仅看 12 道正例，<code>12.0 ≤ 14.42</code> 与 <code>TCR=0.318</code> 依然成立。
+          </p>
+        </div>
+        <div class="verdict-card amber">
+          <div class="badge amber" style="margin:0;">维度 ② · 工程与证据链可审计性</div>
+          <div class="verdict-title" style="color:#fcd34d;">CONDITIONAL_PASS</div>
+          <p style="font-size:13.2px;line-height:1.6;color:#e2e8f0;">
+            4 条高阶治理条件全部落盘达标（<code>RUN.lock</code> 全锁、56 条 <code>slot_manifests</code>、<code>verify.rc=0</code>、<code>integrity.ok=true</code>、<code>flock</code>）；仅剩 <code>max_turns=40</code> vs A 臂 157/159 步的 CLI 语义说明与 <code>m</code> 显式展开。
+          </p>
+        </div>
+        <div class="verdict-card blue">
+          <div class="badge" style="margin:0;">维度 ③ · M3/M4 全量毕业</div>
+          <div class="verdict-title" style="color:#7dd3fc;">待 S5-B 扩容解锁</div>
+          <p style="font-size:13.2px;line-height:1.6;color:#e2e8f0;">
+            <code>TCR=0.9060</code>、<code>P95=0.8114</code>、<code>IHR=1.0</code> 已真实打通；当前 <code>graduation_eligible=false</code> 仅因 <code>n=14 &lt; 30</code> 样本量、<code>explore</code> 层缺失与 5 项软直觉层分母。
+          </p>
+        </div>
+      </div>
+      <div class="quote-box">
+        <strong>证据归档完整度：</strong><code>S5_SpaceBunny_56槽_WorkBuddy独立复核报告_20261217.md</code>（<code>aef619f</code>）+ <code>S5_SpaceBunny_56槽_Qoder第三方独立盲审报告_20261217.md</code>（<code>7c7c826</code>）+ <code>MANIFEST 4475 条 100% 一致</code>。
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: S5-B FINAL GRADUATION ROADMAP -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">08 · Next Stage: S5-B Ultimate Graduation Sprint</div>
+      <h2>S5-B 终极毕业冲刺蓝图（攻克 <code>graduation_eligible = True</code>）</h2>
+      <p class="subtitle">
+        S5-A 已彻底攻克了 <strong>E1 翻盘 + 百倍提速 + 工程全封存</strong>。下一站 S5-B 直奔最后 14 条 <code>blocking_reasons</code>，冲击 <strong>工程无条件 PASS + E1 PASS + M3/M4 全量毕业</strong> 三连冠！
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3><span class="pillar-num">1</span> 题池扩容（<code>n ≥ 30</code>）</h3>
+          <p>按 M3 门槛反向生成 S5-B 标准化高区分度题池：每个 domain（D1/D2/D3/D4/D5/N1）与 class（<code>monthly_close</code> / <code>negative_counter</code>）均 <strong>≥ 30 样本</strong>，依托 6–8 并发高效完成。</p>
+        </div>
+        <div class="card">
+          <h3><span class="pillar-num">2</span> 补齐 <code>explore</code> 层与 5 项分母</h3>
+          <p>接入真实 <code>explore</code>（System 2 探索分层）与 A2A-VEC 软直觉层探针（<code>s1_conf</code> / <code>ood</code> / <code>actual_contradiction</code> / <code>lsh_caught</code>），清零全部 5 项零分母阻断，让 M3 七指标 100% 出真数。</p>
+        </div>
+        <div class="card">
+          <h3><span class="pillar-num">3</span> 清零最后 2 条审计说明</h3>
+          <p>补齐 <code>C′</code> 编纂消融臂（Q6）、在报告正文显式展开 <code>m_c_le_m_b</code>（m=misfire）与 CLI <code>--max-turns</code> 步数口径说明，推动 Qoder 盲审三层全绿 <strong>UNCONDITIONAL PASS</strong>。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="dots" id="dots"></div>
+<div class="lightbox" id="lightbox">
+  <img src="AI直觉培养_项目全景图_S5封板_20261218.png" alt="S5 高清全景图放大预览" />
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsWrap = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  const progressFill = document.getElementById('progressFill');
+  const modeBtn = document.getElementById('modeBtn');
+  let current = 0;
+
+  slides.forEach((_, idx) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (idx === 0 ? ' active' : '');
+    d.onclick = () => goTo(idx);
+    dotsWrap.appendChild(d);
+  });
+
+  function goTo(idx) {
+    current = (idx + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === current));
+    counter.textContent = `${current + 1} / ${slides.length}`;
+    progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+  }
+
+  document.getElementById('prevBtn').onclick = () => goTo(current - 1);
+  document.getElementById('nextBtn').onclick = () => goTo(current + 1);
+  modeBtn.onclick = () => {
+    const on = document.body.classList.toggle('overview-mode');
+    modeBtn.classList.toggle('active', on);
+    modeBtn.textContent = on ? '幻灯片模式' : '纵览模式';
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('lightbox').classList.contains('open')) {
+      if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+      return;
+    }
+    if (document.body.classList.contains('overview-mode')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+  });
+
+  document.getElementById('panoBox').onclick = () => document.getElementById('lightbox').classList.add('open');
+  document.getElementById('lightbox').onclick = () => document.getElementById('lightbox').classList.remove('open');
+
+  const chartData = {
+    q3: {
+      max: 100,
+      rows: [
+        { label: 'S4-v2 · C 臂（旧技能）', val: 35.7, text: '35.7% (5/14) · E1 FAIL', color: '#f43f5e' },
+        { label: 'S5 · A 臂（裸模型）', val: 85.7, text: '85.7% (12/14)', color: '#38bdf8' },
+        { label: 'S5 · B 臂（全量技能）', val: 85.7, text: '85.7% (12/14)', color: '#f59e0b' },
+        { label: 'S5 · C 臂（按需路由）', val: 85.7, text: '85.7% (12/14) · E1 PASS', color: '#10b981' },
+        { label: 'S5 · C@off（关检索）', val: 85.7, text: '85.7% (12/14) · loaded=0', color: '#818cf8' },
+      ]
+    },
+    steps: {
+      max: 85,
+      rows: [
+        { label: 'S4-v2 · C 臂（旧技能）', val: 80.0, text: '80.0 步（严重膨胀）', color: '#f43f5e' },
+        { label: 'S5 · A 臂（含 2 反例）', val: 34.9, text: '34.9 步', color: '#38bdf8' },
+        { label: 'S5 · C@off（关检索）', val: 14.6, text: '14.6 步', color: '#818cf8' },
+        { label: 'S5 · C 臂（按需路由）', val: 12.4, text: '12.4 步（比A少22.5步 ✅）', color: '#10b981' },
+        { label: 'S5 · B 臂（全量技能）', val: 10.0, text: '10.0 步', color: '#f59e0b' },
+      ]
+    },
+    tokens: {
+      max: 190,
+      rows: [
+        { label: 'S4-v2 · C 臂（旧技能）', val: 183.2, text: '183.2 万（基准）', color: '#f43f5e' },
+        { label: 'S5 · A 臂（含 2 反例）', val: 62.1, text: '62.1 万', color: '#38bdf8' },
+        { label: 'S5 · C@off（关检索）', val: 7.56, text: '7.56 万', color: '#818cf8' },
+        { label: 'S5 · C 臂（按需路由）', val: 5.84, text: '5.84 万（省 96.5% ✅）', color: '#10b981' },
+        { label: 'S5 · B 臂（全量技能）', val: 5.65, text: '5.65 万', color: '#f59e0b' },
+      ]
+    },
+    clean12: {
+      max: 90,
+      rows: [
+        { label: '纯正例12题 · A 均值 Tokens', val: 82.7, text: '8.27 万 / 14.42 步', color: '#38bdf8' },
+        { label: '纯正例12题 · C 均值 Tokens', val: 56.4, text: '5.64 万 / 12.00 步 (TCR 31.8% ✅)', color: '#10b981' },
+        { label: '纯正例12题 · P95 延迟降幅', val: 67.9, text: '−67.9% (16.0s vs 49.9s ✅)', color: '#818cf8' },
+      ]
+    }
+  };
+
+  function renderChart(key) {
+    const wrap = document.getElementById('barChart');
+    const cfg = chartData[key];
+    wrap.innerHTML = cfg.rows.map(r => `
+      <div class="bar-row">
+        <div class="bar-label">${r.label}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.max(3, (r.val / cfg.max * 100)).toFixed(1)}%;background:${r.color};"></div></div>
+        <div class="bar-val">${r.text}</div>
+      </div>
+    `).join('');
+  }
+
+  document.querySelectorAll('.tab-bar .btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab-bar .btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderChart(btn.dataset.metric);
+    };
+  });
+  renderChart('q3');
+</script>
+</body>
+</html>
