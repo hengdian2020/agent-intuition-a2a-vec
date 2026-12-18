@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI直觉培养（A2A-VEC + EPG）· S0–S6 全景演示（S6 有条件毕业封板）</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #111a2e;
+    --panel-2: #16233d;
+    --border: #243454;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent: #38bdf8;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+    background: radial-gradient(circle at top right, #162544, var(--bg) 60%);
+    color: var(--text);
+    line-height: 1.65;
+    padding: 32px 20px 80px;
+  }
+  .container { max-width: 1180px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #132240, #0f192d);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 32px 36px;
+    margin-bottom: 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .badge {
+    font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: rgba(56,189,248,.1); color: var(--accent);
+  }
+  .badge.green { background: rgba(16,185,129,.12); color: #34d399; border-color: rgba(16,185,129,.35); }
+  .badge.amber { background: rgba(245,158,11,.12); color: #fbbf24; border-color: rgba(245,158,11,.35); }
+  h1 { font-size: 30px; letter-spacing: .3px; margin-bottom: 10px; }
+  .subtitle { color: var(--muted); font-size: 15px; }
+  .nav {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px;
+  }
+  .nav button {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    padding: 10px 18px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600;
+    transition: all .18s;
+  }
+  .nav button.active, .nav button:hover {
+    background: var(--panel-2); color: var(--text); border-color: var(--accent);
+  }
+  .section { display: none; animation: fade .22s ease; }
+  .section.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .grid { display: grid; gap: 16px; }
+  .grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 22px;
+  }
+  .card h3 { font-size: 16px; margin-bottom: 10px; color: #f8fafc; }
+  .kpi { font-size: 28px; font-weight: 800; color: var(--accent); margin: 4px 0; }
+  .kpi.green { color: #34d399; }
+  .kpi.amber { color: #fbbf24; }
+  .muted { color: var(--muted); font-size: 13px; }
+  table {
+    width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px;
+  }
+  th, td {
+    padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; background: rgba(255,255,255,.02); }
+  tr:hover td { background: rgba(56,189,248,.04); }
+  .pos { color: #34d399; font-weight: 700; }
+  .neg { color: #fbbf24; font-weight: 700; }
+  .timeline { display: grid; gap: 12px; }
+  .step {
+    display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: start;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+  }
+  .step-tag {
+    font-weight: 800; font-size: 14px; color: var(--accent);
+    background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.3);
+    border-radius: 8px; padding: 6px 10px; text-align: center;
+  }
+  .step-tag.green { color: #34d399; background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.35); }
+  .bar-row { margin: 10px 0; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .bar-track { height: 10px; background: #1e2d4a; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #10b981); }
+  .img-wrap {
+    background: #0d1629; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 16px;
+  }
+  .img-wrap img { width: 100%; border-radius: 10px; display: block; }
+  .callout {
+    border-left: 4px solid var(--amber); background: rgba(245,158,11,.08);
+    padding: 14px 18px; border-radius: 8px; margin-top: 14px; font-size: 13.5px;
+  }
+  .callout.green { border-color: var(--green); background: rgba(16,185,129,.08); }
+  ul { padding-left: 18px; }
+  li { margin: 6px 0; }
+  footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge-row">
+      <span class="badge green">S6 最终盲审裁决：CONDITIONAL_GRADUATED</span>
+      <span class="badge">600/600 物理沙箱全隔离</span>
+      <span class="badge">120 唯一独立样本（每域 30）</span>
+      <span class="badge amber">S7 架构演进清单已锁定</span>
+    </div>
+    <h1>AI直觉培养（A2A-VEC + EPG）· S0–S6 全景演进演示</h1>
+    <p class="subtitle">从单域经验复用，到跨四域 600 槽确认性验证与第三方独立封闭盲审治理闭环（2026-12-18 正式封板）</p>
+  </header>
+
+  <div class="nav">
+    <button class="active" onclick="showTab('overview', this)">1. 项目奥义与核心成果</button>
+    <button onclick="showTab('timeline', this)">2. S0 → S6 演进时间线</button>
+    <button onclick="showTab('s6b', this)">3. S6-B 600 槽四域实测</button>
+    <button onclick="showTab('governance', this)">4. 四智能体治理与物理沙箱</button>
+    <button onclick="showTab('caveats', this)">5. Qoder 5 项保留条件与 S7</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div id="overview" class="section active">
+    <div class="grid grid-4" style="margin-bottom:18px;">
+      <div class="card">
+        <div class="muted">S6-B 全局通过率（C 臂五臂第一）</div>
+        <div class="kpi green">89.17%</div>
+        <div class="muted">107/120（B 88.3% · A/C' 86.7% · C@off 85.8%）</div>
+      </div>
+      <div class="card">
+        <div class="muted">主口径 TCR（C 相对 B 全量注入）</div>
+        <div class="kpi green">+3.75%</div>
+        <div class="muted">C 相对裸模型 A 省 38.3%（−435.6 万 tokens）</div>
+      </div>
+      <div class="card">
+        <div class="muted">Q5 / Q6 消融节省（C vs C@off / C'）</div>
+        <div class="kpi">−33% / −41%</div>
+        <div class="muted">通过率分别 +3.33pp / +2.50pp，步数省 31–34%</div>
+      </div>
+      <div class="card">
+        <div class="muted">双层物理隔离与非脚手架 OOD</div>
+        <div class="kpi green">600/600</div>
+        <div class="muted">零越界 · 零泄漏 · OOD TP15/FP0/TN15/FN0</div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>项目终极意义：培养可验证的「外置 AI 直觉」</h3>
+        <p style="font-size:14px; color:#cbd5e1;">
+          大语言模型在复杂工程任务中每次从零试错（纯 System 2），既昂贵又脆弱；而把所有历史经验硬塞进上下文（B 臂全量注入）又会导致注意力稀释与成本膨胀。
+          <strong>AI直觉培养（A2A-VEC + EPG）</strong>的核心奥义，是构建一套<strong>外部治理中间件</strong>：把可复用经验沉淀为极简、可验证的技能卡片，在运行时按需一步直达路由（C 臂），让模型在“零污染、可审计、可消融”的铁律下获得类似人类专家的直觉加速。
+        </p>
+      </div>
+      <div class="card">
+        <h3>科研工程铁律：尺子先于结论，盲审高于自报</h3>
+        <p style="font-size:14px; color:#cbd5e1;">
+          S6 阶段最具价值的突破不仅在于四域数据翻盘，更在于<strong>四智能体独立制衡体系的实证跑通</strong>：当 S6-A 首版出现表观 <code>graduation_eligible=True</code> 时，Qoder 第三方封闭盲审独立揪出 6 项 P0 仪器缺陷并裁定 <code>FAIL/REJECTED</code>；项目组毫不护短，先走“路线 B 修尺子 + 内核沙箱”，再跑“S6-A-v3”与“S6-B 600 槽”，最终以 100% 诚实的 <code>CONDITIONAL_GRADUATED</code> 封板。
+        </p>
+      </div>
+    </div>
+
+    <div class="img-wrap">
+      <img src="./AI直觉培养_项目全景图_S6封板_20261218.png" alt="AI直觉培养 S0-S6 全景图" />
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="timeline" class="section">
+    <div class="timeline">
+      <div class="step">
+        <div class="step-tag">S0 – S3</div>
+        <div>
+          <h3>协议基建与单域基线成型</h3>
+          <p class="muted">建立 EPG 外部治理协议、A2A-VEC 评估仪器、确定性校验器与 <code>RUN.lock</code>（444 只读）封板纪律，确立 <code>MANIFEST_SHA256</code> 全仓双 commit 审计体系。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-tag">S4 (56 槽)</div>
+        <div>
+          <h3>Space-Bunny 首个端到端基线暴露瓶颈</h3>
+          <p class="muted">完成 56/56 槽端到端执行；Qoder 盲审裁定 <code>E1=FAIL</code>（Q3 仅 35.7%，C 臂 80 步 / 183 万 tokens），精准定位 <code>record_run.py</code> 未透传 <code>--fixtures-root</code> 与旧技能冗余探查两大根因。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-tag green">S5-A / S5-B</div>
+        <div>
+          <h3>外科极简技能翻盘（E1 PASS & M3 ELIGIBLE_PASS）</h3>
+          <p class="muted">S5-A（56 槽）Q3 翻倍至 85.7%，C 臂步数 80→12.4、tokens 降 96.5%；S5-B（80 槽）获 Qoder <code>E1=PASS / M3 ELIGIBLE_PASS</code>，验证单域技能复用闭环。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-tag">S6-A & 路线B</div>
+        <div>
+          <h3>跨领域首跑被盲审驳回 → 修尺子 + 内核级物理沙箱</h3>
+          <p class="muted">Qoder 独立推翻 S6-A 首版假阳性并暴露运行时越界；项目组彻底清零 P0-1~P0-5，建成 <code>/tmp/s6_iso_</code> + macOS <code>sandbox-exec</code> + <code>OUT_OF_CWD_ESCAPE</code> + 超界硬拦截，获 Qoder 复审 <code>PASS / APPROVE_ROUTE_A</code>。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-tag green">S6-A-v3 (200槽)</div>
+        <div>
+          <h3>一步直达路由优化实现四域全正翻盘</h3>
+          <p class="muted">200/200 零越界、零 <code>expected</code> 泄漏；四域 <code>TCR(C vs B)</code> 全正（全局 <strong>+17.96%</strong>），<code>C − A</code> 省 <strong>40.4%</strong> tokens，<code>P95</code> 降 <strong>60.38%</strong>，获 Gemini「AI直觉」批复解锁 S6-B。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-tag green">S6-B (600槽)</div>
+        <div>
+          <h3>120 唯一独立样本确认性毕业（CONDITIONAL_GRADUATED）</h3>
+          <p class="muted">四域 × 30 独立题 = 600 槽，零样本量阻塞、600/600 全隔离零泄漏、C 臂通过率 89.17% 居五臂第一、非脚手架 OOD 15/15 全命中；获 Qoder <code>CONDITIONAL_GRADUATED</code> 并经 Gemini「AI直觉」批准正式封板。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div id="s6b" class="section">
+    <div class="card" style="margin-bottom:18px;">
+      <h3>S6-B（600 槽 · 120 唯一独立样本）四域 × 五臂完整实测</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>领域（各 30 独立题）</th>
+            <th>通过数 A/B/C/C@off/C'</th>
+            <th>A tokens</th>
+            <th>B tokens</th>
+            <th>C tokens</th>
+            <th>C@off tokens</th>
+            <th>C' tokens</th>
+            <th>TCR (C/B)</th>
+            <th>C − A</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>monthly_close_recon（锚点）</td>
+            <td>30/30/30/30/30</td>
+            <td>2,894,778</td><td>1,791,850</td><td><strong>1,697,149</strong></td><td>2,860,808</td><td>2,293,483</td>
+            <td class="pos">+5.29%</td><td class="pos">−1,197,629</td>
+          </tr>
+          <tr>
+            <td>code_repair（30 类算法 bug）</td>
+            <td>30/30/30/30/29</td>
+            <td>1,614,549</td><td>2,352,954</td><td>2,353,665</td><td>1,634,494</td><td>2,168,608</td>
+            <td class="neg">−0.03%</td><td class="neg">+739,116</td>
+          </tr>
+          <tr>
+            <td>config_audit（盲留出）</td>
+            <td>14/16/<strong>17</strong>/13/15</td>
+            <td>3,055,709</td><td>1,484,847</td><td><strong>1,534,291</strong></td><td>3,032,818</td><td>3,606,509</td>
+            <td class="neg">−3.33%</td><td class="pos">−1,521,418</td>
+          </tr>
+          <tr>
+            <td>cross_domain_ood（非脚手架）</td>
+            <td>30/30/30/30/30</td>
+            <td>3,803,780</td><td>1,656,602</td><td><strong>1,427,645</strong></td><td>2,938,381</td><td>3,752,623</td>
+            <td class="pos">+13.82%</td><td class="pos">−2,376,135</td>
+          </tr>
+          <tr style="font-weight:700; background:rgba(56,189,248,.07);">
+            <td>全局合计（120 独立 case）</td>
+            <td>104/106/<strong>107</strong>/103/104</td>
+            <td>11,368,816</td><td>7,286,253</td><td><strong>7,012,750</strong></td><td>10,466,501</td><td>11,821,223</td>
+            <td class="pos">+3.75%</td><td class="pos">−4,356,066</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>全局 Token 消耗直观对比（百万 tokens，越低越优）</h3>
+      <div class="bar-row"><div class="bar-label"><span>C（按需一步直达路由 · 89.2% 通过率第一）</span><span><strong>7.01 M</strong></span></div><div class="bar-track"><div class="bar-fill" style="width:59.3%"></div></div></div>
+      <div class="bar-row"><div class="bar-label"><span>B（全量技能注入 · 88.3%）</span><span>7.29 M</span></div><div class="bar-track"><div class="bar-fill" style="width:61.6%; background:#60a5fa;"></div></div></div>
+      <div class="bar-row"><div class="bar-label"><span>C@retrieval_off（检索关闭 · 85.8%）</span><span>10.47 M</span></div><div class="bar-track"><div class="bar-fill" style="width:88.5%; background:#f59e0b;"></div></div></div>
+      <div class="bar-row"><div class="bar-label"><span>A（裸模型基线 · 86.7%）</span><span>11.37 M</span></div><div class="bar-track"><div class="bar-fill" style="width:96.2%; background:#94a3b8;"></div></div></div>
+      <div class="bar-row"><div class="bar-label"><span>C'（中性逐字节等长占位 · 86.7%）</span><span>11.82 M</span></div><div class="bar-track"><div class="bar-fill" style="width:100%; background:#f43f5e;"></div></div></div>
+    </div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div id="governance" class="section">
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>五方协同与独立制衡架构</h3>
+        <ul>
+          <li><strong>用户（最终签发权）</strong>：设定战略边界、红线与审批模式。</li>
+          <li><strong>Gemini「AI直觉」（MCP 远程决策审批）</strong>：通过 Chrome DevTools MCP + <code>ge</code> CLI 接收结构化请示并返回可解析指令（<code>APPROVE/REVISE/REJECT</code>），全程审计入 <code>history.jsonl</code>。</li>
+          <li><strong>Antigravity（主控审监）</strong>：架构设计、L1 逐行代码审计、沙箱与门禁加固、直接调度 Qoder 盲审与进展控制。</li>
+          <li><strong>WorkBuddy / SCNet（统筹与编码执行）</strong>：工程落盘、单测验证与批量调度。</li>
+          <li><strong>Qoder（第三方独立封闭盲审官）</strong>：绝不接触自报/复核文档，仅只读原始产物与代码，拥有最高一票否决权。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>S6-B 四重物理与轨迹隔离防线（600/600 零越界）</h3>
+        <ul>
+          <li><strong>独立临时根</strong>：每槽在 <code>/private/tmp/s6_iso_&lt;uuid&gt;/</code> 独立运行，切断父目录路径。</li>
+          <li><strong>macOS <code>sandbox-exec</code> 内核禁读</strong>：内核层硬拦截对 <code>s6_fixtures</code>、<code>s6b_fixtures</code>、<code>eval/runs</code>、<code>skills_s6</code>、旧 <code>skills</code> 及所有兄弟 <code>/tmp/s6_iso_*</code> 的读写。</li>
+          <li><strong><code>OUT_OF_CWD_ESCAPE</code> 轨迹门禁</strong>：解析 <code>stdout.json</code> 全部工具调用，任何越出本槽路径或访问禁词直接 fail-closed 拒写。</li>
+          <li><strong>超界硬拦截 + 四树快照</strong>：对 <code>timed_out</code>、<code>elapsed &gt; 600s</code>、<code>num_turns &gt; 40</code> 或非 <code>int</code> 一律拒写；每槽前后比对四树哈希与前置 <code>_integrity_before.json</code>。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5 -->
+  <div id="caveats" class="section">
+    <div class="card">
+      <h3>Qoder 最终盲审 5 项保留条件（如实披露，列入 S7 清单）</h3>
+      <div class="callout green">
+        <strong>最终裁决：</strong>工程与隔离 <code>CONDITIONAL_PASS</code> ｜ EPG 600 槽确认档 <code>CONDITIONAL_PASS</code> ｜ S6 跨领域泛化里程碑 <strong><code>CONDITIONAL_GRADUATED</code>（有条件毕业）</strong>。
+      </div>
+      <div class="callout">
+        <ul>
+          <li><strong>① 基线悬空读对称性（S7 必清卫生）</strong>：B 臂 92/120 槽按全量注入的 <code>routing.md</code> 尝试读未落盘的 <code>skills/</code>；A/C@off/C' 因题面出现 <code>meta.json</code> 标题产生 190–244 次失败读，影响效率基线对称性。</li>
+          <li><strong>② <code>config_audit</code> schema 歧义（S7 必清卫生）</strong>：75 次失败全为 <code>rc=2</code>（70 例将 <code>violations</code> 写成对象数组而非 <code>string[]</code>），<code>rc=1</code> 为 0（C 臂语义实际 30/30）；需显式标注 <code>string[]</code> 并进一步提升四域难度。</li>
+          <li><strong>③ <code>skill_002</code> 无 Bash 文案冲突（S7 必清卫生）</strong>：<code>skill_002_code_repair.md</code> 仍含“跑隐藏单测”字样，与纯 <code>Read/Write/Edit</code> 工具集冲突，致 <code>code_repair</code> 出现 C 相对 C@off +44% 成本倒挂。</li>
+          <li><strong>④ 元数据与阈值标志同步（S7 必清卫生）</strong>：修复 <code>boundary_ledger.jsonl</code> 硬编码旧 <code>boundary_id</code>、脚本默认池路径、<code>S6BC-13/C</code> 多读 1 份技能口径及 <code>m3_s6.json</code> 的 <code>acceptance_thresholds_applied</code> 同步。</li>
+          <li><strong>⑤ 单轮 CLI 结构性缺失（S7 架构级议题）</strong>：<code>explore / ECE / ICR</code> 因单轮 CLI 无两阶段 S1/S2 与校准置信度/LSH 仪器而诚实标 <code>null</code>（零样本量阻塞）；S7 须明确决策走<strong>正式架构豁免</strong>或<strong>升级多阶段仪器化架构</strong>。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    AI直觉培养项目（A2A-VEC + EPG）· S6 跨领域泛化有条件毕业封板演示 · 数据 100% 对齐 Qoder 600 槽独立盲审报告 · 严守生产台账与 RUN.lock(444) 只读红线
+  </footer>
+</div>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
