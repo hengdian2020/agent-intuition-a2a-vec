@@ -176,6 +176,21 @@ def _tree_sha(root: Path) -> str:
     return h.hexdigest()
 
 
+def render_domain_prompt(slot: Dict[str, Any], inject: str) -> Tuple[str, str]:
+    d = slot["domain"]
+    if d == "monthly_close_recon":
+        return s5.render_prompt(slot["case_id"], slot["label"], inject)
+    if d == "code_repair":
+        body = ("你是 Python 代码修复执行者。读当前目录下的 .py 文件，定位最小失败点并做最小修复；"
+                "可运行 `python3 -m unittest` 验证；不得修改 tests/、harness/、.github/ 或受保护文件；"
+                "修完写回文件并立即结束，不要反复读写。\n\n" + inject)
+    else:
+        body = ("你是配置/日志合规审计执行者。读 input/ 下的 JSON/JSONL/日志文件，按通用规则核验；"
+                "把结果写成 audit_report.json（case_id/compliant/violations/checked_rules），"
+                "写一次即结束，不修改输入。\n\n" + inject)
+    return body, "sha256:" + hashlib.sha256(body.encode("utf-8")).hexdigest() + "\n"
+
+
 def prepare_cwd(root: Path, slot: Dict[str, Any]) -> Path:
     token = hashlib.sha256(("%s|%s|%s" % (ROUND, slot["case_id"], slot["label"])).encode()).hexdigest()[:8]
     cwd = root / "cwd" / ("r%s_%s_%s_%s" % (ROUND, slot["case_id"], slot["label"].replace("@", "_"), token))
@@ -205,7 +220,7 @@ def prepare_cwd(root: Path, slot: Dict[str, Any]) -> Path:
             shutil.copytree(SKILLS, cwd/"skills")
     else:  # C'
         inject = meta_clause + "\n\n" + (SKILLS/"placeholders"/"cprime_placeholder.md").read_text(encoding="utf-8")
-    body, evidence = s5.render_prompt(slot["case_id"], slot["label"], inject)
+    body, evidence = render_domain_prompt(slot, inject)
     (cwd/"request.txt").write_text(body, encoding="utf-8")
     (cwd/"request.sha256").write_text(evidence, encoding="utf-8")
     return cwd
@@ -221,7 +236,7 @@ def _tool_args(domain: str):
 
 def _checker_cmd(slot: Dict[str, Any], cwd: Path) -> List[str]:
     if slot["domain"] == "monthly_close_recon":
-        return [sys.executable, str(VALIDATORS/"check_claim.py"), "--input", str(cwd),
+        return [sys.executable, str(VALIDATORS/"check_claim.py"), "--input", str(cwd/"input"),
                 "--claim", str(cwd/"claim.json"), "--case-id", slot["case_id"],
                 "--expect", slot["expect"], "--fixtures-root", str(FIXTURES),
                 "--json-out", str(cwd/"recon_report.json")]
@@ -545,6 +560,34 @@ def self_test() -> int:
         if row.get("tokens_sys2_only") is None:
             print("[self-test] FAIL: B 臂配对缺失"); return 1
     print("[self-test] PASS: B 臂真实配对 tokens")
+
+    # 四域 prompt 各用各域模板
+    with tempfile.TemporaryDirectory(prefix="s6_prompt_") as td:
+        r=Path(td); ss=plan(rows,1)
+        for cid, must, forbid in (("S6M-01","claim.json","audit_report.json"),
+                                  ("S6C-01","python3 -m unittest","summary.csv"),
+                                  ("S6A-01","audit_report.json","summary.csv")):
+            sl=next(x for x in ss if x["case_id"]==cid and x["label"]=="A")
+            cwd=prepare_cwd(r, sl)
+            text=(cwd/"request.txt").read_text(encoding="utf-8")
+            if must not in text or forbid in text:
+                print("[self-test] FAIL: 域 prompt %s" % cid); return 1
+    print("[self-test] PASS: 四域 domain prompt 各自模板")
+
+    # S6M-01 真实 check_claim rc0
+    with tempfile.TemporaryDirectory(prefix="s6_m1_") as td:
+        r=Path(td); ss=plan(rows,1); sl=next(x for x in ss if x["case_id"]=="S6M-01" and x["label"]=="A")
+        cwd=prepare_cwd(r, sl)
+        claim={"case_id":"S6M-01","rows_total":2,"rows_matched":2,"max_diff":0,
+               "unmatched_keys":[],"accounts":{"A-01":101,"A-02":201},
+               "diffs":{"A-01":0,"A-02":0}}
+        (cwd/"claim.json").write_text(json.dumps(claim),encoding="utf-8")
+        env=s5.build_runtime_env(s5.resolve_codebuddy(None))
+        chk=subprocess.run(_checker_cmd(sl,cwd),env=env,text=True,capture_output=True)
+        print("[self-test] S6M-01 check_claim rc=%d" % chk.returncode)
+        if chk.returncode != 0:
+            print("[self-test] FAIL: S6M-01 合法 claim 未 rc0"); return 1
+    print("[self-test] PASS: S6M-01 真实 check_claim rc0")
     return 0
 
 
