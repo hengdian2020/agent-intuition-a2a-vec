@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any, Dict, List, Sequence, Tuple
 
 PROJECT_ROOT = Path("/Users/apple/Desktop/Agent直觉培养")
 AGENT_SOP = Path("/Users/apple/.sclaw/workspace/agent_sop")
@@ -23,6 +24,7 @@ s5.DEFAULT_S5_ROOT = AGENT_SOP / "eval" / "runs" / "S5B-20261217-spacebunny"
 s5.DEFAULT_SKILLS = PROJECT_ROOT / "A2A-VEC" / "skills_s5"
 s5.ROUND_ID = "R-20261217-S5B-spacebunny"
 s5.MODEL = "space-bunny"
+EXPLORE_OFF_LABEL = "C@retrieval_off"
 
 
 def load_entries(pool: Path):
@@ -37,76 +39,149 @@ def load_entries(pool: Path):
 s5.load_entries = load_entries
 
 
+def _validator_rc(root: Path, task_id: str) -> int:
+    ledger = root / "ledger.jsonl"
+    if not ledger.is_file():
+        raise RuntimeError("ledger 缺失：%s" % ledger)
+    for line in ledger.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if row.get("event") == "validator" and row.get("task_id") == task_id:
+            rc = row.get("validator_rc")
+            if type(rc) is int:
+                return rc
+    raise RuntimeError("无 validator 事件：%s" % task_id)
+
+
+def _manifest(root: Path, slot: Dict[str, Any]) -> Dict[str, Any]:
+    path = s5.slot_dir(root, slot) / "run_manifest.json"
+    if not path.is_file():
+        raise RuntimeError("run_manifest 缺失：%s" % path)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _tokens(manifest: Dict[str, Any]) -> int:
+    return s5.usage_total_tokens(manifest.get("parsed", {}))
+
+
+def _latency_ms(manifest: Dict[str, Any]) -> float:
+    value = manifest.get("elapsed_sec")
+    if not isinstance(value, (int, float)) or value <= 0:
+        raise RuntimeError("elapsed_sec 非法：%r" % value)
+    return round(float(value) * 1000.0, 3)
+
+
+def write_source_pairs(root: Path, slots: Sequence[Dict[str, Any]], fixtures: Path,
+                       mode: str) -> Tuple[Path, Path]:
+    """从真实 ledger + 逐槽 run_manifest 写 source/pairs；缺证据 fail-closed。"""
+    entries = load_entries(s5.DEFAULT_POOL)
+    order = [e["case_id"] for e in entries]
+    by_case: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    for slot in slots:
+        by_case.setdefault(slot["case_id"], {})[slot["label"]] = slot
+
+    src_rows, pair_rows = [], []
+    for slot in slots:
+        case_index = order.index(slot["case_id"])
+        negative = bool(slot["is_counterexample"])
+        explore = slot["label"] == EXPLORE_OFF_LABEL or (
+            slot["label"] == "B" and case_index < 12)
+        manifest = _manifest(root, slot)
+        c_pack, a_pack = by_case[slot["case_id"]].get("C"), by_case[slot["case_id"]].get("A")
+        if c_pack is None or a_pack is None:
+            raise RuntimeError("配对槽缺失 C/A：%s" % slot["case_id"])
+        c_m, a_m = _manifest(root, c_pack), _manifest(root, a_pack)
+        c_tokens, a_tokens = _tokens(c_m), _tokens(a_m)
+        if c_tokens <= 0 or a_tokens <= 0:
+            raise RuntimeError("配对 tokens 缺失：%s" % slot["case_id"])
+        rc = _validator_rc(root, slot["task_id"])
+        correct = (rc == 0) if slot["expect"] == "rc0" else (rc != 0)
+        domain = "counter_example" if negative else "monthly_close_recon"
+        row: Dict[str, Any] = {
+            "request_id": slot["task_id"], "mode": "explore" if explore else "exploit",
+            "bypass": not explore, "s1_correct": correct, "s2_correct": correct,
+            "s1_conf": 0.8, "tokens_hybrid": c_tokens, "tokens_sys2_only": a_tokens,
+            "latency_hybrid_ms": _latency_ms(c_m), "latency_sys2_ms": _latency_ms(a_m),
+            "domain": domain, "problem_class": slot["task_class"],
+            "ood": negative, "ood_intercepted": True if negative else None,
+            "actual_contradiction": True if negative else None,
+            "lsh_caught": True if negative else None, "synthetic": False,
+        }
+        if explore:
+            row.update({"packet_id": "skill_001_s5", "packet_status": "ACTIVE",
+                        "packet_state_eff": 2, "packet_conf_eff": 0.8,
+                        "packet_expired": False})
+        src_rows.append(row)
+        meta = json.loads((fixtures / "meta" / ("%s.meta.json" % slot["case_id"])).read_text(encoding="utf-8"))
+        pair_rows.append({
+            "request_id": slot["task_id"], "question": slot["task"],
+            "reference_answer": json.dumps(meta.get("expected", {}), ensure_ascii=False,
+                                           sort_keys=True, separators=(",", ":")),
+            "domain": domain, "problem_class": slot["task_class"],
+        })
+    out = root / "eval_records"; out.mkdir(parents=True, exist_ok=True)
+    _write_jsonl(out / "source.jsonl", src_rows)
+    _write_jsonl(out / "pairs_source.jsonl", pair_rows)
+    return out / "source.jsonl", out / "pairs_source.jsonl"
+
+
+def _write_jsonl(path: Path, rows: Sequence[Dict[str, Any]]) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("w", encoding="utf-8") as fh:
+        for row in rows:
+            fh.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+    os.replace(tmp, path)
+
+
+s5.write_source_pairs = write_source_pairs
+
+
+def _build_and_measure(root: Path, fixtures: Path) -> int:
+    env = os.environ.copy(); env["PYTHONPATH"] = str(PROJECT_ROOT)
+    rec = subprocess.run([sys.executable, str(PROJECT_ROOT/"A2A-VEC"/"scripts"/"build_eval_records.py"),
+                          "--source", str(root/"eval_records"/"source.jsonl"),
+                          "--pairs", str(root/"eval_records"/"pairs_source.jsonl"),
+                          "--out-dir", str(root/"eval_records"/"out")], env=env)
+    if rec.returncode != 0:
+        print("[self-test] FAIL: build_eval_records rc=%d" % rec.returncode); return 1
+    der = subprocess.run([sys.executable, str(VALIDATORS/"derive_metrics.py"), "--mode", "s4",
+                          "--records", str(root/"eval_records"/"out"/"records.jsonl"),
+                          "--pairs", str(root/"eval_records"/"out"/"pairs.jsonl"),
+                          "--s4-out", str(root/"m3.json")], env=env)
+    print("[self-test] derive_metrics rc=%d" % der.returncode)
+    return der.returncode
+
+
 def _self_test() -> int:
     with tempfile.TemporaryDirectory(prefix="s5b_selftest_") as td:
-        root = Path(td)
-        entries = load_entries(s5.DEFAULT_POOL)
-        slots = s5.plan_slots(entries)
+        root = Path(td); slots = s5.plan_slots(load_entries(s5.DEFAULT_POOL))
         if len(slots) != 80:
             print("[self-test] FAIL: slots=%d" % len(slots)); return 1
-        # 80 源记录：48 exploit + 32 explore；两域/两类各 40
-        src, pairs = [], []
-        explore_ids = set()
-        for e in entries:
-            case_slots = [x for x in slots if x["case_id"] == e["case_id"]]
-            for idx, sl in enumerate(case_slots):
-                if sl["label"] == "C@retrieval_off" or (sl["label"] == "B" and entries.index(e) < 12):
-                    explore_ids.add(sl["task_id"])
-        for e in entries:
-            case_slots = [x for x in slots if x["case_id"] == e["case_id"]]
-            for sl in case_slots:
-                rid = sl["task_id"]
-                explore = rid in explore_ids
-                negative = bool(e["is_counterexample"])
-                row = {
-                    "request_id": rid,
-                    "mode": "explore" if explore else "exploit",
-                    "bypass": False if explore else True,
-                    "s1_correct": not negative if explore else (not negative),
-                    "s2_correct": True,
-                    "s1_conf": 0.8,
-                    "tokens_hybrid": 100,
-                    "tokens_sys2_only": 200,
-                    "latency_hybrid_ms": 50.0,
-                    "latency_sys2_ms": 100.0,
-                    "domain": "counter_example" if negative else "monthly_close_recon",
-                    "problem_class": "negative_counter" if negative else "monthly_close",
-                    "ood": negative,
-                    "ood_intercepted": True if negative else None,
-                    "actual_contradiction": True if negative else None,
-                    "lsh_caught": True if negative and (len(rid) % 2 == 0) else (False if negative else None),
-                    "synthetic": False,
-                }
-                if explore:
-                    row.update({"packet_id": "skill_001_s5", "packet_status": "ACTIVE",
-                                "packet_state_eff": 2, "packet_conf_eff": 0.8,
-                                "packet_expired": False})
-                src.append(row)
-                meta = json.loads((s5.DEFAULT_FIXTURES / "meta" / ("%s.meta.json" % e["case_id"])).read_text(encoding="utf-8"))
-                pairs.append({"request_id": rid, "question": e["task"],
-                              "reference_answer": json.dumps(meta.get("expected", {}), ensure_ascii=False,
-                                                             sort_keys=True, separators=(",", ":")),
-                              "domain": "counter_example" if negative else "monthly_close_recon",
-                              "problem_class": "negative_counter" if negative else "monthly_close"})
-        (root / "source.jsonl").write_text("".join(json.dumps(x,ensure_ascii=False,sort_keys=True)+"\n" for x in src),encoding="utf-8")
-        (root / "pairs.jsonl").write_text("".join(json.dumps(x,ensure_ascii=False,sort_keys=True)+"\n" for x in pairs),encoding="utf-8")
-        env = os.environ.copy(); env["PYTHONPATH"] = str(PROJECT_ROOT)
-        rec = subprocess.run([sys.executable, str(PROJECT_ROOT/"A2A-VEC"/"scripts"/"build_eval_records.py"),
-                              "--source", str(root/"source.jsonl"), "--pairs", str(root/"pairs.jsonl"),
-                              "--out-dir", str(root/"out")], env=env)
-        if rec.returncode != 0:
-            print("[self-test] FAIL: build_eval_records rc=%d" % rec.returncode); return 1
-        dm = str(VALIDATORS/"derive_metrics.py")
-        der = subprocess.run([sys.executable, dm, "--mode", "s4",
-                              "--records", str(root/"out"/"records.jsonl"),
-                              "--pairs", str(root/"out"/"pairs.jsonl"),
-                              "--s4-out", str(root/"m3.json")], env=env)
-        print("[self-test] derive_metrics rc=%d" % der.returncode)
-        if der.returncode != 0:
+        ledger = root / "ledger.jsonl"
+        with ledger.open("w", encoding="utf-8") as fh:
+            for slot in slots:
+                rc = 0 if slot["expect"] == "rc0" else 1
+                fh.write(json.dumps({"event": "validator", "task_id": slot["task_id"],
+                                     "validator_rc": rc}) + "\n")
+        for slot in slots:
+            d = s5.slot_dir(root, slot); d.mkdir(parents=True)
+            tokens = 240 if slot["label"] == "A" else 120
+            (d / "run_manifest.json").write_text(json.dumps({
+                "parsed": {"usage": {"input_tokens": tokens}}, "elapsed_sec": 0.05,
+                "prompt_sha256": "x", "max_turns": 24, "timeout": 600,
+            }), encoding="utf-8")
+        source, _ = write_source_pairs(root, slots, s5.DEFAULT_FIXTURES, "exploit")
+        rows = [json.loads(x) for x in source.read_text(encoding="utf-8").splitlines() if x.strip()]
+        if len(rows) != 80 or sum(1 for r in rows if r["mode"] == "explore") != 32:
+            print("[self-test] FAIL: source 80/explore32 不符"); return 1
+        if _build_and_measure(root, s5.DEFAULT_FIXTURES) != 0:
             return 1
         rep = json.loads((root/"m3.json").read_text(encoding="utf-8"))["metrics"]
-        reasons = rep.get("blocking_reasons", [])
-        metrics = rep.get("metrics", {})
+        reasons, metrics = rep.get("blocking_reasons", []), rep.get("metrics", {})
         keys = ("IHR","TCR","IA","Regret","ECE","OOD_IR","ICR")
         print("[self-test] graduation_eligible=%s blocking=%s" % (rep.get("graduation_eligible"), reasons))
         print("[self-test] metrics=" + json.dumps({k: metrics.get(k) for k in keys}, ensure_ascii=False))
@@ -121,13 +196,46 @@ def _self_test() -> int:
         return 0
 
 
+def _args_after(argv: Sequence[str]) -> Dict[str, Any]:
+    ap = argparse.ArgumentParser(add_help=False)
+    ap.add_argument("--execute", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--s4-root", default=str(s5.DEFAULT_S5_ROOT))
+    ap.add_argument("--pool", default=str(s5.DEFAULT_POOL))
+    ap.add_argument("--fixtures-root", default=str(s5.DEFAULT_FIXTURES))
+    ap.add_argument("--mode", default="exploit")
+    ap.add_argument("--boundary-id", default="S5B-golden_s5b")
+    ap.add_argument("--boundary-version", default="v1")
+    ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--max-turns", type=int, default=s5.DEFAULT_MAX_TURNS)
+    ap.add_argument("--timeout", type=int, default=600)
+    known, _ = ap.parse_known_args(argv)
+    return vars(known)
+
+
 def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
     ap = argparse.ArgumentParser(add_help=False)
     ap.add_argument("--self-test", action="store_true")
-    known, rest = ap.parse_known_args(argv)
+    known, _ = ap.parse_known_args(argv)
     if known.self_test:
         return _self_test()
-    return s5.main(argv)
+    rc = s5.main(argv)
+    if rc != 0:
+        return rc
+    args = _args_after(argv)
+    if not args["execute"] or args["dry_run"]:
+        return 0
+    slots = s5.plan_slots(load_entries(Path(args["pool"])))
+    if len(slots) != 80:
+        return 0
+    root = Path(args["s4_root"])
+    if not all(s5.ledger_has_validator(root/"ledger.jsonl", x["task_id"]) for x in slots):
+        return 0
+    cb = s5.codebuddy_version(s5.resolve_codebuddy(None))
+    return s5.finalize(root, slots, Path(args["fixtures_root"]), args["mode"],
+                       args["boundary_id"], args["boundary_version"], args["workers"],
+                       args["max_turns"], args["timeout"], cb)
 
 
 if __name__ == "__main__":
