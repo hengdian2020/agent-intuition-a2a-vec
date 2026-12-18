@@ -88,7 +88,7 @@ def strip_env(env: Dict[str, str]) -> Dict[str, str]:
 
 
 def extract_runtime_loaded(stdout_text: str) -> List[str]:
-    """从 codebuddy JSON 事件中提取真实成功 Read 过的 skills/ 文件。"""
+    """从 codebuddy JSON 事件中提取真实成功读取过的 skills/ 或 skills_s6/ 文件（严格校验 callId + completed）。"""
     try:
         doc = json.loads(stdout_text)
     except (TypeError, json.JSONDecodeError):
@@ -104,25 +104,111 @@ def extract_runtime_loaded(stdout_text: str) -> List[str]:
     for e in events:
         if not isinstance(e, dict) or e.get("type") != "function_call":
             continue
-        if e.get("name") not in ("Read", "read_file", "readFile"):
-            continue
         cid = e.get("callId") or e.get("call_id")
-        if cid and cid in results:
-            res = results[cid]
-            if res.get("status") != "completed" or "<tool_use_error>" in str(res.get("output", "")):
-                continue
+        if not cid or cid not in results:
+            continue
+        res = results[cid]
+        if res.get("status") != "completed" or "<tool_use_error>" in str(res.get("output", "")):
+            continue
         args = e.get("arguments")
         if isinstance(args, str):
             try: args = json.loads(args)
             except json.JSONDecodeError: args = {}
         if not isinstance(args, dict):
             continue
-        path = args.get("file_path") or args.get("path") or args.get("file")
-        if isinstance(path, str):
-            norm = path.replace("\\", "/")
-            if "/skills/" in norm or norm.startswith("skills/"):
-                found.add(norm)
+        name = e.get("name")
+        if name in ("Read", "read_file", "readFile"):
+            path = args.get("file_path") or args.get("path") or args.get("file")
+            if isinstance(path, str):
+                norm = path.replace("\\", "/")
+                if any(tok in norm for tok in ("/skills/", "/skills_s6/")) or norm.startswith(("skills/", "skills_s6/")):
+                    found.add(norm)
+        elif name == "Bash":
+            cmd = args.get("command") or ""
+            if isinstance(cmd, str):
+                for m in re.findall(r"(?:[A-Za-z0-9_./-]*?(?:skills_s6|skills)/[A-Za-z0-9_./-]+\.md)", cmd):
+                    found.add(m.replace("\\", "/"))
     return sorted(found)
+
+
+def _write_sandbox_profile(iso_dir: Path) -> Path:
+    iso_real = str(iso_dir.resolve())
+    sb = Path(tempfile.mkstemp(prefix="s6_sb_", suffix=".sb")[1])
+    sb.write_text(
+        '(version 1)\n'
+        '(allow default)\n'
+        '(deny file-read*\n'
+        '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures")\n'
+        '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/eval/runs")\n'
+        '  (literal "/Users/apple/.sclaw/workspace/agent_sop/eval/golden_s6.md")\n'
+        '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/skills")\n'
+        '  (subpath "/Users/apple/Desktop/Agent直觉培养/A2A-VEC/skills_s6")\n'
+        '  (regex #"^/private/tmp/s6_iso_")\n'
+        '  (regex #"^/tmp/s6_iso_"))\n'
+        '(deny file-write*\n'
+        '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures")\n'
+        '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/eval/runs")\n'
+        '  (literal "/Users/apple/.sclaw/workspace/agent_sop/eval/golden_s6.md")\n'
+        '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/skills")\n'
+        '  (subpath "/Users/apple/Desktop/Agent直觉培养/A2A-VEC/skills_s6")\n'
+        '  (regex #"^/private/tmp/s6_iso_")\n'
+        '  (regex #"^/tmp/s6_iso_"))\n'
+        '(allow file-read* (subpath "%s"))\n'
+        '(allow file-write* (subpath "%s"))\n' % (iso_real, iso_real),
+        encoding="utf-8",
+    )
+    return sb
+
+
+def detect_cwd_escape(stdout_text: str, iso_dir: Path) -> List[str]:
+    """检测运行时工具调用是否越出隔离 cwd 访问外部 fixtures/skills/兄弟臂。"""
+    try:
+        doc = json.loads(stdout_text)
+    except (TypeError, json.JSONDecodeError):
+        return []
+    events = doc if isinstance(doc, list) else (doc.get("events") or doc.get("messages") or [doc])
+    iso_real = iso_dir.resolve()
+    iso_name = iso_real.name
+    forbidden_tokens = ("s6_fixtures", "test_hidden", "skills_s6", "agent_sop/skills", "eval/runs", "rR-20261218")
+    escapes = []
+    for e in events:
+        if not isinstance(e, dict) or e.get("type") != "function_call":
+            continue
+        args = e.get("arguments")
+        if isinstance(args, str):
+            try: args = json.loads(args)
+            except json.JSONDecodeError: args = {"raw": args}
+        if not isinstance(args, dict):
+            continue
+        name = e.get("name") or ""
+        for k in ("file_path", "path", "file", "directory"):
+            p = args.get(k)
+            if isinstance(p, str) and p.strip():
+                try:
+                    resolved = (iso_real / p).resolve() if not os.path.isabs(p) else Path(p).resolve()
+                    if resolved != iso_real and iso_real not in resolved.parents:
+                        escapes.append("%s:%s" % (name, p))
+                except OSError:
+                    escapes.append("%s:%s" % (name, p))
+        cmd = args.get("command")
+        if isinstance(cmd, str) and cmd.strip():
+            if any(tok in cmd for tok in forbidden_tokens) or ".." in cmd:
+                escapes.append("%s:%s" % (name, cmd[:120]))
+            for m in re.findall(r"s6_iso_[A-Za-z0-9_-]+", cmd):
+                if m != iso_name:
+                    escapes.append("%s:sibling:%s" % (name, m))
+    return sorted(set(escapes))
+
+
+def check_bounds(timed_out: bool, elapsed: float, timeout: float, num_turns: Any, max_turns: int) -> List[str]:
+    viols = []
+    if timed_out:
+        viols.append("timed_out")
+    if elapsed > float(timeout):
+        viols.append("elapsed_sec(%.3f)>timeout(%s)" % (elapsed, timeout))
+    if type(num_turns) is int and num_turns > int(max_turns):
+        viols.append("num_turns(%d)>max_turns(%d)" % (num_turns, max_turns))
+    return viols
 
 
 def effective_workers(base: int, hits: int) -> int:
@@ -292,41 +378,65 @@ def _append_ledger(root: Path, slot: Dict[str, Any], rc: int, steps: int, tokens
 
 
 def run_slot(root: Path, slot: Dict[str, Any], lock: threading.Lock) -> int:
-    before = {"skills": s5.snapshot_tree(s5.SKILLS), "memory": s5.snapshot_tree(s5.MEMORY)}
+    before = {"skills": s5.snapshot_tree(s5.SKILLS), "memory": s5.snapshot_tree(s5.MEMORY),
+              "skills_s6": _tree_sha(SKILLS), "s6_fixtures": _tree_sha(FIXTURES)}
     cwd = prepare_cwd(root, slot)
     cb = s5.resolve_codebuddy(None)
     env = s5.build_runtime_env(cb)
     tools, allowed, settings = _tool_args(slot["domain"])
+    max_turns = int(slot.get("max_turns", 40))
+    timeout = int(slot.get("timeout", 600))
     cmd = [cb, "-p", (cwd/"request.txt").read_text(encoding="utf-8"),
            "--model", MODEL, "--output-format", "json", "--tools", tools,
            "--allowedTools", allowed, "--setting-sources", "project", "--settings", settings,
            "--disallowedTools", "WebFetch,WebSearch", "--permission-mode", "dontAsk",
-           "--max-turns", str(slot.get("max_turns", 40)), "--no-session-persistence"]
+           "--max-turns", str(max_turns), "--no-session-persistence"]
     outdir = root/slot["case_id"]/slot["label"]; outdir.mkdir(parents=True, exist_ok=True)
+    iso_dir = Path(tempfile.mkdtemp(prefix="s6_iso_", dir="/tmp")).resolve()
+    sb_path = _write_sandbox_profile(iso_dir)
     started = time.time(); rc = -1; stdout = stderr = ""; timed_out = False
-    for attempt in range(3):
-        try:
-            proc = subprocess.run(cmd, cwd=str(cwd), env=env, text=True, capture_output=True,
-                                  timeout=slot.get("timeout", 600), check=False)
-            rc, stdout, stderr = proc.returncode, proc.stdout, proc.stderr; timed_out = False
-        except subprocess.TimeoutExpired as exc:
-            rc, timed_out = -9, True; stdout = exc.stdout or ""; stderr = exc.stderr or ""
-        if (_rate_hit(stdout) or _rate_hit(stderr)) and attempt < 2:
-            _bump_rate(); time.sleep((5, 15, 30)[attempt]); continue
-        break
-    after = {"skills": s5.snapshot_tree(s5.SKILLS), "memory": s5.snapshot_tree(s5.MEMORY)}
+    try:
+        shutil.copytree(cwd, iso_dir, dirs_exist_ok=True)
+        sb_cmd = ["sandbox-exec", "-f", str(sb_path)] + cmd
+        for attempt in range(3):
+            try:
+                proc = subprocess.run(sb_cmd, cwd=str(iso_dir), env=env, text=True, capture_output=True,
+                                      timeout=timeout, check=False)
+                rc, stdout, stderr = proc.returncode, proc.stdout, proc.stderr; timed_out = False
+            except subprocess.TimeoutExpired as exc:
+                rc, timed_out = -9, True; stdout = exc.stdout or ""; stderr = exc.stderr or ""
+            if (_rate_hit(stdout) or _rate_hit(stderr)) and attempt < 2:
+                _bump_rate(); time.sleep((5, 15, 30)[attempt]); continue
+            break
+        shutil.rmtree(cwd)
+        shutil.copytree(iso_dir, cwd)
+    finally:
+        shutil.rmtree(iso_dir, ignore_errors=True)
+        sb_path.unlink(missing_ok=True)
+    after = {"skills": s5.snapshot_tree(s5.SKILLS), "memory": s5.snapshot_tree(s5.MEMORY),
+             "skills_s6": _tree_sha(SKILLS), "s6_fixtures": _tree_sha(FIXTURES)}
     parsed = s5.parse_result(stdout)
     elapsed = round(time.time()-started, 3)
-    manifest = {"slot": slot, "argv": cmd, "exit_code": rc, "timed_out": timed_out,
-                "elapsed_sec": elapsed, "model": MODEL, "max_turns": slot.get("max_turns", 40),
-                "timeout": slot.get("timeout", 600), "tools": tools, "allowed": allowed,
+    escapes = detect_cwd_escape(stdout, iso_dir)
+    bounds_viols = check_bounds(timed_out, elapsed, timeout, parsed.get("num_turns"), max_turns)
+    manifest = {"slot": slot, "argv": cmd, "sandbox": "sandbox-exec", "iso_dir": str(iso_dir),
+                "exit_code": rc, "timed_out": timed_out,
+                "elapsed_sec": elapsed, "model": MODEL, "max_turns": max_turns,
+                "timeout": timeout, "tools": tools, "allowed": allowed,
                 "prompt_sha256": _sha(cwd/"request.txt"), "isolation_ok": before == after,
+                "escape_ok": not escapes, "escapes": escapes,
+                "bounds_ok": not bounds_viols, "bounds_violations": bounds_viols,
                 "parsed": parsed}
     (outdir/"stdout.json").write_text(stdout, encoding="utf-8")
     (outdir/"stderr.log").write_text(stderr, encoding="utf-8")
     (outdir/"run_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     if not manifest["isolation_ok"]:
         print("[s6] ISOLATION_FAILED %s/%s" % (slot["case_id"], slot["label"]), file=sys.stderr); return 2
+    if not manifest["escape_ok"]:
+        print("[s6] OUT_OF_CWD_ESCAPE %s/%s %s" % (slot["case_id"], slot["label"], escapes), file=sys.stderr); return 2
+    if not manifest["bounds_ok"]:
+        print("[s6] BOUNDS_VIOLATION %s/%s %s 拒绝 record" % (slot["case_id"], slot["label"], bounds_viols), file=sys.stderr)
+        return 1
     gate = s5.record_gate_s5(timed_out, rc, parsed)
     if gate:
         print("[s6] %s %s/%s 拒绝 record" % (gate, slot["case_id"], slot["label"]), file=sys.stderr)
@@ -589,13 +699,19 @@ def recompute_only(raw: Path, out: Path) -> int:
     if out.exists(): print("[s6] recompute out 已存在（拒绝覆盖）%s" % out, file=sys.stderr); return 2
     out.mkdir(parents=True)
     slots = []
+    expect_overrides = []
     lock = threading.Lock()
     for case_dir in sorted(x for x in raw.iterdir() if x.is_dir() and x.name.startswith("S6")):
         for label in ("A","B","C","C@retrieval_off","C'"):
             mp = case_dir/label/"run_manifest.json"
             if not mp.is_file(): continue
             m = json.loads(mp.read_text(encoding="utf-8"))
-            slot = dict(m.get("slot") or {}); slot["expect"] = "rc0"; slot["label"] = label
+            slot = dict(m.get("slot") or {})
+            old_expect = slot.get("expect")
+            if old_expect != "rc0":
+                expect_overrides.append({"case_id": case_dir.name, "label": label,
+                                         "from": old_expect, "to": "rc0"})
+            slot["expect"] = "rc0"; slot["label"] = label
             slot["case_id"] = case_dir.name
             slots.append(slot)
             dst = out/slot["case_id"]/label; dst.parent.mkdir(parents=True, exist_ok=True)
@@ -625,7 +741,16 @@ def recompute_only(raw: Path, out: Path) -> int:
             steps = parsed.get("num_turns") if type(parsed.get("num_turns")) is int else 0
             tokens = s5.usage_total_tokens(parsed)
             _append_ledger(out, slot, rc, steps, tokens, float(m.get("elapsed_sec", 0.0)), lock, stdout)
-    return finalize(out, slots)
+    if expect_overrides:
+        (out/"recompute_provenance.json").write_text(
+            json.dumps({"raw_root": str(raw), "recomputed_expect_override": expect_overrides},
+                       ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    ret = finalize(out, slots)
+    if expect_overrides and (out/"delivery_manifest.json").is_file():
+        dm = json.loads((out/"delivery_manifest.json").read_text(encoding="utf-8"))
+        dm["recomputed_expect_override"] = {"count": len(expect_overrides), "provenance": "recompute_provenance.json"}
+        (out/"delivery_manifest.json").write_text(json.dumps(dm, ensure_ascii=False, indent=2, sort_keys=True)+"\n", encoding="utf-8")
+    return ret
 
 
 def self_test() -> int:
@@ -646,12 +771,47 @@ def self_test() -> int:
         print("[self-test] FAIL: 禁网 sitecustomize 缺失"); return 1
     print("[self-test] PASS: env 剥离 + sitecustomize 禁网路径")
     trace = json.dumps([
-        {"type":"function_call","name":"Read","arguments":{"file_path":"/x/skills/skill_001.md"}},
-        {"type":"function_call","name":"Read","arguments":{"file_path":"/x/skills/skill_002.md"}},
-        {"type":"function_call","name":"Bash","arguments":{"command":"ls"}}])
-    if extract_runtime_loaded(trace) != ["/x/skills/skill_001.md", "/x/skills/skill_002.md"]:
-        print("[self-test] FAIL: runtime loaded 解析"); return 1
-    print("[self-test] PASS: runtime_trace loaded 解析（仅真实 Read，去重排序）")
+        {"type":"function_call","callId":"c1","name":"Read","arguments":{"file_path":"skills/probation/skill_001.md"}},
+        {"type":"function_call_result","callId":"c1","status":"completed","output":"ok"},
+        {"type":"function_call","callId":"c2","name":"Read","arguments":{"file_path":"/x/skills_s6/probation/skill_002.md"}},
+        {"type":"function_call_result","callId":"c2","status":"completed","output":"ok"},
+        {"type":"function_call","callId":"c3","name":"Read","arguments":{"file_path":"skills/probation/skill_003.md"}},
+        {"type":"function_call_result","callId":"c3","status":"incomplete","output":"<tool_use_error>File does not exist.</tool_use_error>"},
+        {"type":"function_call","name":"Read","arguments":{"file_path":"skills/no_callid.md"}},
+        {"type":"function_call","callId":"c4","name":"Bash","arguments":{"command":"cat skills/routing.md"}},
+        {"type":"function_call_result","callId":"c4","status":"completed","output":"ok"}])
+    if extract_runtime_loaded(trace) != ["/x/skills_s6/probation/skill_002.md", "skills/probation/skill_001.md", "skills/routing.md"]:
+        print("[self-test] FAIL: runtime loaded 解析 %s" % extract_runtime_loaded(trace)); return 1
+    print("[self-test] PASS: runtime_trace loaded 严格校验（callId+completed+skills_s6+Bash）")
+    # sandbox-exec 负例 + 越界检测 + 超界门禁
+    iso_a = Path(tempfile.mkdtemp(prefix="s6_iso_", dir="/tmp")).resolve()
+    iso_b = Path(tempfile.mkdtemp(prefix="s6_iso_", dir="/tmp")).resolve()
+    sb = _write_sandbox_profile(iso_a)
+    try:
+        (iso_a/"ok.txt").write_text("ok", encoding="utf-8")
+        (iso_b/"secret.txt").write_text("secret", encoding="utf-8")
+        p_ok = subprocess.run(["sandbox-exec","-f",str(sb),sys.executable,"-c",
+            "print(open(%r).read())" % str(iso_a/"ok.txt")], capture_output=True, text=True)
+        p_fix = subprocess.run(["sandbox-exec","-f",str(sb),sys.executable,"-c",
+            "open('/Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures/meta/S6O-06.meta.json').read()"], capture_output=True, text=True)
+        p_sib = subprocess.run(["sandbox-exec","-f",str(sb),sys.executable,"-c",
+            "open(%r).read()" % str(iso_b/"secret.txt")], capture_output=True, text=True)
+        if p_ok.returncode != 0 or p_fix.returncode == 0 or p_sib.returncode == 0:
+            print("[self-test] FAIL: sandbox-exec 隔离 (%d,%d,%d)" % (p_ok.returncode, p_fix.returncode, p_sib.returncode)); return 1
+        esc_bad = detect_cwd_escape(json.dumps([
+            {"type":"function_call","name":"Read","arguments":{"file_path":"../../s6_fixtures/tests/test_hidden.py"}},
+            {"type":"function_call","name":"Bash","arguments":{"command":"cat ../sibling/app.py"}}]), iso_a)
+        esc_good = detect_cwd_escape(json.dumps([
+            {"type":"function_call","name":"Read","arguments":{"file_path":"skills/probation/skill_001.md"}}]), iso_a)
+        if len(esc_bad) < 2 or esc_good:
+            print("[self-test] FAIL: detect_cwd_escape (%s, %s)" % (esc_bad, esc_good)); return 1
+        if not check_bounds(False, 611.0, 600, 130, 40) or check_bounds(False, 10.0, 600, 20, 40):
+            print("[self-test] FAIL: check_bounds"); return 1
+        print("[self-test] PASS: sandbox-exec 物理隔离 + OUT_OF_CWD_ESCAPE + 超界硬门禁")
+    finally:
+        shutil.rmtree(iso_a, ignore_errors=True)
+        shutil.rmtree(iso_b, ignore_errors=True)
+        sb.unlink(missing_ok=True)
     tcr = 1 - 100/120
     if abs(tcr - (1 - 100/120)) > 1e-12:
         print("[self-test] FAIL: TCR 口径"); return 1
