@@ -46,20 +46,23 @@ def load_pool() -> List[Dict[str, Any]]:
                      "fixture": fixture.strip("`"), "input_sha256": sha.strip("`"),
                      "checker": checker.strip("`"), "expect": expect,
                      "counterexample": counter == "是", "task": cells[8] if len(cells) > 8 else cid})
-    if len(rows) != 40:
-        raise S6Error("golden_s6 必须 40 题，实得 %d" % len(rows))
+    if len(rows) not in (40, 120):
+        raise S6Error("题池必须 40 或 120 题，实得 %d" % len(rows))
+    per = len(rows) // len(DOMAINS)
     for d in DOMAINS:
-        if sum(1 for r in rows if r["domain"] == d) != 10:
-            raise S6Error("domain %s 必须 10 题" % d)
+        if sum(1 for r in rows if r["domain"] == d) != per:
+            raise S6Error("domain %s 必须 %d 题" % (d, per))
     return rows
 
 
 def plan(rows: Sequence[Dict[str, Any]], per_domain: int) -> List[Dict[str, Any]]:
-    if per_domain not in (1, 10):
-        raise S6Error("--per-domain 仅支持 1 或 10")
+    if per_domain not in (1, 10, 30):
+        raise S6Error("--per-domain 仅支持 1、10 或 30")
     slots = []
     for d in DOMAINS:
         subset = [r for r in rows if r["domain"] == d][:per_domain]
+        if len(subset) < per_domain:
+            raise S6Error("domain %s 题量不足 %d" % (d, per_domain))
         for e in subset:
             for arm, cond in ARMS:
                 label = arm if cond == "retrieval_on" else "%s@retrieval_off" % arm
@@ -139,8 +142,10 @@ def _write_sandbox_profile(iso_dir: Path) -> Path:
         '(allow default)\n'
         '(deny file-read*\n'
         '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures")\n'
+        '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/eval/s6b_fixtures")\n'
         '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/eval/runs")\n'
         '  (literal "/Users/apple/.sclaw/workspace/agent_sop/eval/golden_s6.md")\n'
+        '  (literal "/Users/apple/.sclaw/workspace/agent_sop/eval/golden_s6b.md")\n'
         '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/skills")\n'
         '  (subpath "/Users/apple/Desktop/Agent直觉培养/A2A-VEC/skills")\n'
         '  (subpath "/Users/apple/Desktop/Agent直觉培养/A2A-VEC/skills_s5")\n'
@@ -149,8 +154,10 @@ def _write_sandbox_profile(iso_dir: Path) -> Path:
         '  (regex #"^/tmp/s6_iso_"))\n'
         '(deny file-write*\n'
         '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures")\n'
+        '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/eval/s6b_fixtures")\n'
         '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/eval/runs")\n'
         '  (literal "/Users/apple/.sclaw/workspace/agent_sop/eval/golden_s6.md")\n'
+        '  (literal "/Users/apple/.sclaw/workspace/agent_sop/eval/golden_s6b.md")\n'
         '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/skills")\n'
         '  (subpath "/Users/apple/Desktop/Agent直觉培养/A2A-VEC/skills")\n'
         '  (subpath "/Users/apple/Desktop/Agent直觉培养/A2A-VEC/skills_s5")\n'
@@ -173,7 +180,7 @@ def detect_cwd_escape(stdout_text: str, iso_dir: Path) -> List[str]:
     events = doc if isinstance(doc, list) else (doc.get("events") or doc.get("messages") or [doc])
     iso_real = iso_dir.resolve()
     iso_name = iso_real.name
-    forbidden_tokens = ("s6_fixtures", "test_hidden", "skills_s6", "skills_s5", "A2A-VEC/skills", "agent_sop/skills", "eval/runs", "rR-20261218")
+    forbidden_tokens = ("s6_fixtures", "s6b_fixtures", "golden_s6b", "test_hidden", "skills_s6", "skills_s5", "A2A-VEC/skills", "agent_sop/skills", "eval/runs", "rR-20261218")
     escapes = []
     for e in events:
         if not isinstance(e, dict) or e.get("type") != "function_call":
@@ -331,9 +338,11 @@ def prepare_cwd(root: Path, slot: Dict[str, Any]) -> Path:
             parts.append((SKILLS/rel).read_text(encoding="utf-8").strip())
         inject = s5.INJECT_SEP.join(parts)
     elif slot["arm"] == "C":
-        inject = meta_clause + "\n\n" + (SKILLS/"routing.md").read_text(encoding="utf-8").strip()
         if slot["condition"] == "retrieval_on":
+            inject = meta_clause + "\n\n" + (SKILLS/"routing.md").read_text(encoding="utf-8").strip()
             shutil.copytree(SKILLS, cwd/"skills")
+        else:
+            inject = meta_clause
     else:  # C' 按域等字节占位
         cp_map = {"monthly_close_recon": "cprime_placeholder.md",
                   "code_repair": "cprime_placeholder_code.md",
@@ -956,8 +965,10 @@ def self_test() -> int:
         for sl in plan(rows, 10):
             cwd = prepare_cwd(r, sl)
             text = (cwd/"request.txt").read_text(encoding="utf-8")
-            if re.search(r"\bexpected\w*\b", text, re.IGNORECASE) or "检索关闭" in text or "C' 编纂消融" in text:
+            if re.search(r"\bexpected\w*\b", text, re.IGNORECASE) or "检索关闭" in text or "编纂消融" in text or "ablation" in text.lower():
                 print("[self-test] FAIL: prompt 泄漏/污染 %s/%s" % (sl["case_id"], sl["label"])); return 1
+            if sl["label"] == "C@retrieval_off" and "skills/probation/" in text:
+                print("[self-test] FAIL: C@off 残留 skills 路由指引 %s" % sl["case_id"]); return 1
             if sl["domain"] != "monthly_close_recon" and "skill_001" in text and sl["arm"] == "C":
                 # routing.md 路由表允许出现 skill_001，但不得再含旧 PATH_HINT
                 if "你当前工作目录" in text:
@@ -988,6 +999,9 @@ def main(argv=None) -> int:
     ap.add_argument("--execute", action="store_true")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--s6-root", default=str(S6_ROOT))
+    ap.add_argument("--pool", default=None)
+    ap.add_argument("--fixtures", default=None)
+    ap.add_argument("--round", dest="round_id", default=None)
     ap.add_argument("--per-domain", type=int, default=1)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--max-turns", type=int, default=40)
@@ -996,13 +1010,17 @@ def main(argv=None) -> int:
     ap.add_argument("--recompute-only", default=None, metavar="RAW_RUN_DIR")
     ap.add_argument("--out-root", default=None)
     args = ap.parse_args(argv)
+    global POOL, FIXTURES, ROUND
+    if args.pool: POOL = Path(args.pool)
+    if args.fixtures: FIXTURES = Path(args.fixtures)
+    if args.round_id: ROUND = args.round_id
     if args.self_test:
         return self_test()
     if args.recompute_only:
         if not args.out_root:
             print("[s6] recompute 需要 --out-root", file=sys.stderr); return 2
         return recompute_only(Path(args.recompute_only), Path(args.out_root))
-    if args.workers < 1 or args.per_domain not in (1, 10) or args.max_turns < 1:
+    if args.workers < 1 or args.per_domain not in (1, 10, 30) or args.max_turns < 1:
         print("[s6] 参数非法", file=sys.stderr); return 2
     try:
         rows = load_pool(); slots = plan(rows, args.per_domain)
@@ -1049,7 +1067,7 @@ def main(argv=None) -> int:
         print("[s6] %d 槽失败，不 finalize" % failures, file=sys.stderr); return 1
     completed = sum(1 for sl in slots if s5.ledger_has_validator(ledger, sl["task_id"]))
     print("[s6] completed=%d/%d" % (completed, len(slots)), flush=True)
-    if completed == len(slots) and len(slots) in (20, 200):
+    if completed == len(slots) and len(slots) in (20, 200, 600):
         return finalize(root, slots)
     return 0
 
