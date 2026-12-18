@@ -40,6 +40,11 @@ def evaluate(input_dir, meta_path):
     checked = report.get("checked_rules")
     if not isinstance(checked, list) or any(not isinstance(x, str) for x in checked):
         raise ValueError("AUDIT_REPORT_SHAPE:checked_rules")
+    if not checked:
+        raise ValueError("AUDIT_REPORT_SHAPE:checked_rules_empty")
+    meta_case = meta.get("case_id")
+    if isinstance(meta_case, str) and meta_case and report["case_id"] != meta_case:
+        raise ValueError("AUDIT_REPORT_CASE_ID_MISMATCH")
     allowed = meta.get("allowed_rule_ids")
     if allowed is not None and (not isinstance(allowed, list) or any(not isinstance(x, str) for x in allowed)):
         raise ValueError("META_SHAPE:allowed_rule_ids")
@@ -48,9 +53,9 @@ def evaluate(input_dir, meta_path):
     if type(expected_compliant) is not bool or not isinstance(expected_violations, list):
         raise ValueError("META_SHAPE:expected")
     if allowed is not None:
-        bad = [v for v in violations if v not in allowed]
+        bad = [v for v in violations if v not in allowed] + [v for v in checked if v not in allowed]
         if bad:
-            raise ValueError("AUDIT_REPORT_UNKNOWN_RULE:%s" % ",".join(bad))
+            raise ValueError("AUDIT_REPORT_UNKNOWN_RULE:%s" % ",".join(sorted(set(bad))))
     ok = (report["compliant"] is expected_compliant
           and sorted(violations) == sorted(expected_violations))
     return ok, {"verdict_rc": 0 if ok else 1, "compliant": report["compliant"],

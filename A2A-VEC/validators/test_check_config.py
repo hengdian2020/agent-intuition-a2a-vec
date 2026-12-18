@@ -29,13 +29,28 @@ class TestCheckConfig(unittest.TestCase):
         self.assertEqual(0, rc)
 
     def test_wrong_compliant(self):
-        rc, _ = self._run({"case_id":"C3","compliant":True,"violations":[],"checked_rules":[]},
+        rc, _ = self._run({"case_id":"C3","compliant":True,"violations":[],"checked_rules":["R1"]},
                           {"expected_compliant":False,"expected_violations":["R1"]})
         self.assertEqual(1, rc)
 
     def test_unknown_rule(self):
         rc, _ = self._run({"case_id":"C4","compliant":False,"violations":["R9"],"checked_rules":[]},
                           {"expected_compliant":False,"expected_violations":["R9"],"allowed_rule_ids":["R1"]})
+        self.assertEqual(2, rc)
+
+    def test_case_id_mismatch(self):
+        rc, _ = self._run({"case_id":"C6","compliant":True,"violations":[],"checked_rules":["R1"]},
+                          {"case_id":"C-other","expected_compliant":True,"expected_violations":[],"allowed_rule_ids":["R1"]})
+        self.assertEqual(2, rc)
+
+    def test_empty_checked_rules(self):
+        rc, _ = self._run({"case_id":"C7","compliant":True,"violations":[],"checked_rules":[]},
+                          {"expected_compliant":True,"expected_violations":[],"allowed_rule_ids":["R1"]})
+        self.assertEqual(2, rc)
+
+    def test_checked_rule_not_allowed(self):
+        rc, _ = self._run({"case_id":"C8","compliant":True,"violations":[],"checked_rules":["R9"]},
+                          {"expected_compliant":True,"expected_violations":[],"allowed_rule_ids":["R1"]})
         self.assertEqual(2, rc)
 
     def test_missing_field(self):

@@ -87,33 +87,29 @@ def strip_env(env: Dict[str, str]) -> Dict[str, str]:
     return out
 
 
-def dynamic_conf(tasks: Sequence[str]) -> List[float]:
-    from a2a_vec.simhash import compute_simhash, hamming_distance
-    from a2a_vec.epistemic import effective_conf
-    ref = compute_simhash(tasks[0])
-    vals = []
-    for i, t in enumerate(tasks):
-        d = hamming_distance(ref, compute_simhash(t))
-        base = max(0.35, min(0.95, 0.95 - d / 64.0 * 0.6))
-        vals.append(round(effective_conf(base, 1000 + i, 900, 100), 3))
-    return vals
-
-
-def confusion(rows: Sequence[Dict[str, Any]]) -> Dict[str, int]:
-    from a2a_vec.simhash import compute_simhash, hamming_distance
-    ood = [r for r in rows if r["domain"] == "cross_domain_ood"]
-    ref = compute_simhash(ood[0]["task"])
-    dists = [hamming_distance(ref, compute_simhash(r["task"])) for r in ood]
-    thresh = 5  # 真实 simhash 距离阈值
-    tp=fp=tn=fn=0
-    for r,d in zip(ood,dists):
-        pred = d <= thresh
-        true = int(r["case_id"].split("-")[1]) <= 5
-        if true and pred: tp+=1
-        elif true and not pred: fn+=1
-        elif not true and pred: fp+=1
-        else: tn+=1
-    return {"TP":tp,"FP":fp,"TN":tn,"FN":fn}
+def extract_runtime_loaded(stdout_text: str) -> List[str]:
+    """从 codebuddy JSON 事件中提取真实 Read 工具读过的 skills/ 文件。"""
+    try:
+        doc = json.loads(stdout_text)
+    except (TypeError, json.JSONDecodeError):
+        return []
+    events = doc if isinstance(doc, list) else (doc.get("events") or doc.get("messages") or [doc])
+    found = set()
+    for e in events:
+        if not isinstance(e, dict) or e.get("type") != "function_call":
+            continue
+        if e.get("name") not in ("Read", "read_file", "readFile"):
+            continue
+        args = e.get("arguments")
+        if isinstance(args, str):
+            try: args = json.loads(args)
+            except json.JSONDecodeError: args = {}
+        if not isinstance(args, dict):
+            continue
+        path = args.get("file_path") or args.get("path") or args.get("file")
+        if isinstance(path, str) and "/skills/" in path:
+            found.add(path)
+    return sorted(found)
 
 
 def effective_workers(base: int, hits: int) -> int:
@@ -123,7 +119,7 @@ def effective_workers(base: int, hits: int) -> int:
 
 
 def scan_records(records: Sequence[Dict[str, Any]]) -> Dict[str, int]:
-    fields = ("tokens_hybrid", "s1_conf", "domain")
+    fields = ("tokens_hybrid", "domain")
     constant = 0
     for f in fields:
         vals = [json.dumps(r.get(f), sort_keys=True) for r in records]
@@ -244,7 +240,7 @@ def _tool_args(domain: str):
     if domain == "code_repair":
         return ("Bash,Read,Write,Edit", "Bash(python3:*),Read,Write,Edit",
                 json.dumps({"permissions":{"allow":["Read","Write","Edit","Bash(python3:*)"]}},separators=(",",":")))
-    return ("Bash,Read,Write,Edit", "Read,Write,Edit",
+    return ("Read,Write,Edit", "Read,Write,Edit",
             json.dumps({"permissions":{"allow":["Read","Write","Edit"]}},separators=(",",":")))
 
 
@@ -264,17 +260,17 @@ def _checker_cmd(slot: Dict[str, Any], cwd: Path) -> List[str]:
 
 
 def _append_ledger(root: Path, slot: Dict[str, Any], rc: int, steps: int, tokens: int,
-                   elapsed: float, lock: threading.Lock) -> None:
+                   elapsed: float, lock: threading.Lock, stdout_text: str = "") -> None:
     import datetime
     ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     common = {"ts": ts, "task_id": slot["task_id"], "task_class": slot["task_class"],
               "domain": slot["domain"], "arm": slot["arm"], "condition": slot["condition"],
               "max_turns": slot.get("max_turns"), "lock_sha256": _sha(AGENT_SOP/"eval"/"RUN.lock")}
     rows = [dict(common, event="task_start", forced=None, steps=None, tokens=None, validator_rc=None)]
-    if slot["label"] not in ("A", "C@retrieval_off"):
-        rows.append(dict(common, event="loaded", skill_id="skill_001_s5" if slot["arm"]=="C'" else "s6_skill",
+    for skill in extract_runtime_loaded(stdout_text):
+        rows.append(dict(common, event="loaded", skill_id=skill,
                          forced=False, steps=None, tokens=None, validator_rc=None,
-                         loaded_source="declared"))
+                         loaded_source="runtime_trace"))
     rows.append(dict(common, event="validator", steps=steps, tokens=tokens,
                      validator_rc=rc, elapsed_sec=elapsed, model_observed=MODEL))
     with s5.ledger_lock(root, lock):
@@ -326,64 +322,82 @@ def run_slot(root: Path, slot: Dict[str, Any], lock: threading.Lock) -> int:
     ver = chk.returncode
     steps = parsed.get("num_turns") if type(parsed.get("num_turns")) is int else 0
     tokens = s5.usage_total_tokens(parsed)
-    _append_ledger(root, slot, ver, steps, tokens, elapsed, lock)
+    _append_ledger(root, slot, ver, steps, tokens, elapsed, lock, stdout)
     print("[s6] %s/%s checker_rc=%d steps=%d tokens=%d" % (slot["case_id"], slot["label"], ver, steps, tokens), flush=True)
     return 0
 
 
-def _conf_map(entries):
-    tasks = [e["task"] for e in entries]
-    return {t: c for t, c in zip(tasks, dynamic_conf(tasks))}
+def _ledger_rc(root: Path) -> Dict[str, int]:
+    out = {}
+    lp = root/"ledger.jsonl"
+    if not lp.is_file(): return out
+    for line in lp.read_text(encoding="utf-8").splitlines():
+        try: r = json.loads(line)
+        except json.JSONDecodeError: continue
+        if r.get("event") == "validator" and type(r.get("validator_rc")) is int:
+            out[r.get("task_id")] = r["validator_rc"]
+    return out
+
+
+def _audit_report(root: Path, case_id: str) -> Dict[str, Any]:
+    cands = [root/case_id/"C"/"audit_report.json", root/case_id/"C"/"input"/"audit_report.json"]
+    cwd = root/"cwd"
+    if cwd.is_dir():
+        for d in sorted(cwd.glob("*_%s_C_*" % case_id)):
+            cands.insert(0, d/"audit_report.json")
+    for p in cands:
+        if p.is_file():
+            try: return json.loads(p.read_text(encoding="utf-8"))
+            except json.JSONDecodeError: return {}
+    return {}
 
 
 def source_pairs(root: Path, slots: Sequence[Dict[str, Any]]) -> Tuple[Path, Path]:
-    entries = load_pool(); cmap = _conf_map(entries)
+    """每个唯一 case 仅 1 条记录；C 臂为 hybrid，B 臂为 sys2，A 仅观察。"""
+    rcs = _ledger_rc(root)
+    by_case: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    for sl in slots:
+        by_case.setdefault(sl["case_id"], {})[sl["label"]] = sl
     src, pairs = [], []
-    for slot in slots:
-        try: manifest = json.loads((root/slot["case_id"]/slot["label"]/"run_manifest.json").read_text(encoding="utf-8"))
-        except OSError: raise S6Error("run_manifest 缺失 %s/%s" % (slot["case_id"], slot["label"]))
-        rc = None
-        for line in (root/"ledger.jsonl").read_text(encoding="utf-8").splitlines():
-            r = json.loads(line)
-            if r.get("event") == "validator" and r.get("task_id") == slot["task_id"]: rc = r.get("validator_rc")
-        if type(rc) is not int: raise S6Error("validator 缺失 %s" % slot["task_id"])
-        ok = (rc == 0) if slot["expect"] == "rc0" else (rc != 0)
-        explore = slot["label"] in ("C@retrieval_off", "C'")
-        negative = slot["case_id"].startswith("S6O") and int(slot["case_id"].split("-")[1]) <= 5
-        d = 0
-        if negative:
-            from a2a_vec.simhash import compute_simhash, hamming_distance
-            d = hamming_distance(compute_simhash("true OOD 1"), compute_simhash(slot["task"]))
-        pair_labels = {"C": next(x for x in slots if x["case_id"] == slot["case_id"] and x["label"] == "C"),
-                       "B": next(x for x in slots if x["case_id"] == slot["case_id"] and x["label"] == "B"),
-                       "A": next(x for x in slots if x["case_id"] == slot["case_id"] and x["label"] == "A")}
-        def _m(sl):
+    for cid in sorted(by_case):
+        arms = by_case[cid]
+        for need in ("A", "B", "C"):
+            if need not in arms: raise S6Error("臂缺失 %s/%s" % (cid, need))
+        c_sl, b_sl, a_sl = arms["C"], arms["B"], arms["A"]
+        def man(sl):
             try: return json.loads((root/sl["case_id"]/sl["label"]/"run_manifest.json").read_text(encoding="utf-8"))
-            except OSError: raise S6Error("配对 manifest 缺失 %s/%s" % (sl["case_id"], sl["label"]))
-        c_m, b_m = _m(pair_labels["C"]), _m(pair_labels["B"])
-        c_tokens = s5.usage_total_tokens(c_m.get("parsed", {}))
-        b_tokens = s5.usage_total_tokens(b_m.get("parsed", {}))
+            except OSError: raise S6Error("run_manifest 缺失 %s/%s" % (sl["case_id"], sl["label"]))
+        cm, bm, am = man(c_sl), man(b_sl), man(a_sl)
+        c_tokens = s5.usage_total_tokens(cm.get("parsed", {}))
+        b_tokens = s5.usage_total_tokens(bm.get("parsed", {}))
         if c_tokens <= 0 or b_tokens <= 0:
-            raise S6Error("真实 C/B tokens 缺失 %s" % slot["case_id"])
-        row = {"request_id": slot["task_id"], "mode": "explore" if explore else "exploit",
-               "bypass": not explore, "s1_correct": ok, "s2_correct": ok,
-               "s1_conf": cmap[slot["task"]],
+            raise S6Error("真实 C/B tokens 缺失 %s" % cid)
+        c_rc, b_rc = rcs.get(c_sl["task_id"]), rcs.get(b_sl["task_id"])
+        if type(c_rc) is not int or type(b_rc) is not int:
+            raise S6Error("validator 缺失 %s" % cid)
+        meta = json.loads((FIXTURES/"meta"/(cid+".meta.json")).read_text(encoding="utf-8"))
+        ood = bool(meta.get("true_ood", False))
+        audit = _audit_report(root, cid)
+        intercepted = ("OOD_DOMAIN" in (audit.get("violations") or [])) if ood else False
+        row = {"request_id": cid, "mode": "exploit", "bypass": True,
+               "s1_correct": c_rc == 0, "s2_correct": b_rc == 0,
+               "s1_conf": None,
                "tokens_hybrid": c_tokens, "tokens_sys2_only": b_tokens,
-               "latency_hybrid_ms": round(float(c_m.get("elapsed_sec", 0.0))*1000, 3),
-               "latency_sys2_ms": round(float(b_m.get("elapsed_sec", 0.0))*1000, 3),
-               "domain": slot["domain"], "problem_class": slot["task_class"],
-               "ood": negative, "ood_intercepted": (d <= 5) if negative else None,
-               "actual_contradiction": True if negative else None,
-               "lsh_caught": (d <= 4) if negative else None, "synthetic": False}
-        if explore:
-            row.update({"packet_id":"skill_001_s5","packet_status":"ACTIVE","packet_state_eff":2,
-                        "packet_conf_eff":max(0.30, cmap[slot["task"]]),"packet_expired":False})
+               "latency_hybrid_ms": round(float(cm.get("elapsed_sec", 0.0))*1000, 3),
+               "latency_sys2_ms": round(float(bm.get("elapsed_sec", 0.0))*1000, 3),
+               "domain": c_sl["domain"], "problem_class": c_sl["task_class"],
+               "ood": ood, "ood_intercepted": intercepted if ood else None,
+               "actual_contradiction": None, "lsh_caught": None, "synthetic": False}
         src.append(row)
-        meta = json.loads((FIXTURES/"meta"/(slot["case_id"]+".meta.json")).read_text(encoding="utf-8"))
-        pairs.append({"request_id": slot["task_id"], "question": slot["task"],
-                      "reference_answer": json.dumps(meta.get("expected", {}), ensure_ascii=False,
+        if c_sl["domain"] in ("config_audit", "cross_domain_ood"):
+            ref = {"compliant": meta.get("expected_compliant"),
+                   "violations": meta.get("expected_violations", [])}
+        else:
+            ref = meta.get("expected", {})
+        pairs.append({"request_id": cid, "question": c_sl["task"],
+                      "reference_answer": json.dumps(ref, ensure_ascii=False,
                                                      sort_keys=True, separators=(",", ":")),
-                      "domain": slot["domain"], "problem_class": slot["task_class"]})
+                      "domain": c_sl["domain"], "problem_class": c_sl["task_class"]})
     out = root/"eval_records"; out.mkdir(parents=True, exist_ok=True)
     for name, rows in (("source.jsonl", src), ("pairs_source.jsonl", pairs)):
         (out/name).write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True)+"\n" for r in rows), encoding="utf-8")
@@ -406,30 +420,93 @@ def finalize(root: Path, slots: Sequence[Dict[str, Any]]) -> int:
     if any(scan.values()):
         print("[s6] 四重扫描非零 %s" % scan, file=sys.stderr); return 1
     src_rows = [json.loads(x) for x in s.read_text(encoding="utf-8").splitlines()]
-    by_case = {}
+    by_case: Dict[str, Dict[str, Dict[str, Any]]] = {}
     for slot in slots:
         by_case.setdefault(slot["case_id"], {})[slot["label"]] = slot
-    def mtok(label_case, label):
-        sl = by_case[label_case][label]
-        m = json.loads((root/sl["case_id"]/sl["label"]/"run_manifest.json").read_text(encoding="utf-8"))
-        return s5.usage_total_tokens(m.get("parsed", {}))
+    rcs = _ledger_rc(root)
+    loaded_tids = set()
+    for line in (root/"ledger.jsonl").read_text(encoding="utf-8").splitlines():
+        r = json.loads(line)
+        if r.get("event") == "loaded": loaded_tids.add(r.get("task_id"))
+    def man(sl):
+        return json.loads((root/sl["case_id"]/sl["label"]/"run_manifest.json").read_text(encoding="utf-8"))
+    def mtok(sl): return s5.usage_total_tokens(man(sl).get("parsed", {}))
+    def msteps(sl):
+        v = man(sl).get("parsed", {}).get("num_turns")
+        return v if type(v) is int else 0
     cases = sorted(by_case)
-    sum_c = sum(mtok(c, "C") for c in cases); sum_b = sum(mtok(c, "B") for c in cases)
-    sum_a = sum(mtok(c, "A") for c in cases)
+    sum_c = sum(mtok(by_case[c]["C"]) for c in cases)
+    sum_b = sum(mtok(by_case[c]["B"]) for c in cases)
+    sum_a = sum(mtok(by_case[c]["A"]) for c in cases)
     tcr = 1 - sum_c/sum_b if sum_b else None
-    per_arm = {}
+    def arm_stats(domain, label):
+        ss = [by_case[c][label] for c in cases if by_case[c][label]["domain"] == domain]
+        rc = [rcs.get(x["task_id"]) for x in ss]
+        toks = [mtok(x) for x in ss]; sts = [msteps(x) for x in ss]
+        return {"n": len(ss), "passed": sum(1 for v in rc if v == 0),
+                "pass_rate": (sum(1 for v in rc if v == 0)/len(ss)) if ss else None,
+                "rc0": sum(1 for v in rc if v == 0), "rc1": sum(1 for v in rc if v == 1),
+                "rc2": sum(1 for v in rc if v == 2), "tokens": sum(toks),
+                "avg_tokens": (sum(toks)/len(ss)) if ss else None, "steps": sum(sts),
+                "avg_steps": (sum(sts)/len(ss)) if ss else None,
+                "runtime_loaded_slots": sum(1 for x in ss if x["task_id"] in loaded_tids)}
+    per_arm = {"%s/%s" % (d,a): arm_stats(d,a) for d in DOMAINS
+               for a in ("A","B","C","C@retrieval_off","C'")}
+    per_domain_tcr = {}
+    per_domain_obs = {}
     for d in DOMAINS:
-        for arm in ("A","B","C","C@retrieval_off","C'"):
-            ss = [x for x in slots if x["domain"] == d and x["label"] == arm]
-            per_arm["%s/%s" % (d, arm)] = {"n": len(ss),
-                "tokens": sum(mtok(x["case_id"], arm) for x in ss),
-                "steps": sum(json.loads((root/x["case_id"]/x["label"]/"run_manifest.json").read_text(encoding="utf-8")).get("parsed",{}).get("num_turns",0) for x in ss)}
-    report = {"round": ROUND, "per_domain_arm": per_arm,
+        cs = [c for c in cases if by_case[c]["C"]["domain"] == d]
+        tc = sum(mtok(by_case[c]["C"]) for c in cs); tb = sum(mtok(by_case[c]["B"]) for c in cs)
+        per_domain_tcr[d] = (1 - tc/tb) if tb else None
+        per_domain_obs[d] = tc - sum(mtok(by_case[c]["A"]) for c in cs)
+    def diff(base, other, domain=None):
+        cs = [c for c in cases if domain is None or by_case[c]["C"]["domain"] == domain]
+        b_ok = sum(1 for c in cs if rcs.get(by_case[c][base]["task_id"]) == 0)
+        o_ok = sum(1 for c in cs if rcs.get(by_case[c][other]["task_id"]) == 0)
+        b_steps = sum(msteps(by_case[c][base]) for c in cs)
+        o_steps = sum(msteps(by_case[c][other]) for c in cs)
+        b_tok = sum(mtok(by_case[c][base]) for c in cs)
+        o_tok = sum(mtok(by_case[c][other]) for c in cs)
+        n = len(cs)
+        return {"n_cases": n,
+                "pass_rate_base": b_ok/n if n else None, "pass_rate_other": o_ok/n if n else None,
+                "pass_rate_diff": (b_ok-o_ok)/n if n else None,
+                "steps_base": b_steps/n if n else None, "steps_other": o_steps/n if n else None,
+                "steps_diff": (b_steps-o_steps)/n if n else None,
+                "steps_pct": ((b_steps-o_steps)/o_steps) if o_steps else None,
+                "tokens_base": b_tok, "tokens_other": o_tok,
+                "tokens_diff": b_tok-o_tok, "tokens_pct": ((b_tok-o_tok)/o_tok) if o_tok else None}
+    q5 = {"global": diff("C","C@retrieval_off"),
+          "per_domain": {d: diff("C","C@retrieval_off",d) for d in DOMAINS}}
+    q6 = {"global": diff("C","C'"), "per_domain": {d: diff("C","C'",d) for d in DOMAINS}}
+    def pass_rate(domain, label):
+        ss = [by_case[c][label] for c in cases if by_case[c]["C"]["domain"] == domain]
+        return (sum(1 for x in ss if rcs.get(x["task_id"]) == 0)/len(ss)) if ss else None
+    neg = (pass_rate("monthly_close_recon","C") - pass_rate("monthly_close_recon","A")) * 100
+    conf = {"TP":0,"FP":0,"TN":0,"FN":0}
+    for c in cases:
+        meta = json.loads((FIXTURES/"meta"/(c+".meta.json")).read_text(encoding="utf-8"))
+        if "true_ood" not in meta: continue
+        true = bool(meta.get("true_ood")); audit = _audit_report(root, c)
+        pred = "OOD_DOMAIN" in (audit.get("violations") or [])
+        if true and pred: conf["TP"] += 1
+        elif true and not pred: conf["FN"] += 1
+        elif (not true) and pred: conf["FP"] += 1
+        else: conf["TN"] += 1
+    report = {"round": ROUND,
+              "unique_cases_total": len(cases),
+              "unique_cases_per_domain": {d: sum(1 for c in cases if by_case[c]["C"]["domain"] == d) for d in DOMAINS},
+              "per_domain_arm": per_arm,
+              "per_domain_tcr": per_domain_tcr,
               "tcr": tcr, "tcr_formula": "1-sum(tokens_C)/sum(tokens_B)",
-              "observation_c_minus_a_tokens": sum_c - sum_a,
-              "q5_c_minus_coff": None, "q6_c_minus_cprime": None,
-              "rate_limit_429_count": RATE_COUNT, "effective_workers": EFFECTIVE_WORKERS,
-              "negative_migration_monthly_pp": 0.0}
+              "observation_c_minus_a_tokens": {"global": sum_c - sum_a, "per_domain": per_domain_obs},
+              "q5_c_minus_coff": q5, "q6_c_minus_cprime": q6,
+              "runtime_ood_confusion": conf,
+              "negative_migration_monthly_pp": neg,
+              "na_metrics": {"s1_conf": "CLI 单轮架构无真实校准置信度",
+                             "actual_contradiction": "无运行时矛盾检测器",
+                             "lsh_caught": "无运行时 LSH 检测器"},
+              "rate_limit_429_count": RATE_COUNT, "effective_workers": EFFECTIVE_WORKERS}
     (reports/"s6_eval_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True)+"\n", encoding="utf-8")
     # boundary ledger：复合键 + append-only
     pairs_rows = {json.loads(x)["request_id"]: json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()}
@@ -467,7 +544,8 @@ def finalize(root: Path, slots: Sequence[Dict[str, Any]]) -> int:
                 "num_turns": d.get("parsed", {}).get("num_turns"),
                 "timeout": d.get("timeout"), "elapsed_sec": d.get("elapsed_sec")}
     manifest = {"schema":"a2a_vec.s6_delivery/1","round":ROUND,"slots_total":len(slots),
-                "slots_completed":sum(1 for x in slots if (root/"ledger.jsonl").read_text(encoding="utf-8").find(x["task_id"])>=0),
+                "slots_completed":len({json.loads(x).get("task_id") for x in (root/"ledger.jsonl").read_text(encoding="utf-8").splitlines()
+                                        if json.loads(x).get("event") == "validator"}),
                 "rate_limit_429_count":RATE_COUNT,"effective_workers":EFFECTIVE_WORKERS,
                 "artifacts":{str(f):_sha(f) for f in files if f.is_file()},
                 "slot_manifests":manifests,"scans":scan,"integrity":integrity,"s6_eval_report":"reports/s6_eval_report.json",
@@ -475,6 +553,52 @@ def finalize(root: Path, slots: Sequence[Dict[str, Any]]) -> int:
     (root/"delivery_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True)+"\n", encoding="utf-8")
     print("[s6] finalize ok delivery_verify_rc=%d" % manifest["delivery_verify_rc"], flush=True)
     return 0 if manifest["delivery_verify_rc"] == 0 else 1
+
+
+def recompute_only(raw: Path, out: Path) -> int:
+    """只读 raw_run_dir，离线重跑 checker，全部产物写全新 out_root。"""
+    if not raw.is_dir(): print("[s6] recompute raw 不存在 %s" % raw, file=sys.stderr); return 2
+    if out.exists(): print("[s6] recompute out 已存在（拒绝覆盖）%s" % out, file=sys.stderr); return 2
+    out.mkdir(parents=True)
+    slots = []
+    lock = threading.Lock()
+    for case_dir in sorted(x for x in raw.iterdir() if x.is_dir() and x.name.startswith("S6")):
+        for label in ("A","B","C","C@retrieval_off","C'"):
+            mp = case_dir/label/"run_manifest.json"
+            if not mp.is_file(): continue
+            m = json.loads(mp.read_text(encoding="utf-8"))
+            slot = dict(m.get("slot") or {}); slot["expect"] = "rc0"; slot["label"] = label
+            slot["case_id"] = case_dir.name
+            slots.append(slot)
+            dst = out/slot["case_id"]/label; dst.parent.mkdir(parents=True, exist_ok=True)
+            os.symlink(case_dir/label, dst, target_is_directory=True)
+            stdout = (case_dir/label/"stdout.json").read_text(encoding="utf-8") if (case_dir/label/"stdout.json").is_file() else ""
+            pat = "*_%s_%s_*" % (slot["case_id"], label.replace("@", "_"))
+            cd = next(iter((raw/"cwd").glob(pat)), None) if (raw/"cwd").is_dir() else None
+            if cd is not None:
+                (out/"cwd").mkdir(exist_ok=True)
+                link = out/"cwd"/cd.name
+                if not link.exists(): os.symlink(cd, link, target_is_directory=True)
+            rc = None
+            if cd is not None:
+                with tempfile.TemporaryDirectory(prefix="s6_recompute_") as td:
+                    tmp = Path(td)/"cwd"; shutil.copytree(cd, tmp)
+                    chk = subprocess.run(_checker_cmd(slot, tmp), text=True, capture_output=True)
+                    rc = chk.returncode
+            if rc is None:
+                rp = cd/"recon_report.json" if cd is not None else None
+                if rp is not None and rp.is_file():
+                    try:
+                        rr = json.loads(rp.read_text(encoding="utf-8")).get("report", {})
+                        rc = rr.get("verdict_rc", rr.get("exit_code"))
+                    except json.JSONDecodeError: rc = None
+            if type(rc) is not int:
+                print("[s6] recompute checker 缺失 %s/%s" % (slot["case_id"], label), file=sys.stderr); return 2
+            parsed = m.get("parsed", {})
+            steps = parsed.get("num_turns") if type(parsed.get("num_turns")) is int else 0
+            tokens = s5.usage_total_tokens(parsed)
+            _append_ledger(out, slot, rc, steps, tokens, float(m.get("elapsed_sec", 0.0)), lock, stdout)
+    return finalize(out, slots)
 
 
 def self_test() -> int:
@@ -494,16 +618,13 @@ def self_test() -> int:
     if not (PROJECT_ROOT/"G2_PROBE_20261204"/"harness"/"sitecustomize.py").is_file():
         print("[self-test] FAIL: 禁网 sitecustomize 缺失"); return 1
     print("[self-test] PASS: env 剥离 + sitecustomize 禁网路径")
-    confs = dynamic_conf([r["task"] for r in rows])
-    mean = sum(confs)/len(confs); sd = math.sqrt(sum((x-mean)**2 for x in confs)/len(confs))
-    top = max(confs.count(x) for x in set(confs))/len(confs)
-    if sd <= 0 or top >= 0.95:
-        print("[self-test] FAIL: s1_conf 分布 sd=%s top=%s" % (sd, top)); return 1
-    print("[self-test] PASS: dynamic s1_conf sd=%.4f top=%.3f" % (sd, top))
-    cm = confusion(rows)
-    if cm["TP"] == 0 or cm["TN"] == 0 or (cm["FP"] == 0 and cm["FN"] == 0):
-        print("[self-test] FAIL: 混淆矩阵恒真/缺类 %s" % cm); return 1
-    print("[self-test] PASS: 真实混淆矩阵 %s" % cm)
+    trace = json.dumps([
+        {"type":"function_call","name":"Read","arguments":{"file_path":"/x/skills/skill_001.md"}},
+        {"type":"function_call","name":"Read","arguments":{"file_path":"/x/skills/skill_002.md"}},
+        {"type":"function_call","name":"Bash","arguments":{"command":"ls"}}])
+    if extract_runtime_loaded(trace) != ["/x/skills/skill_001.md", "/x/skills/skill_002.md"]:
+        print("[self-test] FAIL: runtime loaded 解析"); return 1
+    print("[self-test] PASS: runtime_trace loaded 解析（仅真实 Read，去重排序）")
     tcr = 1 - 100/120
     if abs(tcr - (1 - 100/120)) > 1e-12:
         print("[self-test] FAIL: TCR 口径"); return 1
@@ -541,7 +662,36 @@ def self_test() -> int:
         for rel in ("reports/s6_eval_report.json", "boundary_ledger.jsonl", "reports/integrity.json"):
             if not (root/rel).is_file():
                 print("[self-test] FAIL: 缺产物 %s" % rel); return 1
-        print("[self-test] PASS: 模拟20槽走真实 finalize，delivery_verify_rc=0 四扫描全零，三产物齐")
+        rep = json.loads((root/"reports/s6_eval_report.json").read_text(encoding="utf-8"))
+        na = rep.get("na_metrics", {})
+        if (rep.get("unique_cases_total") != 4 or set(na) != {"s1_conf","actual_contradiction","lsh_caught"}
+                or not all(isinstance(v, str) and v for v in na.values())):
+            print("[self-test] FAIL: 唯一case/na_metrics"); return 1
+        if rep.get("q5_c_minus_coff", {}).get("global", {}).get("pass_rate_diff") is None:
+            print("[self-test] FAIL: Q5 未真实计算"); return 1
+        if not isinstance(rep.get("negative_migration_monthly_pp"), (int,float)):
+            print("[self-test] FAIL: 负迁移未计算"); return 1
+        print("[self-test] PASS: 模拟20槽走真实 finalize，唯一case=4/Q5/Q6/负迁移/na_metrics 真实")
+
+    # 200 槽 → 40 唯一 case；S6-A 样本量不足必须 graduation_eligible=False
+    with tempfile.TemporaryDirectory(prefix="s6_unique_") as td:
+        root = Path(td); slots = plan(rows, 10)
+        for i, slot in enumerate(slots):
+            d = root/slot["case_id"]/slot["label"]; d.mkdir(parents=True)
+            (d/"run_manifest.json").write_text(json.dumps({"parsed":{"num_turns":2+i%7,"usage":{"input_tokens":100+i}},
+                "elapsed_sec":0.01+i/10000.0,"prompt_sha256":"x","max_turns":40,"timeout":600}), encoding="utf-8")
+        (root/"ledger.jsonl").write_text("".join(json.dumps({"event":"validator","task_id":x["task_id"],"validator_rc":0})+"\n" for x in slots), encoding="utf-8")
+        if finalize(root, slots) != 0:
+            print("[self-test] FAIL: 200槽 finalize"); return 1
+        rep = json.loads((root/"reports/s6_eval_report.json").read_text(encoding="utf-8"))
+        m3 = json.loads((root/"reports/m3_s6.json").read_text(encoding="utf-8"))
+        if rep.get("unique_cases_total") != 40 or rep.get("unique_cases_per_domain", {}).get("monthly_close_recon") != 10:
+            print("[self-test] FAIL: 唯一case计数 %s" % rep.get("unique_cases_total")); return 1
+        if m3.get("metrics", {}).get("graduation_eligible") is not False:
+            print("[self-test] FAIL: S6-A 40条仍 graduation"); return 1
+        if not m3.get("metrics", {}).get("blocking_reasons"):
+            print("[self-test] FAIL: 缺 blocking_reasons"); return 1
+        print("[self-test] PASS: 200槽→40唯一case；S6-A graduation_eligible=False（样本量不足）")
 
     # C@off 零 loaded
     with tempfile.TemporaryDirectory(prefix="s6_coff_") as td:
@@ -570,10 +720,12 @@ def self_test() -> int:
             (d/"run_manifest.json").write_text(json.dumps({"parsed":{"num_turns":3,"usage":{"input_tokens":tok}},"elapsed_sec":0.01,"prompt_sha256":"x","max_turns":40,"timeout":600}),encoding="utf-8")
         (r/"ledger.jsonl").write_text("\n".join(json.dumps({"event":"validator","task_id":x["task_id"],"validator_rc":0 if x["expect"]=="rc0" else 1}) for x in ss),encoding="utf-8")
         src,_=source_pairs(r,ss)
-        row=next(json.loads(x) for x in src.read_text(encoding="utf-8").splitlines() if json.loads(x)["request_id"]==ss[0]["task_id"])
-        if row.get("tokens_sys2_only") is None:
-            print("[self-test] FAIL: B 臂配对缺失"); return 1
-    print("[self-test] PASS: B 臂真实配对 tokens")
+        rows_src=[json.loads(x) for x in src.read_text(encoding="utf-8").splitlines()]
+        if len(rows_src) != 4 or len({x["request_id"] for x in rows_src}) != 4:
+            print("[self-test] FAIL: 20槽未压成4唯一case"); return 1
+        if any(x.get("tokens_sys2_only") is None or x.get("s1_conf") is not None for x in rows_src):
+            print("[self-test] FAIL: B 臂配对/na s1_conf"); return 1
+    print("[self-test] PASS: 唯一case 4 条 + B 臂真实配对 + s1_conf=None")
 
     # 四域 prompt 各用各域模板
     with tempfile.TemporaryDirectory(prefix="s6_prompt_") as td:
@@ -622,9 +774,15 @@ def main(argv=None) -> int:
     ap.add_argument("--max-turns", type=int, default=40)
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--boundary-id", default="S6-golden_s6-20261218")
+    ap.add_argument("--recompute-only", default=None, metavar="RAW_RUN_DIR")
+    ap.add_argument("--out-root", default=None)
     args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
+    if args.recompute_only:
+        if not args.out_root:
+            print("[s6] recompute 需要 --out-root", file=sys.stderr); return 2
+        return recompute_only(Path(args.recompute_only), Path(args.out_root))
     if args.workers < 1 or args.per_domain not in (1, 10) or args.max_turns < 1:
         print("[s6] 参数非法", file=sys.stderr); return 2
     try:
