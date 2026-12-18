@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：20957
+# 文件总数：20958
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -20858,6 +20858,7 @@ b158c9a06961bed1b499bb36b21fcc7e04b0fd583c224b3e721d6cf0ba891983  644  6196  S6-
 07ea7dacfe1bff1f13118fb49ecdc04681aee80bc82d3424a6644a013ad1e4c5  644  8022  S6-A_SpaceBunny_200槽_Qoder第三方独立盲审报告_20261218.md
 b0347fd37e02f6e704e64ff8eb243b9637aab2003b16c406475baa19fb42d0a4  644  8635  S6-A_SpaceBunny_200槽_WorkBuddy独立复核报告_20261218.md
 1193f9d65add073fc6edf6bdef92d98c8ea053f0ee254cedee4f87089297f9f0  644  5878  S6-B_SpaceBunny_600槽_Qoder第三方独立毕业盲审报告_20261218.md
+fd4d10a1f4a4623e4eb328ca5a415ad0726ccd03e1be486f65dc7d9dfc007b90  644  8331  S6_跨领域泛化正式毕业封板纪要_20261218.md
 f28a6ba8995a3ef8d3629bd9050ebff5c978f044beaf7cc55a6c37b9e63d2817  644  4137  S6_路线B修尺子_Qoder仪器专项盲审报告_20261218.md
 f7447999f2ca83374726c86ce63db24dfecbbe2abd73ccf478197407ea5616f7  644  3276  S6_路线B复审_Qoder仪器与隔离盲审报告_20261218.md
 94da0c74508457d7b7858b8d874ce130eefec2334ec03595bfd95a5e1c890a2d  644  10401  SCNet审核评估与框架迭代记录.md
