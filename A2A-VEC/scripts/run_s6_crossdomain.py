@@ -176,6 +176,20 @@ def _tree_sha(root: Path) -> str:
     return h.hexdigest()
 
 
+def s6_meta_clause(domain: str, meta: Dict[str, Any]) -> str:
+    if domain == "monthly_close_recon":
+        return s5.meta_clause_for(meta)
+    if domain == "code_repair":
+        return ("\n\n---\n\n【本题口径（meta.json）】\n- case_id: %s\n- bug_spec: %s\n- 目标文件：当前目录 app.py"
+                % (meta.get("case_id"), meta.get("bug_spec", "")))
+    return ("\n\n---\n\n【本题口径（meta.json）】\n- case_id: %s\n- input 文件：input/config.json、input/app.log"
+            "\n- allowed_rule_ids: %s\n- rule_definitions: %s"
+            "\n- 输出 audit_report.json 精确 schema：{\"case_id\":\"<case_id>\",\"compliant\":true|false,"
+            "\"violations\":[...],\"checked_rules\":[...]}"
+            % (meta.get("case_id"), json.dumps(meta.get("allowed_rule_ids", []), ensure_ascii=False),
+               json.dumps(meta.get("rule_definitions", {}), ensure_ascii=False, sort_keys=True)))
+
+
 def render_domain_prompt(slot: Dict[str, Any], inject: str) -> Tuple[str, str]:
     d = slot["domain"]
     if d == "monthly_close_recon":
@@ -204,7 +218,7 @@ def prepare_cwd(root: Path, slot: Dict[str, Any]) -> Path:
     else:
         shutil.copytree(src, cwd / "input")
     meta = FIXTURES / "meta" / ("%s.meta.json" % slot["case_id"])
-    meta_clause = s5.meta_clause_for(json.loads(meta.read_text(encoding="utf-8")))
+    meta_clause = s6_meta_clause(slot["domain"], json.loads(meta.read_text(encoding="utf-8")))
     if slot["arm"] == "A":
         inject = meta_clause
     elif slot["arm"] == "B":
@@ -228,8 +242,8 @@ def prepare_cwd(root: Path, slot: Dict[str, Any]) -> Path:
 
 def _tool_args(domain: str):
     if domain == "code_repair":
-        return ("Bash,Read,Edit", "Bash(python3 -m unittest:*),Read,Edit",
-                json.dumps({"permissions":{"allow":["Read","Edit","Bash(python3 -m unittest:*)"]}},separators=(",",":")))
+        return ("Bash,Read,Write,Edit", "Bash(python3:*),Read,Write,Edit",
+                json.dumps({"permissions":{"allow":["Read","Write","Edit","Bash(python3:*)"]}},separators=(",",":")))
     return ("Bash,Read,Write,Edit", "Read,Write,Edit",
             json.dumps({"permissions":{"allow":["Read","Write","Edit"]}},separators=(",",":")))
 
@@ -242,7 +256,7 @@ def _checker_cmd(slot: Dict[str, Any], cwd: Path) -> List[str]:
                 "--json-out", str(cwd/"recon_report.json")]
     if slot["domain"] == "code_repair":
         return [sys.executable, str(PROJECT_ROOT/"G2_PROBE_20261204"/"harness"/"check_code.py"),
-                "--workspace", str(cwd), "--tests", str(FIXTURES/"cases"/slot["case_id"]/"input"/"tests"),
+                "--workspace", str(cwd), "--tests", str(FIXTURES/"cases"/slot["case_id"]/"tests"),
                 "--json-out", str(cwd/"recon_report.json")]
     return [sys.executable, str(PROJECT_ROOT/"A2A-VEC"/"validators"/"check_config.py"), "--input", str(cwd),
             "--meta", str(FIXTURES/"meta"/(slot["case_id"]+".meta.json")),
@@ -572,7 +586,12 @@ def self_test() -> int:
             text=(cwd/"request.txt").read_text(encoding="utf-8")
             if must not in text or forbid in text:
                 print("[self-test] FAIL: 域 prompt %s" % cid); return 1
-    print("[self-test] PASS: 四域 domain prompt 各自模板")
+            if cid in ("S6A-01", "S6O-01"):
+                if "rule_definitions" not in text or "expected_compliant" in text or "expected_violations" in text:
+                    print("[self-test] FAIL: %s 规则/expected 泄露" % cid); return 1
+            if cid == "S6C-01" and ("bug_spec" not in text or "expected" in text):
+                print("[self-test] FAIL: S6C prompt bug_spec/expected"); return 1
+    print("[self-test] PASS: 四域 domain prompt 各自模板，S6A/S6O 规则可读且不泄 expected")
 
     # S6M-01 真实 check_claim rc0
     with tempfile.TemporaryDirectory(prefix="s6_m1_") as td:
