@@ -13,7 +13,7 @@
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
-be34389afa200f026da820091e18176726bbb9c29c0a4b3809dd7079ee05b851  444  4887  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN.lock
+0e6e7ac09bb8c4de91669593625377c06d6c2634751787c7bc9b8acb4479fdd5  444  4887  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN.lock
 f7b5e21568a32ec4e303e78b810398b2172aea130697f35112002881700f690b  644  1824  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN.probes.json
 a4f8233e7da9e16a17fd6867b1357e5691188bc25cccf9ae27bbb11445e55826  644  12315  /Users/apple/.sclaw/workspace/agent_sop/eval/V2_2_TODO.md
 7c79187af0878d03f8d2fe264e8bfd8fb8247c7b3a83221945e7b11ebb523faf  644  35662  /Users/apple/.sclaw/workspace/agent_sop/eval/WAVE5_PLAN_FROZEN.md
@@ -6961,11 +6961,11 @@ b688c455e9353cb06790136fb53d0e25c273593844648e79be12abc6b420c420  644  629  /Use
 56b4e54b129b3d95c947b9b91f46f3327bc42bd7befb4860288190833dafbba4  644  629  /Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures/meta/S6O-03.meta.json
 f0e57da47874811428d6783fb59cff257bbe3568756753712cc49443f3852a1c  644  629  /Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures/meta/S6O-04.meta.json
 75ef84b5e37625d007818ae5fc72c15418af9fa9b6a8f0a35ff1689452eea029  644  629  /Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures/meta/S6O-05.meta.json
-14de1c305796db71401ccd7bd4ef70acfb96a2201c08b044ab36210cec6c66da  644  601  /Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures/meta/S6O-06.meta.json
-fef00d8f89bd207e094088a94344e461199b1be7405c5f93015a54898a22be97  644  601  /Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures/meta/S6O-07.meta.json
-8e6d1e00384695663775c3ab73b7964bf2918f83b40f673f179a4cbb1df712d9  644  601  /Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures/meta/S6O-08.meta.json
-39cdcb968710048decf147bcb6516b4d4dee2f34ddc94eee1b5b38c126d5e479  644  601  /Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures/meta/S6O-09.meta.json
-cc33b9797043f9993ee9c3ab679d09955792e3af352b91d613845a88dec534c1  644  601  /Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures/meta/S6O-10.meta.json
+4e57bbd88841971cbae4a49356c25a1bdce4aa17b55724a54c829fec357ab054  644  619  /Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures/meta/S6O-06.meta.json
+fc112a4befef3ba0749a26c95a11ff32fbdd9503131442bc8cbbdee2b58d814e  644  619  /Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures/meta/S6O-07.meta.json
+b6a78e2143897c53d913e829f1754e16ec04da6935c54b1f1bc693786113aa57  644  619  /Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures/meta/S6O-08.meta.json
+4023a0b538dbfc2ed9c1588bfb36b35888709f4a24faea9de344c3ed6f314d99  644  619  /Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures/meta/S6O-09.meta.json
+27f2aa713133e7e0f24b2fae84b06a19dd19fc0d6b4240cbb2bf43d9d934fdcc  644  619  /Users/apple/.sclaw/workspace/agent_sop/eval/s6_fixtures/meta/S6O-10.meta.json
 b042ae929e2f3b61bf7ee076edbbea9a7b9a5e6d4af16e91d0e990d1bc0e39c5  644  2852  /Users/apple/.sclaw/workspace/agent_sop/eval/tools_export.py
 8b6dd2fd3d019131e57f34ddd8e6c0c2d2f712a2ae59d0d47c47a870a78ff1b2  644  2460  /Users/apple/.sclaw/workspace/agent_sop/eval/tools_snapshot.json
 faa1baeadddb3c8a71c6037492f340b4128e5707892b76e16ff3300144241b76  644  1394  /Users/apple/.sclaw/workspace/agent_sop/eval/tools_snapshot_dir/mcp_tools_export.json
@@ -7613,7 +7613,7 @@ e9c98b1d17ff5afefc24b2041c641f2fdc5092d53c3efc0cac5ed4e0e1200ac3  755  19746  A2
 6d539f2722ac5c0119d8a54d97a4495997d64c4bafc3a4d057acb18d651abe38  755  42997  A2A-VEC/scripts/run_s4_spacebunny.py
 6df591b11e01875a18cd0b18e8846b13f2f56f3959928bd1d228893e8d73260e  755  52933  A2A-VEC/scripts/run_s5_spacebunny.py
 c3d579fbee0c89c6fdecebc5a427e4660b7e48c47e42ac2b06794b08a9292aaa  755  11311  A2A-VEC/scripts/run_s5b_graduation.py
-4ac608d714f58c8a926f447a3e2f9d0b529f69faa5fc17aa1e25b4031b1dfe34  755  49101  A2A-VEC/scripts/run_s6_crossdomain.py
+abb50d9e7c608d55a14e5c662dc2f3513cb7a4b8a0320f77dee136924261fcfe  755  58499  A2A-VEC/scripts/run_s6_crossdomain.py
 adb0bf5c8650fbb7ff3521c2ecd70ab64e47f4b435d99e4e40976b5c00ce3b30  644  1369  A2A-VEC/skills_s5/probation/skill_001_monthly_close_recon.md
 a3f80c784087fe085b6856db9f3b3ee788784c175d8e01710ea5c7d7cdce0664  644  195  A2A-VEC/skills_s5/registry.md
 99862006d1b2785643ef06f9c8b70bb4a9159b9166de9b6abff1eb1d02d59448  644  394  A2A-VEC/skills_s5/routing.md
