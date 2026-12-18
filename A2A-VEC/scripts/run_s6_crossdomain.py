@@ -88,18 +88,29 @@ def strip_env(env: Dict[str, str]) -> Dict[str, str]:
 
 
 def extract_runtime_loaded(stdout_text: str) -> List[str]:
-    """从 codebuddy JSON 事件中提取真实 Read 工具读过的 skills/ 文件。"""
+    """从 codebuddy JSON 事件中提取真实成功 Read 过的 skills/ 文件。"""
     try:
         doc = json.loads(stdout_text)
     except (TypeError, json.JSONDecodeError):
         return []
     events = doc if isinstance(doc, list) else (doc.get("events") or doc.get("messages") or [doc])
+    results = {}
+    for e in events:
+        if isinstance(e, dict) and e.get("type") == "function_call_result":
+            cid = e.get("callId") or e.get("call_id")
+            if cid:
+                results[cid] = e
     found = set()
     for e in events:
         if not isinstance(e, dict) or e.get("type") != "function_call":
             continue
         if e.get("name") not in ("Read", "read_file", "readFile"):
             continue
+        cid = e.get("callId") or e.get("call_id")
+        if cid and cid in results:
+            res = results[cid]
+            if res.get("status") != "completed" or "<tool_use_error>" in str(res.get("output", "")):
+                continue
         args = e.get("arguments")
         if isinstance(args, str):
             try: args = json.loads(args)
@@ -107,8 +118,10 @@ def extract_runtime_loaded(stdout_text: str) -> List[str]:
         if not isinstance(args, dict):
             continue
         path = args.get("file_path") or args.get("path") or args.get("file")
-        if isinstance(path, str) and "/skills/" in path:
-            found.add(path)
+        if isinstance(path, str):
+            norm = path.replace("\\", "/")
+            if "/skills/" in norm or norm.startswith("skills/"):
+                found.add(norm)
     return sorted(found)
 
 
@@ -339,12 +352,27 @@ def _ledger_rc(root: Path) -> Dict[str, int]:
     return out
 
 
+def _slot_cwd(root: Path, case_id: str, label: str) -> Path | None:
+    token = hashlib.sha256(("%s|%s|%s" % (ROUND, case_id, label)).encode()).hexdigest()[:8]
+    exact = root / "cwd" / ("r%s_%s_%s_%s" % (ROUND, case_id, label.replace("@", "_"), token))
+    if exact.is_dir():
+        return exact
+    cwd = root / "cwd"
+    if cwd.is_dir():
+        pat = "*_%s_%s_*" % (case_id, label.replace("@", "_"))
+        for d in sorted(cwd.glob(pat)):
+            if label == "C" and "_C_retrieval_off_" in d.name:
+                continue
+            if d.is_dir():
+                return d
+    return None
+
+
 def _audit_report(root: Path, case_id: str) -> Dict[str, Any]:
     cands = [root/case_id/"C"/"audit_report.json", root/case_id/"C"/"input"/"audit_report.json"]
-    cwd = root/"cwd"
-    if cwd.is_dir():
-        for d in sorted(cwd.glob("*_%s_C_*" % case_id)):
-            cands.insert(0, d/"audit_report.json")
+    cd = _slot_cwd(root, case_id, "C")
+    if cd is not None:
+        cands.insert(0, cd/"audit_report.json")
     for p in cands:
         if p.is_file():
             try: return json.loads(p.read_text(encoding="utf-8"))
@@ -573,8 +601,7 @@ def recompute_only(raw: Path, out: Path) -> int:
             dst = out/slot["case_id"]/label; dst.parent.mkdir(parents=True, exist_ok=True)
             os.symlink(case_dir/label, dst, target_is_directory=True)
             stdout = (case_dir/label/"stdout.json").read_text(encoding="utf-8") if (case_dir/label/"stdout.json").is_file() else ""
-            pat = "*_%s_%s_*" % (slot["case_id"], label.replace("@", "_"))
-            cd = next(iter((raw/"cwd").glob(pat)), None) if (raw/"cwd").is_dir() else None
+            cd = _slot_cwd(raw, slot["case_id"], label)
             if cd is not None:
                 (out/"cwd").mkdir(exist_ok=True)
                 link = out/"cwd"/cd.name
