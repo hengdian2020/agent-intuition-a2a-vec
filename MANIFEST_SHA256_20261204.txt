@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：4476
+# 文件总数：4538
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -96,6 +96,7 @@ f014cf89b8febdcfc2f771a391c8a0ee29d4b94c085b522b1418966eaa964faf  644  169  /Use
 eda92f8cbb1bdc74358907edc19f60162d994e856d8fbf7f12ca3774bcfc03cf  644  169  /Users/apple/.sclaw/workspace/agent_sop/eval/fixtures/HLD-12/summary.csv
 14ab76a482982623db3572bd1971b7728636fd4003f130e1618bee47d8687b9f  644  3872  /Users/apple/.sclaw/workspace/agent_sop/eval/golden_dev.md
 04195632d7982459df8b8df74ecf456a84ba93e75a2f1a19a71c4bb96ecd2048  644  3863  /Users/apple/.sclaw/workspace/agent_sop/eval/golden_holdout.md
+3bb7bf9313406562b011a167299ace7343d37d6b27b5604cd8593705cea83edc  644  4531  /Users/apple/.sclaw/workspace/agent_sop/eval/golden_s5b.md
 6da738d38bafd225ade0e65a0c983243915c87e830386225ab1bd504f03be222  644  4309  /Users/apple/.sclaw/workspace/agent_sop/eval/golden_v22.md
 fffef68266db08f282a3e015736b356959f7c53e752685a6229dc3303ddcc13d  644  3938  /Users/apple/.sclaw/workspace/agent_sop/eval/harness_net/network_selftest.py
 b0605574a3d836576695762a2927aa2d15ca726ddc529baf031d9b28ab299933  755  2841  /Users/apple/.sclaw/workspace/agent_sop/eval/harness_net/sitecustomize.py
@@ -3227,6 +3228,66 @@ cbbdb53f1866bdb1d273b1f7f928506e87325e10adf023c262711ceedc99f6ef  644  275  /Use
 8a10cbbc7cb6c71375d49df24251fc2c236dd3273d35f3241b74676e070e8398  644  23874  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S5-micro-v2-20261217/ledger.jsonl
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  644  0  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S5-micro-v2-20261217/ledger.lock
 b19460b1a248826d699818eda66858b9ee1889ef72c6af773ad58c05eaa00bea  644  772  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S5-micro-v2-20261217/nohup.log
+8a1a0022304e654488e98822f3229f1372d20ed1e49667b43b013b6cc10e2534  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-01/input/detail.csv
+8a1a0022304e654488e98822f3229f1372d20ed1e49667b43b013b6cc10e2534  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-01/input/summary.csv
+881adbd888045f6e6be737eeb0a74f3ed7defd0a0ac595ee516c52042d0317ac  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-02/input/detail.csv
+881adbd888045f6e6be737eeb0a74f3ed7defd0a0ac595ee516c52042d0317ac  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-02/input/summary.csv
+05d2297ed6c63d95f05f869adf6b26da7725c9c3640e946a84d44c9418f67d47  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-03/input/detail.csv
+e8206bbf365d30fa346d1a5be6772807c8cec41fc99a159614f986805631edc9  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-03/input/summary.csv
+808d40bbe80a9470adeb76ae34df5e4906e29965fadc4380e40375aa3f755802  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-04/input/detail.csv
+808d40bbe80a9470adeb76ae34df5e4906e29965fadc4380e40375aa3f755802  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-04/input/summary.csv
+86e07364877488708d6d70dd58d71f93aea125bf870c6c86a16b0ac590563bdb  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-05/input/detail.csv
+86e07364877488708d6d70dd58d71f93aea125bf870c6c86a16b0ac590563bdb  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-05/input/summary.csv
+bd581178a6ba9b38f279bdac4fbd48bc3eed811dcadc227008399de096953b44  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-06/input/detail.csv
+4bfcf2bf87b223374c82453d2d24def5c7bf5911fd10cfee5ef8a115f0cacbae  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-06/input/summary.csv
+308ae672ce2a11e98ecefa20e2fac80ce0d4fabd662b76e7f2f018476da86300  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-07/input/detail.csv
+308ae672ce2a11e98ecefa20e2fac80ce0d4fabd662b76e7f2f018476da86300  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-07/input/summary.csv
+d7aa6c046be287838291d4196484558ebfd54b190afcc80457b7b97390f74f0a  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-08/input/detail.csv
+d7aa6c046be287838291d4196484558ebfd54b190afcc80457b7b97390f74f0a  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-08/input/summary.csv
+2ce423230b843d404a3bfe41bcc9397e5a8082fb6236a4514134fea5aeb59c02  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-09/input/detail.csv
+393462feb3166c7a18750898f6f83ecea1189014773ba5b9a7d56f1283637c54  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-09/input/summary.csv
+8ff181ec0f2f8a7a780309dee3fb70ea50f6fd4cb5dcfcd29efe2f5ad83072f7  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-10/input/detail.csv
+8ff181ec0f2f8a7a780309dee3fb70ea50f6fd4cb5dcfcd29efe2f5ad83072f7  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-10/input/summary.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-11/input/detail.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-11/input/summary.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-12/input/detail.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-12/input/summary.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-13/input/detail.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-13/input/summary.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-14/input/detail.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-14/input/summary.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-15/input/detail.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-15/input/summary.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-16/input/detail.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-16/input/summary.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-17/input/detail.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-17/input/summary.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-18/input/detail.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-18/input/summary.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-19/input/detail.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-19/input/summary.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-20/input/detail.csv
+ec4e903af629466efca54e269d4cfee6580a046f5f085b5cc4036e6a9de9780b  644  39  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-20/input/summary.csv
+80ba818b46dbdf0a561c40d5a71f316e7bea85f91451b10de19a546df2a0cd0a  644  381  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-01.meta.json
+733bf9d5c1ea68a0e37728807cf54433cd214e0f7d585604cb691f24e009fdf7  644  381  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-02.meta.json
+00f403007a67805785697b3f7e39f601f2507dae2eba77a5fc6d0f3baa33be0c  644  399  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-03.meta.json
+8904e1288dba18ff49b898729848d794dc9ce6280bf6c5d3e35abed72d0ed605  644  381  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-04.meta.json
+88032a3e3da45a7f7e0a802a89146a909c09ebdafc14359ba58d9e035844c64d  644  381  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-05.meta.json
+88bf0f5918d65e21a9248953d69240ef20b094c64e119dbddbfcbc6429a2bca6  644  399  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-06.meta.json
+b73ede3bf0ed96812d0fbebb300a95dd0eeba555fe2fa448439de7b452d47531  644  381  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-07.meta.json
+ae37727e1363068db87b72a8bf9d8d8e3097fe6005554c929ff0fcde5059ef9f  644  381  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-08.meta.json
+c950500fffa1fb439d9020af33d1da63f6675ba3aa7841b98c182a2287212aae  644  399  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-09.meta.json
+f36b619b43e612bed0af3eddd43d2133eddf2178fb3e15376fc02822b75a2cdd  644  381  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-10.meta.json
+dbbd0bf73891a877e3c9f4af0c9a86bc7e6873b16938e1c3b30a21401e69a3e1  644  200  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-11.meta.json
+a001332fc6ae25395fbb16948832a2f300dff7bd79b403f918e8c4585c8c381a  644  200  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-12.meta.json
+44fee4c6dd6a38c8570256c8e6e557849cd1f212b1a6cb906e017e879951b2c8  644  200  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-13.meta.json
+5fdf1b2892e125faa385427b9dd99e2700a381f5190e88d81a1866f77c22ef7c  644  200  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-14.meta.json
+ddf4ef342a043c8ad2f595cf7338abe25aee0022dd7097f7d7107f08396e178b  644  200  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-15.meta.json
+b2a00c5dde0e3817bcc976073814b05eac06ed58ec3a31ccee0848bee514869b  644  200  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-16.meta.json
+1c981096fec42d12bab219602a683cbfbe146818cd161f060d88ed3f66c146b4  644  200  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-17.meta.json
+6d95dbfc316e1d560f0d9e8439ab6fe0915647469e74ef7a1bf93a2f1fe5dbfb  644  200  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-18.meta.json
+ee17cfdbb404013ead623e7e52bede48f014e11ed997bc6f5b172e98bf668885  644  200  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-19.meta.json
+8e0953caece3cd535f8edbf240fcca1a9ac22e431f121335285ae9988e00336f  644  200  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/meta/V22B-20.meta.json
 b042ae929e2f3b61bf7ee076edbbea9a7b9a5e6d4af16e91d0e990d1bc0e39c5  644  2852  /Users/apple/.sclaw/workspace/agent_sop/eval/tools_export.py
 8b6dd2fd3d019131e57f34ddd8e6c0c2d2f712a2ae59d0d47c47a870a78ff1b2  644  2460  /Users/apple/.sclaw/workspace/agent_sop/eval/tools_snapshot.json
 faa1baeadddb3c8a71c6037492f340b4128e5707892b76e16ff3300144241b76  644  1394  /Users/apple/.sclaw/workspace/agent_sop/eval/tools_snapshot_dir/mcp_tools_export.json
@@ -3873,6 +3934,7 @@ ef1fbd00838b1ce469d16329e1829effb1aa6c675642f8f178bbadd90cec0b9b  755  10223  A2
 e9c98b1d17ff5afefc24b2041c641f2fdc5092d53c3efc0cac5ed4e0e1200ac3  755  19746  A2A-VEC/scripts/run_s4_golden_v22.py
 6d539f2722ac5c0119d8a54d97a4495997d64c4bafc3a4d057acb18d651abe38  755  42997  A2A-VEC/scripts/run_s4_spacebunny.py
 6df591b11e01875a18cd0b18e8846b13f2f56f3959928bd1d228893e8d73260e  755  52933  A2A-VEC/scripts/run_s5_spacebunny.py
+0d80d8586931a4b7e72b4a9d6da2f6ecdb3de4ced240c4c2befd92baf1e65cb0  755  6727  A2A-VEC/scripts/run_s5b_graduation.py
 adb0bf5c8650fbb7ff3521c2ecd70ab64e47f4b435d99e4e40976b5c00ce3b30  644  1369  A2A-VEC/skills_s5/probation/skill_001_monthly_close_recon.md
 a3f80c784087fe085b6856db9f3b3ee788784c175d8e01710ea5c7d7cdce0664  644  195  A2A-VEC/skills_s5/registry.md
 99862006d1b2785643ef06f9c8b70bb4a9159b9166de9b6abff1eb1d02d59448  644  394  A2A-VEC/skills_s5/routing.md
