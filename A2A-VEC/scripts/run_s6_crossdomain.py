@@ -279,7 +279,8 @@ def _tree_sha(root: Path) -> str:
 
 def s6_meta_clause(domain: str, meta: Dict[str, Any]) -> str:
     if domain == "monthly_close_recon":
-        return s5.meta_clause_for(meta)
+        safe = {k: v for k, v in meta.items() if not str(k).lower().startswith("expected")}
+        return s5.meta_clause_for(safe)
     if domain == "code_repair":
         return ("\n\n---\n\n【本题口径（meta.json）】\n- case_id: %s\n- bug_spec: %s\n- 目标文件：当前目录 app.py"
                 % (meta.get("case_id"), meta.get("bug_spec", "")))
@@ -330,11 +331,15 @@ def prepare_cwd(root: Path, slot: Dict[str, Any]) -> Path:
             parts.append((SKILLS/rel).read_text(encoding="utf-8").strip())
         inject = s5.INJECT_SEP.join(parts)
     elif slot["arm"] == "C":
-        inject = meta_clause + "\n\n" + (SKILLS/"routing.md").read_text(encoding="utf-8").strip() + "\n\n" + s5.PATH_HINT
+        inject = meta_clause + "\n\n" + (SKILLS/"routing.md").read_text(encoding="utf-8").strip()
         if slot["condition"] == "retrieval_on":
             shutil.copytree(SKILLS, cwd/"skills")
-    else:  # C'
-        inject = meta_clause + "\n\n" + (SKILLS/"placeholders"/"cprime_placeholder.md").read_text(encoding="utf-8")
+    else:  # C' 按域等字节占位
+        cp_map = {"monthly_close_recon": "cprime_placeholder.md",
+                  "code_repair": "cprime_placeholder_code.md",
+                  "config_audit": "cprime_placeholder_config.md",
+                  "cross_domain_ood": "cprime_placeholder_config.md"}
+        inject = meta_clause + "\n\n" + (SKILLS/"placeholders"/cp_map[slot["domain"]]).read_text(encoding="utf-8")
     body, evidence = render_domain_prompt(slot, inject)
     (cwd/"request.txt").write_text(body, encoding="utf-8")
     (cwd/"request.sha256").write_text(evidence, encoding="utf-8")
@@ -940,6 +945,25 @@ def self_test() -> int:
                 print("[self-test] FAIL: S6C prompt bug_spec/expected"); return 1
     print("[self-test] PASS: 四域 domain prompt 各自模板，S6A/S6O 规则可读且不泄 expected")
 
+    # 40 题 × 5 臂静态零泄漏 + 按域等字节 C' 校验
+    for sk, cp in (("probation/skill_001_monthly_close_recon.md", "placeholders/cprime_placeholder.md"),
+                   ("probation/skill_002_code_repair.md", "placeholders/cprime_placeholder_code.md"),
+                   ("probation/skill_003_config_audit.md", "placeholders/cprime_placeholder_config.md")):
+        if (SKILLS/sk).stat().st_size != (SKILLS/cp).stat().st_size:
+            print("[self-test] FAIL: C' 等字节不符 %s vs %s" % (sk, cp)); return 1
+    with tempfile.TemporaryDirectory(prefix="s6_noleak_") as td:
+        r = Path(td)
+        for sl in plan(rows, 10):
+            cwd = prepare_cwd(r, sl)
+            text = (cwd/"request.txt").read_text(encoding="utf-8")
+            if re.search(r"\bexpected\w*\b", text, re.IGNORECASE) or "检索关闭" in text or "C' 编纂消融" in text:
+                print("[self-test] FAIL: prompt 泄漏/污染 %s/%s" % (sl["case_id"], sl["label"])); return 1
+            if sl["domain"] != "monthly_close_recon" and "skill_001" in text and sl["arm"] == "C":
+                # routing.md 路由表允许出现 skill_001，但不得再含旧 PATH_HINT
+                if "你当前工作目录" in text:
+                    print("[self-test] FAIL: 旧 PATH_HINT 残留 %s/%s" % (sl["case_id"], sl["label"])); return 1
+    print("[self-test] PASS: 全40题×5臂零 expected 泄漏 + 无旧 PATH_HINT + 三域 C' 严格等字节")
+
     # S6M-01 真实 check_claim rc0
     with tempfile.TemporaryDirectory(prefix="s6_m1_") as td:
         r=Path(td); ss=plan(rows,1); sl=next(x for x in ss if x["case_id"]=="S6M-01" and x["label"]=="A")
@@ -997,6 +1021,10 @@ def main(argv=None) -> int:
         return 0
 
     root = Path(args.s6_root); root.mkdir(parents=True, exist_ok=True)
+    before_path = root / "_integrity_before.json"
+    if not before_path.is_file():
+        before_path.write_text(json.dumps({"pool": _sha(POOL), "fixtures": _tree_sha(FIXTURES)},
+                                          ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     global EFFECTIVE_WORKERS
     EFFECTIVE_WORKERS = args.workers
     ledger = root / "ledger.jsonl"
