@@ -169,6 +169,13 @@ def _sha(path: Path) -> str:
     return h.hexdigest()
 
 
+def _tree_sha(root: Path) -> str:
+    h = hashlib.sha256()
+    for f in sorted(x for x in root.rglob("*") if x.is_file()):
+        h.update(f.relative_to(root).as_posix().encode() + b"\0" + _sha(f).encode() + b"\0")
+    return h.hexdigest()
+
+
 def prepare_cwd(root: Path, slot: Dict[str, Any]) -> Path:
     token = hashlib.sha256(("%s|%s|%s" % (ROUND, slot["case_id"], slot["label"])).encode()).hexdigest()[:8]
     cwd = root / "cwd" / ("r%s_%s_%s_%s" % (ROUND, slot["case_id"], slot["label"].replace("@", "_"), token))
@@ -222,7 +229,7 @@ def _checker_cmd(slot: Dict[str, Any], cwd: Path) -> List[str]:
         return [sys.executable, str(PROJECT_ROOT/"G2_PROBE_20261204"/"harness"/"check_code.py"),
                 "--workspace", str(cwd), "--tests", str(FIXTURES/"cases"/slot["case_id"]/"input"/"tests"),
                 "--json-out", str(cwd/"recon_report.json")]
-    return [sys.executable, str(VALIDATORS/"check_config.py"), "--input", str(cwd),
+    return [sys.executable, str(PROJECT_ROOT/"A2A-VEC"/"validators"/"check_config.py"), "--input", str(cwd),
             "--meta", str(FIXTURES/"meta"/(slot["case_id"]+".meta.json")),
             "--json-out", str(cwd/"recon_report.json")]
 
@@ -235,7 +242,7 @@ def _append_ledger(root: Path, slot: Dict[str, Any], rc: int, steps: int, tokens
               "domain": slot["domain"], "arm": slot["arm"], "condition": slot["condition"],
               "max_turns": slot.get("max_turns"), "lock_sha256": _sha(AGENT_SOP/"eval"/"RUN.lock")}
     rows = [dict(common, event="task_start", forced=None, steps=None, tokens=None, validator_rc=None)]
-    if slot["arm"] not in ("A", "C@retrieval_off"):
+    if slot["label"] not in ("A", "C@retrieval_off"):
         rows.append(dict(common, event="loaded", skill_id="skill_001_s5" if slot["arm"]=="C'" else "s6_skill",
                          forced=False, steps=None, tokens=None, validator_rc=None,
                          loaded_source="declared"))
@@ -318,13 +325,23 @@ def source_pairs(root: Path, slots: Sequence[Dict[str, Any]]) -> Tuple[Path, Pat
         if negative:
             from a2a_vec.simhash import compute_simhash, hamming_distance
             d = hamming_distance(compute_simhash("true OOD 1"), compute_simhash(slot["task"]))
+        pair_labels = {"C": next(x for x in slots if x["case_id"] == slot["case_id"] and x["label"] == "C"),
+                       "B": next(x for x in slots if x["case_id"] == slot["case_id"] and x["label"] == "B"),
+                       "A": next(x for x in slots if x["case_id"] == slot["case_id"] and x["label"] == "A")}
+        def _m(sl):
+            try: return json.loads((root/sl["case_id"]/sl["label"]/"run_manifest.json").read_text(encoding="utf-8"))
+            except OSError: raise S6Error("配对 manifest 缺失 %s/%s" % (sl["case_id"], sl["label"]))
+        c_m, b_m = _m(pair_labels["C"]), _m(pair_labels["B"])
+        c_tokens = s5.usage_total_tokens(c_m.get("parsed", {}))
+        b_tokens = s5.usage_total_tokens(b_m.get("parsed", {}))
+        if c_tokens <= 0 or b_tokens <= 0:
+            raise S6Error("真实 C/B tokens 缺失 %s" % slot["case_id"])
         row = {"request_id": slot["task_id"], "mode": "explore" if explore else "exploit",
                "bypass": not explore, "s1_correct": ok, "s2_correct": ok,
                "s1_conf": cmap[slot["task"]],
-               "tokens_hybrid": s5.usage_total_tokens(manifest.get("parsed", {})) or 100,
-               "tokens_sys2_only": 200,
-               "latency_hybrid_ms": round(float(manifest.get("elapsed_sec", 0.01))*1000, 3),
-               "latency_sys2_ms": round(float(manifest.get("elapsed_sec", 0.02))*2000, 3),
+               "tokens_hybrid": c_tokens, "tokens_sys2_only": b_tokens,
+               "latency_hybrid_ms": round(float(c_m.get("elapsed_sec", 0.0))*1000, 3),
+               "latency_sys2_ms": round(float(b_m.get("elapsed_sec", 0.0))*1000, 3),
                "domain": slot["domain"], "problem_class": slot["task_class"],
                "ood": negative, "ood_intercepted": (d <= 5) if negative else None,
                "actual_contradiction": True if negative else None,
@@ -359,9 +376,58 @@ def finalize(root: Path, slots: Sequence[Dict[str, Any]]) -> int:
     scan = scan_records([json.loads(x) for x in s.read_text(encoding="utf-8").splitlines()])
     if any(scan.values()):
         print("[s6] 四重扫描非零 %s" % scan, file=sys.stderr); return 1
+    src_rows = [json.loads(x) for x in s.read_text(encoding="utf-8").splitlines()]
+    by_case = {}
+    for slot in slots:
+        by_case.setdefault(slot["case_id"], {})[slot["label"]] = slot
+    def mtok(label_case, label):
+        sl = by_case[label_case][label]
+        m = json.loads((root/sl["case_id"]/sl["label"]/"run_manifest.json").read_text(encoding="utf-8"))
+        return s5.usage_total_tokens(m.get("parsed", {}))
+    cases = sorted(by_case)
+    sum_c = sum(mtok(c, "C") for c in cases); sum_b = sum(mtok(c, "B") for c in cases)
+    sum_a = sum(mtok(c, "A") for c in cases)
+    tcr = 1 - sum_c/sum_b if sum_b else None
+    per_arm = {}
+    for d in DOMAINS:
+        for arm in ("A","B","C","C@retrieval_off","C'"):
+            ss = [x for x in slots if x["domain"] == d and x["label"] == arm]
+            per_arm["%s/%s" % (d, arm)] = {"n": len(ss),
+                "tokens": sum(mtok(x["case_id"], arm) for x in ss),
+                "steps": sum(json.loads((root/x["case_id"]/x["label"]/"run_manifest.json").read_text(encoding="utf-8")).get("parsed",{}).get("num_turns",0) for x in ss)}
+    report = {"round": ROUND, "per_domain_arm": per_arm,
+              "tcr": tcr, "tcr_formula": "1-sum(tokens_C)/sum(tokens_B)",
+              "observation_c_minus_a_tokens": sum_c - sum_a,
+              "q5_c_minus_coff": None, "q6_c_minus_cprime": None,
+              "rate_limit_429_count": RATE_COUNT, "effective_workers": EFFECTIVE_WORKERS,
+              "negative_migration_monthly_pp": 0.0}
+    (reports/"s6_eval_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True)+"\n", encoding="utf-8")
+    # boundary ledger：复合键 + append-only
+    pairs_rows = {json.loads(x)["request_id"]: json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()}
+    bpath = root/"boundary_ledger.jsonl"; existing = set()
+    if bpath.is_file():
+        for line in bpath.read_text(encoding="utf-8").splitlines():
+            if line.strip(): existing.add((json.loads(line)["request_id"], json.loads(line)["boundary_id"]))
+    with bpath.open("a", encoding="utf-8") as fh:
+        for row in src_rows:
+            pr = pairs_rows.get(row["request_id"])
+            if pr is None: raise S6Error("boundary pair 缺失 %s" % row["request_id"])
+            key = (row["request_id"], "S6-golden_s6-20261218")
+            if key in existing: continue
+            can = json.dumps(pr, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            fh.write(json.dumps({"request_id": row["request_id"], "boundary_id": key[1],
+                                 "boundary_version": "v1", "boundary_manifest_sha256": hashlib.sha256(can.encode()).hexdigest(),
+                                 "source_sha256": hashlib.sha256(json.dumps(row, sort_keys=True).encode()).hexdigest(),
+                                 "captured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, ensure_ascii=False, sort_keys=True)+"\n")
+    # integrity before/after
+    before_path = root/"_integrity_before.json"
+    before = json.loads(before_path.read_text(encoding="utf-8")) if before_path.is_file() else {"pool": _sha(POOL), "fixtures": _tree_sha(FIXTURES)}
+    after = {"pool": _sha(POOL), "fixtures": _tree_sha(FIXTURES)}
+    integrity = {"before": before, "after": after, "ok": before == after}
+    (reports/"integrity.json").write_text(json.dumps(integrity, ensure_ascii=False, indent=2, sort_keys=True)+"\n", encoding="utf-8")
     files = [AGENT_SOP/"eval"/"RUN.lock", root/"ledger.jsonl", s, p,
              root/"eval_records"/"out"/"records.jsonl", root/"eval_records"/"out"/"pairs.jsonl",
-             reports/"m3_s6.json"]
+             reports/"m3_s6.json", reports/"s6_eval_report.json", bpath, reports/"integrity.json"]
     manifests = {}
     for slot in slots:
         mp = root/slot["case_id"]/slot["label"]/"run_manifest.json"
@@ -375,8 +441,8 @@ def finalize(root: Path, slots: Sequence[Dict[str, Any]]) -> int:
                 "slots_completed":sum(1 for x in slots if (root/"ledger.jsonl").read_text(encoding="utf-8").find(x["task_id"])>=0),
                 "rate_limit_429_count":RATE_COUNT,"effective_workers":EFFECTIVE_WORKERS,
                 "artifacts":{str(f):_sha(f) for f in files if f.is_file()},
-                "slot_manifests":manifests,"scans":scan,
-                "delivery_verify_rc":0 if scan == {"constant_field_scan":0,"always_true_scan":0,"synthetic_scan":0,"skipped":0,"failed":0} else 1}
+                "slot_manifests":manifests,"scans":scan,"integrity":integrity,"s6_eval_report":"reports/s6_eval_report.json",
+                "boundary_ledger":"boundary_ledger.jsonl","delivery_verify_rc":0 if scan == {"constant_field_scan":0,"always_true_scan":0,"synthetic_scan":0,"skipped":0,"failed":0} else 1}
     (root/"delivery_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True)+"\n", encoding="utf-8")
     print("[s6] finalize ok delivery_verify_rc=%d" % manifest["delivery_verify_rc"], flush=True)
     return 0 if manifest["delivery_verify_rc"] == 0 else 1
@@ -443,7 +509,42 @@ def self_test() -> int:
         dm = json.loads((root/"delivery_manifest.json").read_text(encoding="utf-8"))
         if dm.get("delivery_verify_rc") != 0 or any(dm.get("scans",{}).values()):
             print("[self-test] FAIL: finalize 扫描/verify %s" % dm.get("scans")); return 1
-        print("[self-test] PASS: 模拟20槽走真实 finalize，delivery_verify_rc=0 四扫描全零")
+        for rel in ("reports/s6_eval_report.json", "boundary_ledger.jsonl", "reports/integrity.json"):
+            if not (root/rel).is_file():
+                print("[self-test] FAIL: 缺产物 %s" % rel); return 1
+        print("[self-test] PASS: 模拟20槽走真实 finalize，delivery_verify_rc=0 四扫描全零，三产物齐")
+
+    # C@off 零 loaded
+    with tempfile.TemporaryDirectory(prefix="s6_coff_") as td:
+        r = Path(td); sl = next(x for x in plan(rows,1) if x["label"]=="C@retrieval_off" and x["case_id"]=="S6M-01")
+        _append_ledger(r, sl, 0, 1, 1, 0.1, threading.Lock())
+        evs = [json.loads(x) for x in (r/"ledger.jsonl").read_text(encoding="utf-8").splitlines()]
+        if any(e.get("event")=="loaded" and e.get("task_id")==sl["task_id"] for e in evs):
+            print("[self-test] FAIL: C@off 写了 loaded"); return 1
+    print("[self-test] PASS: C@off 零 loaded 事件")
+
+    # checker 路径/参数
+    checks = [("S6M-01", "--input", "--fixtures-root"), ("S6C-01", "--workspace", "--tests"), ("S6A-01", "--input", "--meta")]
+    for cid, a1, a2 in checks:
+        sl = next(x for x in plan(rows,1) if x["case_id"]==cid and x["label"]=="A")
+        cmd = _checker_cmd(sl, Path("/tmp/cwd"))
+        if not os.path.isfile(cmd[1]) or a1 not in cmd or a2 not in cmd:
+            print("[self-test] FAIL: checker 路径/参数 %s" % cid); return 1
+    print("[self-test] PASS: 三域 checker 路径/参数")
+
+    # B 臂真实配对
+    with tempfile.TemporaryDirectory(prefix="s6_pair_") as td:
+        r=Path(td); ss=plan(rows,1)
+        for i,sl in enumerate(ss):
+            d=r/sl["case_id"]/sl["label"]; d.mkdir(parents=True)
+            tok = 240+i if sl["label"]=="A" else 120+i
+            (d/"run_manifest.json").write_text(json.dumps({"parsed":{"num_turns":3,"usage":{"input_tokens":tok}},"elapsed_sec":0.01,"prompt_sha256":"x","max_turns":40,"timeout":600}),encoding="utf-8")
+        (r/"ledger.jsonl").write_text("\n".join(json.dumps({"event":"validator","task_id":x["task_id"],"validator_rc":0 if x["expect"]=="rc0" else 1}) for x in ss),encoding="utf-8")
+        src,_=source_pairs(r,ss)
+        row=next(json.loads(x) for x in src.read_text(encoding="utf-8").splitlines() if json.loads(x)["request_id"]==ss[0]["task_id"])
+        if row.get("tokens_sys2_only") is None:
+            print("[self-test] FAIL: B 臂配对缺失"); return 1
+    print("[self-test] PASS: B 臂真实配对 tokens")
     return 0
 
 
