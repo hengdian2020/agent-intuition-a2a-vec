@@ -142,6 +142,8 @@ def _write_sandbox_profile(iso_dir: Path) -> Path:
         '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/eval/runs")\n'
         '  (literal "/Users/apple/.sclaw/workspace/agent_sop/eval/golden_s6.md")\n'
         '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/skills")\n'
+        '  (subpath "/Users/apple/Desktop/Agent直觉培养/A2A-VEC/skills")\n'
+        '  (subpath "/Users/apple/Desktop/Agent直觉培养/A2A-VEC/skills_s5")\n'
         '  (subpath "/Users/apple/Desktop/Agent直觉培养/A2A-VEC/skills_s6")\n'
         '  (regex #"^/private/tmp/s6_iso_")\n'
         '  (regex #"^/tmp/s6_iso_"))\n'
@@ -150,6 +152,8 @@ def _write_sandbox_profile(iso_dir: Path) -> Path:
         '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/eval/runs")\n'
         '  (literal "/Users/apple/.sclaw/workspace/agent_sop/eval/golden_s6.md")\n'
         '  (subpath "/Users/apple/.sclaw/workspace/agent_sop/skills")\n'
+        '  (subpath "/Users/apple/Desktop/Agent直觉培养/A2A-VEC/skills")\n'
+        '  (subpath "/Users/apple/Desktop/Agent直觉培养/A2A-VEC/skills_s5")\n'
         '  (subpath "/Users/apple/Desktop/Agent直觉培养/A2A-VEC/skills_s6")\n'
         '  (regex #"^/private/tmp/s6_iso_")\n'
         '  (regex #"^/tmp/s6_iso_"))\n'
@@ -169,7 +173,7 @@ def detect_cwd_escape(stdout_text: str, iso_dir: Path) -> List[str]:
     events = doc if isinstance(doc, list) else (doc.get("events") or doc.get("messages") or [doc])
     iso_real = iso_dir.resolve()
     iso_name = iso_real.name
-    forbidden_tokens = ("s6_fixtures", "test_hidden", "skills_s6", "agent_sop/skills", "eval/runs", "rR-20261218")
+    forbidden_tokens = ("s6_fixtures", "test_hidden", "skills_s6", "skills_s5", "A2A-VEC/skills", "agent_sop/skills", "eval/runs", "rR-20261218")
     escapes = []
     for e in events:
         if not isinstance(e, dict) or e.get("type") != "function_call":
@@ -206,7 +210,9 @@ def check_bounds(timed_out: bool, elapsed: float, timeout: float, num_turns: Any
         viols.append("timed_out")
     if elapsed > float(timeout):
         viols.append("elapsed_sec(%.3f)>timeout(%s)" % (elapsed, timeout))
-    if type(num_turns) is int and num_turns > int(max_turns):
+    if type(num_turns) is not int or num_turns < 0:
+        viols.append("num_turns_invalid(%r)" % (num_turns,))
+    elif num_turns > int(max_turns):
         viols.append("num_turns(%d)>max_turns(%d)" % (num_turns, max_turns))
     return viols
 
@@ -805,7 +811,9 @@ def self_test() -> int:
             {"type":"function_call","name":"Read","arguments":{"file_path":"skills/probation/skill_001.md"}}]), iso_a)
         if len(esc_bad) < 2 or esc_good:
             print("[self-test] FAIL: detect_cwd_escape (%s, %s)" % (esc_bad, esc_good)); return 1
-        if not check_bounds(False, 611.0, 600, 130, 40) or check_bounds(False, 10.0, 600, 20, 40):
+        if (not check_bounds(False, 611.0, 600, 130, 40)
+                or not check_bounds(False, 10.0, 600, None, 40)
+                or check_bounds(False, 10.0, 600, 20, 40)):
             print("[self-test] FAIL: check_bounds"); return 1
         print("[self-test] PASS: sandbox-exec 物理隔离 + OUT_OF_CWD_ESCAPE + 超界硬门禁")
     finally:
