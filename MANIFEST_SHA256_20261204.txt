@@ -9,17 +9,18 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：4538
+# 文件总数：4539
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
-ddd903312c71643ff68833e9515d0a7d3bd1a9406d7c7ed572d527f9b4462130  444  2677  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN.lock
+069074e440861583ac22e09272fe43fdf8c804c195ca25e88a4bc9c169620892  444  3206  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN.lock
 f7b5e21568a32ec4e303e78b810398b2172aea130697f35112002881700f690b  644  1824  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN.probes.json
 a4f8233e7da9e16a17fd6867b1357e5691188bc25cccf9ae27bbb11445e55826  644  12315  /Users/apple/.sclaw/workspace/agent_sop/eval/V2_2_TODO.md
 7c79187af0878d03f8d2fe264e8bfd8fb8247c7b3a83221945e7b11ebb523faf  644  35662  /Users/apple/.sclaw/workspace/agent_sop/eval/WAVE5_PLAN_FROZEN.md
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/archive_locks/RUN-2026-11-27.dryrun-sideeffect.lock
 889007324f171b89d17e3612c839377c384f4d67026f264f7c453020bc921768  444  1583  /Users/apple/.sclaw/workspace/agent_sop/eval/archive_locks/RUN-2026-12-02.lock
 946e7084bbe837ac373e44e8cad455ad166391c125e4c73465d1cc1ebf71adf7  444  2016  /Users/apple/.sclaw/workspace/agent_sop/eval/archive_locks/RUN-2026-12-16-S4-spacebunny.lock
+ddd903312c71643ff68833e9515d0a7d3bd1a9406d7c7ed572d527f9b4462130  444  2677  /Users/apple/.sclaw/workspace/agent_sop/eval/archive_locks/RUN-2026-12-17-S5A-spacebunny.lock
 23f7c81ecec271acf3883aa922632cb56c246870c592c81089b69f72006ed01d  644  3856  /Users/apple/.sclaw/workspace/agent_sop/eval/candidate.md
 5a2d22afce31adfef4bbcf370d87b071bbb8eb537bb6524d17a2ad9bffc8063d  644  16257  /Users/apple/.sclaw/workspace/agent_sop/eval/eval_mode_spec.md
 1384ecc11afb69e3e8f43576d092e8a875a9d481027e928398e8772b2fe517f1  644  265  /Users/apple/.sclaw/workspace/agent_sop/eval/fixtures/CAND-01/detail.csv
