@@ -9,11 +9,11 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：7983
+# 文件总数：7994
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
-ed426121fe51566e99be3eaf7cba7689caf990271f0c6d5e6ee0c982a8b6dbe0  444  4887  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN.lock
+be34389afa200f026da820091e18176726bbb9c29c0a4b3809dd7079ee05b851  444  4887  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN.lock
 f7b5e21568a32ec4e303e78b810398b2172aea130697f35112002881700f690b  644  1824  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN.probes.json
 a4f8233e7da9e16a17fd6867b1357e5691188bc25cccf9ae27bbb11445e55826  644  12315  /Users/apple/.sclaw/workspace/agent_sop/eval/V2_2_TODO.md
 7c79187af0878d03f8d2fe264e8bfd8fb8247c7b3a83221945e7b11ebb523faf  644  35662  /Users/apple/.sclaw/workspace/agent_sop/eval/WAVE5_PLAN_FROZEN.md
@@ -6550,6 +6550,17 @@ d3df34f99b69b7871e331366351aabe47d53abf68d055ac7b12857dbd9217b54  644  6445  /Us
 5af6c5d9ecf4b6d0da69f19f101fef14b6fad12099a993ad398ff09f4876fce8  644  380  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-20261218-crossdomain/reports/integrity.json
 919ee718bae9e48e6607db443b0f3ebe3ea6cf2cc82703a07dfe518705355515  644  4576  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-20261218-crossdomain/reports/m3_s6.json
 e0d4142b35503ebc2b93d65e6f89fa624c0b2b221ce60edd3d35cdbdb862bfe7  644  2245  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-20261218-crossdomain/reports/s6_eval_report.json
+862b8122cc1d4bbc06d71a9c8d92849eaa7f90f635a6196e76a20a041c9507b9  644  12440  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-20261218-recompute-v2/boundary_ledger.jsonl
+ef22682aef523d1a3e14bc9ba5f59c634ec023f492d19c975aff0bd50b4e306b  644  65815  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-20261218-recompute-v2/delivery_manifest.json
+223471efcc719337c6707920e411900d3fecc1507deac97375c4b209988e48c9  644  10373  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-20261218-recompute-v2/eval_records/out/pairs.jsonl
+968cb212dff0ee465451905e389795fa81c029f8675d63b66ecb06addfe12f89  644  19462  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-20261218-recompute-v2/eval_records/out/records.jsonl
+02afe1a6973371fbebb282e5e4563119a144f92be72a950111bf79e88f669667  644  7493  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-20261218-recompute-v2/eval_records/pairs_source.jsonl
+ae828b85f9099cb538ab32adf2f08b8e4d98c8a673fb38394f54aaa4bcb3609d  644  15942  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-20261218-recompute-v2/eval_records/source.jsonl
+ae9a6b66dd2b5b2667e0311a398b31e4b1bdec81f11057e83488def56f16bc65  644  175959  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-20261218-recompute-v2/ledger.jsonl
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  644  0  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-20261218-recompute-v2/ledger.lock
+8c4a8b9dede0db424f62d72fe19d82f65ca7153296e61763dbc7e38d1cca9bb7  644  380  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-20261218-recompute-v2/reports/integrity.json
+1b394ab56b19ae76739eacbc9270d7088c6d9e4f7e0b8b0594d517d806d07df3  644  5279  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-20261218-recompute-v2/reports/m3_s6.json
+48034470a3626286c7173ec3cee9df133d3fea756622b443db4f82166f802691  644  10848  /Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-20261218-recompute-v2/reports/s6_eval_report.json
 8a1a0022304e654488e98822f3229f1372d20ed1e49667b43b013b6cc10e2534  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-01/input/detail.csv
 8a1a0022304e654488e98822f3229f1372d20ed1e49667b43b013b6cc10e2534  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-01/input/summary.csv
 881adbd888045f6e6be737eeb0a74f3ed7defd0a0ac595ee516c52042d0317ac  644  59  /Users/apple/.sclaw/workspace/agent_sop/eval/s5b_fixtures/cases/V22B-02/input/detail.csv
@@ -7397,7 +7408,7 @@ e9c98b1d17ff5afefc24b2041c641f2fdc5092d53c3efc0cac5ed4e0e1200ac3  755  19746  A2
 6d539f2722ac5c0119d8a54d97a4495997d64c4bafc3a4d057acb18d651abe38  755  42997  A2A-VEC/scripts/run_s4_spacebunny.py
 6df591b11e01875a18cd0b18e8846b13f2f56f3959928bd1d228893e8d73260e  755  52933  A2A-VEC/scripts/run_s5_spacebunny.py
 c3d579fbee0c89c6fdecebc5a427e4660b7e48c47e42ac2b06794b08a9292aaa  755  11311  A2A-VEC/scripts/run_s5b_graduation.py
-b8d7d8597b6302ccc18f04d1e95aba5b2f17923cb7ef3a7e528f0b470edb85b4  755  48098  A2A-VEC/scripts/run_s6_crossdomain.py
+4ac608d714f58c8a926f447a3e2f9d0b529f69faa5fc17aa1e25b4031b1dfe34  755  49101  A2A-VEC/scripts/run_s6_crossdomain.py
 adb0bf5c8650fbb7ff3521c2ecd70ab64e47f4b435d99e4e40976b5c00ce3b30  644  1369  A2A-VEC/skills_s5/probation/skill_001_monthly_close_recon.md
 a3f80c784087fe085b6856db9f3b3ee788784c175d8e01710ea5c7d7cdce0664  644  195  A2A-VEC/skills_s5/registry.md
 99862006d1b2785643ef06f9c8b70bb4a9159b9166de9b6abff1eb1d02d59448  644  394  A2A-VEC/skills_s5/routing.md
