@@ -37,7 +37,8 @@ DEFAULT_ANCHOR_PATH = Path(__file__).resolve().parent / "BASELINE_ANCHOR.json"
 # baseline change and therefore requires a code review, not a data edit.
 BASELINE_ANCHOR_SHA256 = "474392115d51cdf0372a7ee211b3a4230b21a47ef693665abf86bab0bb0b9a7c"
 
-_CHUNK = 1024 * 1024
+# Keep the default dependency set (including calibration) bound to this code version.
+DEFAULT_MANIFEST_SHA256 = "394176b12da2d9c8861bb4dc04c99e78058e584fff8d78b98c1199ee0d43fe47"
 
 
 class IntegrityError(RuntimeError):
@@ -144,6 +145,16 @@ def verify_baseline_anchor(
     return anchor
 
 
+def _resource(root, relative):
+    # Installed wheels keep the locked spec inside a2a_vec. Never fall back
+    # to a shipped copy for an explicitly supplied external project tree.
+    packaged = Path(__file__).resolve().parents[1] / "resources"
+    if (root.resolve()==DEFAULT_PROJECT_ROOT and str(relative)=="a2a_vec_v1_0_2_final.md"
+            and packaged.is_dir()):
+        return (packaged / relative).resolve()
+    return (root / relative).resolve()
+
+
 def verify_baseline_registry(
     lock_path: Union[str, Path],
     project_root: Optional[Union[str, Path]] = None,
@@ -181,9 +192,11 @@ def verify_baseline_registry(
     declared = entries.get("spec_sha256")
     if not spec_file or not declared:
         raise IntegrityError("BASELINE_LOCK_INCOMPLETE", path)
-    target = Path(spec_file)
-    if not target.is_absolute():
-        target = root / target
+    target = _resource(root,spec_file)
+    try:
+        target.relative_to(root.resolve())
+    except ValueError:
+        raise IntegrityError("BASELINE_PATH_ESCAPE", target)
     if not target.is_file():
         raise IntegrityError("MISSING_DEPENDENCY", target)
     actual = sha256_file(target)
@@ -215,7 +228,11 @@ def load_manifest(manifest_path: Union[str, Path]) -> Dict[str, Any]:
     if not path.is_file():
         raise IntegrityError("MANIFEST_MISSING", path)
     try:
-        data = json.loads(read_bytes_stable(path).decode("utf-8"))
+        raw = read_bytes_stable(path)
+        if path.resolve() == DEFAULT_MANIFEST_PATH.resolve():
+            if hashlib.sha256(raw).hexdigest() != DEFAULT_MANIFEST_SHA256:
+                raise IntegrityError("MANIFEST_SHA256_MISMATCH", path)
+        data = json.loads(raw.decode("utf-8"))
     except (OSError, ValueError, UnicodeDecodeError) as exc:
         raise IntegrityError("MANIFEST_UNREADABLE", path, str(exc))
     if not isinstance(data, dict):
@@ -264,7 +281,7 @@ def verify_dependencies(
         relative = Path(raw_path)
         if relative.is_absolute():
             raise IntegrityError("MANIFEST_PATH_ABSOLUTE", relative)
-        target = (root / relative).resolve()
+        target = _resource(root,relative)
         try:
             target.relative_to(root.resolve())
         except ValueError:

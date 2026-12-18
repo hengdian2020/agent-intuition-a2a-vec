@@ -12,8 +12,10 @@ question, reference_answer, domain, problem_class.
 
 import hashlib
 import json
+import re
 from typing import Any, Dict
 
+SHA256_RE = re.compile(r"[0-9a-fA-F]{64}")
 PAIR_CONTENT_FIELDS = ("question", "reference_answer", "domain", "problem_class")
 
 
@@ -23,6 +25,10 @@ def canonical_pair_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
     missing = [key for key in PAIR_CONTENT_FIELDS if key not in payload]
     if missing:
         raise ValueError("pair payload missing fields: %s" % ",".join(missing))
+    for key in PAIR_CONTENT_FIELDS:
+        value = payload[key]
+        if value is None or (isinstance(value, str) and not value.strip()):
+            raise ValueError("PAIR_FIELD_EMPTY: %s" % key)
     return {key: payload[key] for key in PAIR_CONTENT_FIELDS}
 
 
@@ -30,6 +36,7 @@ def canonical_pair_json(payload: Dict[str, Any]) -> str:
     return json.dumps(
         canonical_pair_payload(payload),
         sort_keys=True,
+        allow_nan=False,
         ensure_ascii=False,
         separators=(",", ":"),
     )

@@ -699,25 +699,52 @@ def run_mcp_server() -> None:
         sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
         sys.stdout.flush()
 
+    # Content-Length counts bytes. Reading decoded characters consumes the next
+    # frame when a single Unicode character occupies multiple UTF-8 bytes.
+    stream = sys.stdin.buffer
     try:
         while True:
-            line = sys.stdin.readline()
+            line = stream.readline()
             if not line:
                 break
             raw = line.strip()
             if not raw:
                 continue
-
-            if raw.lower().startswith("content-length:"):
-                length = int(raw.split(":", 1)[1].strip())
-                while True:
-                    hdr = sys.stdin.readline()
-                    if not hdr or hdr.strip() == "":
-                        break
-                body = sys.stdin.read(length)
-                req = json.loads(body)
-            else:
-                req = json.loads(raw)
+            try:
+                if raw.lower().startswith(b"content-length:"):
+                    length = int(raw.split(b":", 1)[1].strip())
+                    if length < 0:
+                        raise ValueError("invalid length")
+                    while True:
+                        hdr = stream.readline()
+                        if not hdr or not hdr.strip():
+                            break
+                    raw = stream.read(length)
+                    if len(raw) != length:
+                        raise ValueError("incomplete frame")
+                req = json.loads(raw.decode("utf-8"))
+            except (ValueError, OverflowError):
+                write_response(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": None,
+                        "error": {"code": -32700, "message": "Parse error"},
+                    }
+                )
+                continue
+            if (
+                type(req) is not dict
+                or type(req.get("params", {})) is not dict
+                or type(req.get("method")) is not str
+            ):
+                write_response(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": None,
+                        "error": {"code": -32600, "message": "Invalid request"},
+                    }
+                )
+                continue
 
             req_id = req.get("id")
             method = req.get("method", "")

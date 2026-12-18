@@ -1,6 +1,6 @@
 """Routing, E4 3-level consistency, E5 append-only supersede, and E8-a arbitration (Python 3.9.6)."""
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from a2a_vec.anchors import AnchorVerifier
 from a2a_vec.arbitration import ArbitrationManager
@@ -42,7 +42,7 @@ def check_consistency_e4(
             va, vb = pa.data[k], pb.data[k]
             if isinstance(va, (int, float)) and isinstance(vb, (int, float)):
                 if not isinstance(va, bool) and not isinstance(vb, bool):
-                    if abs(float(va) - float(vb)) > tol:
+                    if abs(va - vb) > tol:
                         return "CONFLICT"
 
     # L3
@@ -111,6 +111,18 @@ class A2AVecRouter:
         Shared write path for ASSERT / UPDATE.
         Returns dict with status, flags, packet_id, events.
         """
+        # Identity is append-only. Do this before touching clocks, even if
+        # the caller passes the very same object that the store holds.
+        previous = self.store.packets.get(pkt.id)
+        if previous is not None:
+            same = (pkt.src == previous.src and pkt.vec_header.rel == previous.vec_header.rel
+                    and pkt.payload == previous.payload and pkt.vec_header.sem == previous.vec_header.sem)
+            if same and pkt.vec_header.rel.op == "UPDATE":
+                return dict(status="IDEMPOTENT_OK", flags=[], packet_id=pkt.id, events=[])
+            if not same or pkt.vec_header.rel.op != "CONTRADICT" or previous is pkt:
+                status = "IDEMPOTENT_OK" if same else "REJECT_ID_COLLISION"
+                return dict(status=status, flags=[], packet_id=pkt.id, events=[])
+
         pkt.ts = now
         pkt.created_at = now
 
@@ -124,19 +136,7 @@ class A2AVecRouter:
                     target_id = pkt.vec_header.rel.refs[0]
                 target = self.store.packets.get(target_id) if target_id else None
                 if target is not None:
-                    result = self.contradict.apply(pkt, target, now)
-                    for event in result["events"]:
-                        self.store.append_event(
-                            event["event"], event["packet_id"], event["detail"], now
-                        )
-                    return {
-                        "status": result["decision"],
-                        "flags": flags + result.get("flags", []),
-                        "packet_id": pkt.id,
-                        "target_id": target_id,
-                        "events": [e["event"] for e in result["events"]],
-                        "ledger_entry": result.get("ledger_entry"),
-                    }
+                    return self._handle_contradict(pkt, now, flags)
             return {"status": status, "flags": flags, "packet_id": pkt.id, "events": []}
 
         # Handle UPDATE (E5 / E5-a)
@@ -173,39 +173,7 @@ class A2AVecRouter:
         # E8-a explicit dispatch priority:
         # 1) L1/L2 conflict -> E8 arbitration (freeze gated by per-source rate limit)
         if conflicts:
-            parties = [pkt.id] + [c.id for c in conflicts]
-            self.store.packets[pkt.id] = pkt
-            freeze = self.arbitration.request_freeze(pkt.src, parties, now)
-            if not freeze["allowed"]:
-                self.store.append_event(
-                    "FREEZE_RATE_LIMITED_LEDGER_ONLY",
-                    pkt.id,
-                    {"conflict_ids": [c.id for c in conflicts], "flags": flags},
-                    now,
-                )
-                return {
-                    "status": "INGESTED_OK_RATE_LIMITED",
-                    "flags": flags + ["FREEZE_RATE_LIMITED"],
-                    "packet_id": pkt.id,
-                    "events": scan_events + ["FREEZE_RATE_LIMITED:%s" % pkt.src],
-                }
-            self.store.append_event(
-                "ARBITRATE_FROZEN",
-                pkt.id,
-                {
-                    "conflict_ids": [c.id for c in conflicts],
-                    "case_id": freeze["case_id"],
-                    "flags": flags,
-                },
-                now,
-            )
-            return {
-                "status": "FROZEN_FOR_ARBITRATION",
-                "flags": flags,
-                "packet_id": pkt.id,
-                "case_id": freeze["case_id"],
-                "events": scan_events,
-            }
+            return self._freeze(pkt, conflicts, now, flags, scan_events)
 
         # 2) L3 exact equivalence -> DEDUP renew (ts only; never raise conf or reset last_verified_at)
         for eq in equivalents:
@@ -246,71 +214,90 @@ class A2AVecRouter:
             "events": scan_events,
         }
 
-    def _handle_update(self, new_pkt: A2AVecPacket, now: int, flags: List[str]) -> Dict[str, Any]:
-        target_id = new_pkt.vec_header.rel.target_id
-        if not target_id or target_id not in self.store.packets:
-            return {"status": "REJECT_TARGET_NOT_FOUND", "flags": flags, "packet_id": new_pkt.id, "events": []}
-
-        old_pkt = self.store.packets[target_id]
-
-        # Idempotency on (new_id, target_id)
-        if old_pkt.superseded_by == new_pkt.id:
-            return {"status": "IDEMPOTENT_OK", "flags": flags, "packet_id": new_pkt.id, "events": []}
-
-        if old_pkt.status in ("SUSPENDED", "FROZEN"):
-            return {"status": "REJECT_TARGET_LOCKED", "flags": flags, "packet_id": new_pkt.id, "events": []}
-
-        if new_pkt.vec_header.sem.domain != old_pkt.vec_header.sem.domain:
-            return {"status": "REJECT_CROSS_DOMAIN", "flags": flags, "packet_id": new_pkt.id, "events": []}
-
-        # Dead target -> treat as ordinary ingest and mark REPLACED_EXPIRED
-        if is_dead(old_pkt, now):
-            old_pkt.status = "SUPERSEDED"
-            old_pkt.superseded_by = new_pkt.id
-            self.store.packets[new_pkt.id] = new_pkt
-            self.store.append_event("REPLACED_EXPIRED", old_pkt.id, {"by": new_pkt.id}, now)
-            return {"status": "INGESTED_OK", "flags": flags + ["REPLACED_EXPIRED"], "packet_id": new_pkt.id, "events": []}
-
-        if new_pkt.src == old_pkt.src:
-            # Same-author monotonicity check
-            if (
-                new_pkt.vec_header.epi.state_eff == old_pkt.vec_header.epi.state_eff
-                and new_pkt.vec_header.epi.conf < old_pkt.vec_header.epi.conf
-            ):
-                return {"status": "REJECT_NON_MONOTONIC", "flags": flags, "packet_id": new_pkt.id, "events": []}
-        else:
-            # Cross-src UPDATE rules (E5-a)
-            if not (new_pkt.payload.claim_key and old_pkt.payload.claim_key):
-                return {"status": "REJECT_CROSS_SRC_NO_CLAIM_KEY", "flags": flags, "packet_id": new_pkt.id, "events": []}
-            if new_pkt.payload.claim_key != old_pkt.payload.claim_key or new_pkt.payload.polarity != old_pkt.payload.polarity:
-                return {"status": "REJECT_CLAIM_MISMATCH", "flags": flags, "packet_id": new_pkt.id, "events": []}
-            if check_consistency_e4(new_pkt, old_pkt) == "CONFLICT":
-                return {"status": "REJECT_CONFLICT_USE_ARBITRATION", "flags": flags, "packet_id": new_pkt.id, "events": []}
-            strictly_higher = new_pkt.vec_header.epi.state_eff > old_pkt.vec_header.epi.state_eff
-            strictly_more_evidence = (
-                new_pkt.vec_header.epi.state_eff == old_pkt.vec_header.epi.state_eff
-                and new_pkt.n_independent > old_pkt.n_independent
+    def _freeze(self, pkt, conflicts, now, flags, scan_events):
+        parties = [pkt.id] + [c.id for c in conflicts]
+        self.store.packets[pkt.id] = pkt
+        freeze = self.arbitration.request_freeze(pkt.src, parties, now)
+        if not freeze["allowed"]:
+            self.store.append_event(
+                "FREEZE_RATE_LIMITED_LEDGER_ONLY",
+                pkt.id,
+                {"conflict_ids": [c.id for c in conflicts], "flags": flags},
+                now,
             )
-            if not (strictly_higher or strictly_more_evidence):
-                return {"status": "REJECT_INSUFFICIENT_AUTHORITY", "flags": flags, "packet_id": new_pkt.id, "events": []}
-
-        # Append-only supersede
-        old_pkt.status = "SUPERSEDED"
-        old_pkt.superseded_by = new_pkt.id
-        self.store.packets[new_pkt.id] = new_pkt
-        self.store.append_event("SUPERSEDE", old_pkt.id, {"by": new_pkt.id}, now)
-        # E7: successful UPDATE triggers downstream re-verification of the old node,
-        # with cascade events written in the same batch as the supersede event.
-        cascade_res = self.cascade.cascade(
-            [old_pkt.id], now, reason="SUPERSEDE"
+            return {
+                "status": "INGESTED_OK_RATE_LIMITED",
+                "flags": flags + ["FREEZE_RATE_LIMITED"],
+                "packet_id": pkt.id,
+                "events": scan_events + ["FREEZE_RATE_LIMITED:%s" % pkt.src],
+            }
+        self.store.append_event(
+            "ARBITRATE_FROZEN",
+            pkt.id,
+            {
+                "conflict_ids": [c.id for c in conflicts],
+                "case_id": freeze["case_id"],
+                "flags": flags,
+            },
+            now,
         )
         return {
-            "status": "SUPERSEDED_OK",
+            "status": "FROZEN_FOR_ARBITRATION",
             "flags": flags,
-            "packet_id": new_pkt.id,
-            "events": cascade_res["events"],
-            "cascade": cascade_res,
+            "packet_id": pkt.id,
+            "case_id": freeze["case_id"],
+            "events": scan_events,
         }
+
+    def _handle_update(self, pkt: A2AVecPacket, now: int, flags: List[str]) -> Dict[str, Any]:
+        def reply(status, **details):
+            return dict(status=status, flags=flags, packet_id=pkt.id, events=[], **details)
+
+        target_id = pkt.vec_header.rel.target_id
+        old = self.store.packets.get(target_id)
+        if not target_id or old is None:
+            return reply("REJECT_TARGET_NOT_FOUND")
+        if old.status != "ACTIVE" or old.superseded_by:
+            return reply("REJECT_TARGET_LOCKED")
+        if pkt.vec_header.sem.domain != old.vec_header.sem.domain:
+            return reply("REJECT_CROSS_DOMAIN")
+
+        expired = is_dead(old, now)
+        if not expired:
+            same_source = pkt.src == old.src
+            if not same_source and not (pkt.payload.claim_key and old.payload.claim_key):
+                return reply("REJECT_CROSS_SRC_NO_CLAIM_KEY")
+            if pkt.payload.claim_key != old.payload.claim_key:
+                return reply("REJECT_CLAIM_MISMATCH")
+            if pkt.payload.polarity != old.payload.polarity:
+                if same_source:
+                    return reply("REJECT_SELF_CONTRADICTION")
+                return self._freeze(pkt, [old], now, flags, [])
+            new_epi, old_epi = pkt.vec_header.epi, old.vec_header.epi
+            if same_source:
+                if new_epi.state_eff < old_epi.state_eff or new_epi.conf < old_epi.conf:
+                    return reply("REJECT_NON_MONOTONIC")
+            else:
+                if check_consistency_e4(pkt, old) == "CONFLICT":
+                    return reply("REJECT_CONFLICT_USE_ARBITRATION")
+                new_strength = (new_epi.state_eff, pkt.n_independent)
+                old_strength = (old_epi.state_eff, old.n_independent)
+                if new_strength == old_strength:
+                    return reply("ARBITRATION_REQUIRED")
+                if new_strength < old_strength:
+                    return reply("REJECT_INSUFFICIENT_AUTHORITY")
+
+        old.status = "SUPERSEDED"
+        old.superseded_by = pkt.id
+        self.store.packets[pkt.id] = pkt
+        event = "REPLACED_EXPIRED" if expired else "SUPERSEDE"
+        self.store.append_event(event, old.id, {"by": pkt.id}, now)
+        cascade = self.cascade.cascade([old.id], now, reason=event)
+        if expired:
+            flags.append(event)
+        result = reply("INGESTED_OK" if expired else "SUPERSEDED_OK", cascade=cascade)
+        result["events"] = cascade["events"]
+        return result
 
     def _handle_contradict(
         self,
@@ -342,7 +329,7 @@ class A2AVecRouter:
             )
 
         if result["decision"] != "REJECT_EXPIRED":
-            self.store.packets[pkt.id] = pkt
+            self.store.packets.setdefault(pkt.id, pkt)
 
         return {
             "status": result["decision"],
@@ -406,3 +393,40 @@ class A2AVecRouter:
                 matched.append(pkt)
         matched.sort(key=lambda p: authority_key(p, now), reverse=True)
         return matched
+
+
+    def query_many(
+        self, requests: Iterable[Tuple[Tuple[int, int], str]], now: int,
+    ) -> List[List[A2AVecPacket]]:
+        """Repeated query(domain, lsh, now) over a stable store, in input order.
+
+        No persistent cache. The next call observes changes to packet fields.
+        """
+        from a2a_vec.simhash import batch_neighbors
+
+        requests = list(requests)
+        groups = {}
+        for pos, (domain, lsh) in enumerate(requests):
+            groups.setdefault(domain, []).append((pos, int(lsh, 16)))
+        results = [[] for _ in requests]
+        if not groups:
+            return results
+        buckets = {domain: ([], [], []) for domain in groups}
+        for pid, pkt in self.store.packets.items():
+            domain = pkt.vec_header.sem.domain
+            if pkt.status == "ACTIVE" and domain in buckets:
+                ids, hashes, radii = buckets[domain]
+                ids.append(pid)
+                hashes.append(int(pkt.vec_header.sem.lsh, 16))
+                radii.append(pkt.vec_header.epi.r_lsh)
+        for domain, group in groups.items():
+            ids, hashes, radii = buckets[domain]
+            indices = batch_neighbors(hashes, radii, [q for _, q in group])
+            for (pos, _), matches in zip(group, indices):
+                # Apply time filters only to hits. Match the serial tie-break
+                # (packet key ascending) before stable authority sort.
+                hits = [self.store.packets[pid] for pid in sorted(ids[i] for i in matches)]
+                live = [p for p in hits if not is_dead(p, now)]
+                live.sort(key=lambda p: authority_key(p, now), reverse=True)
+                results[pos] = live
+        return results

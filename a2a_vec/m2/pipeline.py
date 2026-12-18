@@ -17,7 +17,7 @@ Stdlib only; no pydantic/numpy. Python 3.9 compatible.
 """
 import hashlib
 import json
-import os
+
 from typing import Any, Dict, List, Optional, Tuple
 
 from a2a_vec.schema import (
@@ -47,19 +47,40 @@ def _anchors(node: Dict[str, Any]) -> List[Dict[str, Any]]:
     return list(node.get("anchors") or [])
 
 
+def _verified(anchor):
+    rc = (anchor.get("receipt") or {}).get("exit_code")
+    return anchor.get("kind") in HARD_ANCHOR_KINDS and type(rc) is int and rc == 0
+
+
 def check_state(node: Dict[str, Any]) -> None:
-    """Stage 1 hard gate. Raises GateReject with a machine-readable reason."""
-    if int(node.get("state_eff", 0)) < 2:
+    state = node.get("state_eff", 0)
+    if type(state) is not int or state < 2:
         raise GateReject("STATE_LT_2")
-    for a in _anchors(node):
-        if a.get("kind") in HARD_ANCHOR_KINDS:
-            rc = (a.get("receipt") or {}).get("exit_code")
-            if rc == 0:
-                return
-    raise GateReject("NO_HARD_ANCHOR")
+    if not any(map(_verified, _anchors(node))):
+        raise GateReject("NO_HARD_ANCHOR")
 
 
-def slice_trajectory(steps: List[Dict[str, Any]]) -> Dict[str, Any]:
+def _order(nodes):
+    # Kahn's algorithm. Repeated references count as parallel edges.
+    users = {k: [] for k in nodes}
+    degree = {key: len(n["refs"]) for key, n in nodes.items()}
+    ready = [k for k in nodes if not degree[k]]
+    for key, n in nodes.items():
+        for r in n["refs"]:
+            if r not in users:
+                raise ValueError("ref %s of %s does not exist" % (r, key))
+            users[r].append(key)
+    for key in ready:
+        for user in users[key]:
+            degree[user] -= 1
+            if not degree[user]:
+                ready.append(user)
+    if len(ready) != len(nodes):
+        raise ValueError("refs DAG cycle at %s" % next(k for k in nodes if degree[k]))
+    return ready
+
+
+def _slice(steps):
     """Stage 2: build DERIVE nodes and a refs DAG; reject unknown/cyclic refs."""
     nodes: Dict[str, Dict[str, Any]] = {}
     for s in steps:
@@ -70,7 +91,7 @@ def slice_trajectory(steps: List[Dict[str, Any]]) -> Dict[str, Any]:
             "id": nid,
             "kind": s.get("kind", "claim"),          # claim | tool | observed
             "text": s.get("text", ""),
-            "state_eff": int(s.get("state_eff", 0)),
+            "state_eff": s.get("state_eff", 0),
             "anchors": _anchors(s),
             "refs": [str(r) for r in (s.get("refs") or [])],
             "outcome": s.get("outcome", "ok"),        # ok | fail
@@ -79,39 +100,29 @@ def slice_trajectory(steps: List[Dict[str, Any]]) -> Dict[str, Any]:
             "conf": float(s.get("conf", 0.9)),
             "temporary": bool(s.get("temporary", s.get("kind", "claim") == "claim")),
         }
-    for nid, n in nodes.items():
-        for r in n["refs"]:
-            if r not in nodes:
-                raise ValueError("ref %s of %s does not exist" % (r, nid))
-
-    # cycle check (DFS colors)
-    color: Dict[str, int] = {}
-
-    def visit(nid: str) -> None:
-        c = color.get(nid, 0)
-        if c == 1:
-            raise ValueError("refs DAG cycle at %s" % nid)
-        if c == 2:
-            return
-        color[nid] = 1
-        for r in nodes[nid]["refs"]:
-            visit(r)
-        color[nid] = 2
-
-    for nid in sorted(nodes):
-        visit(nid)
-
-    roots = sorted(nid for nid, n in nodes.items() if not n["refs"])
-    leaves = sorted(nid for nid, n in nodes.items()
-                    if not any(nid in o["refs"] for o in nodes.values()))
-    return {"nodes": nodes, "roots": roots, "leaves": leaves}
+    order = _order(nodes)
+    referenced = {r for n in nodes.values() for r in n["refs"]}
+    roots = sorted(k for k, n in nodes.items() if not n["refs"])
+    return {"nodes": nodes, "roots": roots, "leaves": sorted(nodes.keys() - referenced)}, order
 
 
-def truth_gate(dag: Dict[str, Any]) -> Tuple[Dict[str, Any], List[Dict[str, str]]]:
+def slice_trajectory(steps):
+    return _slice(steps)[0]
+
+
+def _external(node):
+    return any(a.get("external", True) is True and _verified(a) for a in node["anchors"])
+
+
+def truth_gate(dag: Dict[str, Any], *, _topo=None) -> Tuple[Dict[str, Any], List[Dict[str, str]]]:
     """Stage 3: apply the hard gate to every node; reject nodes with bad refs."""
     nodes = dag["nodes"]
     accepted: Dict[str, Any] = {}
     rejected: List[Dict[str, str]] = []
+    external = {}
+    for key in _topo if _topo is not None else _order(nodes):
+        node = nodes[key]
+        external[key] = _external(node) or any(external[r] for r in node["refs"])
     for nid in sorted(nodes):
         n = nodes[nid]
         if n["outcome"] == "fail":
@@ -124,14 +135,14 @@ def truth_gate(dag: Dict[str, Any]) -> Tuple[Dict[str, Any], List[Dict[str, str]
             continue
         bad_refs = [r for r in n["refs"]
                     if nodes[r]["outcome"] == "fail"
-                    or int(nodes[r]["state_eff"]) < 2]
+                    or type(nodes[r]["state_eff"]) is not int or nodes[r]["state_eff"] < 2]
         if bad_refs:
             rejected.append({"id": nid, "reason": "UNVERIFIED_REF:" + ",".join(bad_refs)})
             continue
         # Qoder M2-b: a closed DERIVE chain whose anchors are all internal to
         # that same chain is self-supporting even when every node has a hard
         # anchor.  Require at least one anchor independent of the closure.
-        if not closure_has_external_anchor(nid, nodes):
+        if not external[nid]:
             rejected.append({"id": nid, "reason": "CLOSURE_NO_EXTERNAL_ANCHOR"})
             continue
         accepted[nid] = n
@@ -155,9 +166,8 @@ def closure_has_external_anchor(nid: str, nodes: Dict[str, Any]) -> bool:
         n = nodes.get(cur)
         if n is None:
             continue
-        for a in _anchors(n):
-            if a.get("kind") in HARD_ANCHOR_KINDS and a.get("external", True):
-                return True
+        if _external(n):
+            return True
         stack.extend(n["refs"])
     return False
 
@@ -168,34 +178,30 @@ def effective_dedup_radius(candidate_recall_r: int, dedup_merge_r: int) -> int:
     return int(min(int(candidate_recall_r), int(dedup_merge_r)))
 
 
-def collapse(dag: Dict[str, Any], accepted: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
+def collapse(dag: Dict[str, Any], accepted: Dict[str, Any], *, _topo=None) -> Tuple[Dict[str, Any], List[str]]:
     """Stage 4: reverse-prune dead-ends and nodes depending on them."""
     nodes = dag["nodes"]
     keep: Dict[str, Any] = {}
-    for nid, n in accepted.items():
-        if n["outcome"] == "fail":
-            continue
-        keep[nid] = n
-    # reverse reachability: keep only ancestors that are themselves accepted
-    changed = True
-    while changed:
-        changed = False
-        for nid in list(keep):
-            missing = [r for r in keep[nid]["refs"] if r not in keep]
-            if missing:
-                del keep[nid]
-                changed = True
+    for nid in _topo if _topo is not None else _order(nodes):
+        n = accepted.get(nid)
+        if n and n["outcome"] != "fail" and all(r in keep for r in n["refs"]):
+            keep[nid] = n
+    keep = {key: accepted[key] for key in accepted if key in keep}
     pruned = sorted(set(nodes) - set(keep))
     return keep, pruned
 
 
+def _calibration(path):
+    if not path:
+        return {"per_domain": {}, "profiles": {}, "default_profile": DEFAULT_PROFILE,
+                "global": {"recommended_r_lsh": DEFAULT_R_LSH}}, None
+    with open(path, "rb") as f:
+        data = f.read()
+    return json.loads(data), hashlib.sha256(data).hexdigest()
+
+
 def load_calibration(path: Optional[str]) -> Dict[str, Any]:
-    if not path or not os.path.exists(path):
-        return {"per_domain": {}, "profiles": {},
-                "default_profile": DEFAULT_PROFILE,
-                "global": {"recommended_r_lsh": DEFAULT_R_LSH}}
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    return _calibration(path)[0]
 
 
 def r_for_domain(calib: Dict[str, Any], domain: Tuple[int, int],
@@ -218,10 +224,7 @@ def r_for_domain(calib: Dict[str, Any], domain: Tuple[int, int],
 
 
 def calibration_fingerprint(path: Optional[str]) -> Optional[str]:
-    if not path or not os.path.exists(path):
-        return None
-    with open(path, "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()
+    return _calibration(path)[1]
 
 
 def _to_anchor(a: Dict[str, Any]) -> Anchor:
@@ -281,8 +284,7 @@ def _lsh(text: str) -> str:
 
 def run(steps: List[Dict[str, Any]], calibration_path: Optional[str] = None,
         now: int = 1700000000, profile: Optional[str] = None) -> Dict[str, Any]:
-    # Stage 1 runs first on the raw trajectory: a state<2 node is never sliced
-    # into the distilled DAG.  It is still recorded in `rejected` for audit.
+    # Retain rejected nodes in the DAG until dependent nodes have been pruned.
     pre_rejected = []
     for s in steps:
         try:
@@ -290,10 +292,10 @@ def run(steps: List[Dict[str, Any]], calibration_path: Optional[str] = None,
         except GateReject as e:
             pre_rejected.append({"id": str(s["id"]), "reason": str(e)})
 
-    dag = slice_trajectory(steps)                 # Stage 2
-    accepted, rejected = truth_gate(dag)          # Stage 3
-    kept, pruned = collapse(dag, accepted)        # Stage 4
-    calib = load_calibration(calibration_path)
+    dag, order = _slice(steps)                 # Stage 2
+    accepted, rejected = truth_gate(dag, _topo=order)          # Stage 3
+    kept, pruned = collapse(dag, accepted, _topo=order)        # Stage 4
+    calib, fingerprint = _calibration(calibration_path)
     eff_profile = profile or calib.get("default_profile") or DEFAULT_PROFILE
     atoms = atomize(kept, calib, now, profile=eff_profile)  # Stage 5
 
@@ -305,7 +307,7 @@ def run(steps: List[Dict[str, Any]], calibration_path: Optional[str] = None,
         "atoms": atoms,
         "calibration_used": {
             "path": calibration_path,
-            "sha256": calibration_fingerprint(calibration_path),
+            "sha256": fingerprint,
             "profile": eff_profile,
             "r_lsh": r_for_domain(calib, DEFAULT_DOMAIN, profile=eff_profile),
             "ttl": DEFAULT_TTL,

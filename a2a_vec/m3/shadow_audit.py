@@ -11,18 +11,19 @@ Flow
    System-2 review agrees, the hit packet is left byte-for-byte untouched:
    no ``conf`` raise, no ``last_verified_at`` refresh.
 3. When the review conflicts, a high-priority ``CONTRADICT`` packet carrying a
-   real measured anchor (``state_eff >= 2``) is built and ingested through the
+   simulated test receipt (``state_eff >= 2``) is built and ingested through the
    genuine :class:`a2a_vec.router.A2AVecRouter`.  The Q-B penalty
-   (``alpha = 0.5``) and ``r_lsh = max(2, r_lsh - 2)`` tightening are observed
+   (``alpha = 0.5``) and ``r_lsh = min(r_lsh, max(2, r_lsh - 2))`` tightening are observed
    before/after; a replay of the same request is idempotent.
 
 Python 3.9.6, pure stdlib.  The auditor never mutates a packet on agreement
-and never fabricates an anchor on conflict.
+and exercises the router using an explicitly simulated conflict anchor.
+No external checker or signature verification runs in this offline harness.
 """
 
 import hashlib
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from typing import Any, Dict, List, Optional
 
 from a2a_vec.anchors import DEFAULT_ANCHOR_ENGINES
@@ -71,16 +72,7 @@ class ShadowDecision:
     reason: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
-            "request_id": self.request_id,
-            "packet_id": self.packet_id,
-            "p_shadow": self.p_shadow,
-            "rand_val": self.rand_val,
-            "sampled": self.sampled,
-            "mode": self.mode,
-            "ts": self.ts,
-            "reason": self.reason,
-        }
+        return {f.name: getattr(self, f.name) for f in fields(self)}
 
 
 def _packet_eligibility(packet: A2AVecPacket, now: int) -> Optional[str]:
@@ -111,6 +103,7 @@ class ShadowAuditor:
         self.decisions: List[ShadowDecision] = []
         self.reviews: List[Dict[str, Any]] = []
         self._by_request: Dict[str, ShadowDecision] = {}
+        self._review_inputs = {}
 
     # -- sampling ----------------------------------------------------------
     def observe(
@@ -120,42 +113,23 @@ class ShadowAuditor:
         now: int,
     ) -> Dict[str, Any]:
         """Draw once for one System-1 request and persist the decision receipt."""
-        if packet is None:
-            decision = ShadowDecision(
-                request_id=request_id,
-                packet_id=None,
-                p_shadow=self.p_shadow,
-                rand_val=None,
-                sampled=False,
-                mode=MODE_NOT_ELIGIBLE,
-                ts=int(now),
-                reason="NO_S1_HIT",
-            )
-        else:
-            reason = _packet_eligibility(packet, now)
-            if reason is not None:
-                decision = ShadowDecision(
-                    request_id=request_id,
-                    packet_id=packet.id,
-                    p_shadow=self.p_shadow,
-                    rand_val=None,
-                    sampled=False,
-                    mode=MODE_NOT_ELIGIBLE,
-                    ts=int(now),
-                    reason=reason,
-                )
-            else:
-                rand_val = self.rng.random()
-                sampled = rand_val < self.p_shadow
-                decision = ShadowDecision(
-                    request_id=request_id,
-                    packet_id=packet.id,
-                    p_shadow=self.p_shadow,
-                    rand_val=rand_val,
-                    sampled=sampled,
-                    mode=MODE_SHADOW if sampled else MODE_SYSTEM1,
-                    ts=int(now),
-                )
+        if not isinstance(request_id, str) or not request_id.strip():
+            raise ShadowAuditError("REQUEST_ID_MISSING")
+        packet_id = packet.id if packet is not None else None
+        previous = self._by_request.get(request_id)
+        if previous is not None:
+            if previous.packet_id != packet_id:
+                raise ShadowAuditError("REQUEST_PACKET_MISMATCH", request_id)
+            return previous.to_dict()
+        reason = "NO_S1_HIT" if packet is None else _packet_eligibility(packet, now)
+        eligible = reason is None
+        rand_val = self.rng.random() if eligible else None
+        sampled = eligible and rand_val < self.p_shadow
+        decision = ShadowDecision(
+            request_id=request_id, packet_id=packet_id, p_shadow=self.p_shadow,
+            rand_val=rand_val, sampled=sampled, ts=int(now), reason=reason,
+            mode=(MODE_SHADOW if sampled else MODE_SYSTEM1) if eligible else MODE_NOT_ELIGIBLE,
+        )
         self.decisions.append(decision)
         self._by_request[request_id] = decision
         return decision.to_dict()
@@ -196,8 +170,13 @@ class ShadowAuditor:
         if agree is None:
             agree = normalize_text(s1_answer) == normalize_text(s2_answer)
 
-        before = self._snapshot(packet, now)
+        if type(agree) is not bool:
+            raise ShadowAuditError("INVALID_AGREEMENT", request_id)
+        inputs = (s1_answer, s2_answer, agree)
+        if self._review_inputs.get(request_id, inputs) != inputs:
+            raise ShadowAuditError("REVIEW_INPUT_MISMATCH", request_id)
         if agree:
+            before = self._snapshot(packet, now)
             after = self._snapshot(packet, now)
             if after != before:
                 raise ShadowAuditError("AGREEMENT_MUTATED_PACKET", packet.id)
@@ -212,12 +191,11 @@ class ShadowAuditor:
                 "conf_raised": False,
                 "last_verified_at_refreshed": False,
             }
-            self.reviews.append(evidence)
-            return evidence
-
-        evidence = self._close_conflict(request_id, packet, now)
-        evidence["s1_answer"] = s1_answer
-        evidence["s2_answer"] = s2_answer
+        else:
+            evidence = self._close_conflict(request_id, packet, now)
+            evidence["s1_answer"] = s1_answer
+            evidence["s2_answer"] = s2_answer
+        self._review_inputs[request_id] = inputs
         self.reviews.append(evidence)
         return evidence
 
@@ -250,6 +228,7 @@ class ShadowAuditor:
         return {
             "request_id": request_id,
             "mode": "CONFLICT_CLOSED_LOOP",
+            "simulated_anchor": True,
             "packet_id": target.id,
             "contradict_packet_id": contradict.id,
             "router_status": status,

@@ -1,0 +1,34 @@
+{
+  "purpose": "example",
+  "gate_sha256": "8983cc20622a01ab06bcb97d1300919498d68ab19ba41a03e058e9a82e13f663",
+  "items": [
+    {
+      "domain": "retry",
+      "contract": "RC-01",
+      "case": "Q01",
+      "trigger": "retry stamp",
+      "scope": {
+        "limit": 3
+      },
+      "start": 1767225600,
+      "end": 2082758400,
+      "id": "q01-rule",
+      "layer": "hard",
+      "text": "Q01 成功后以更新后的序号 c 计算戳 2*c+1。"
+    },
+    {
+      "domain": "retry",
+      "contract": "RC-01",
+      "case": "Q01",
+      "trigger": "retry stamp",
+      "scope": {
+        "limit": 3
+      },
+      "start": 1767225600,
+      "end": 2082758400,
+      "id": "q01-hint",
+      "layer": "soft",
+      "text": "检查重复登记、达到上限、戳异常三条路径。"
+    }
+  ]
+}

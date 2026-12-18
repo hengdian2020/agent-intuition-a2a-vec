@@ -70,6 +70,10 @@ class AnchorVerifier:
                 flags.append("MISSING_RECEIPT_DOWNGRADED")
                 continue
 
+            if (type(rec.exit_code) is not int or type(rec.started_at) is not int
+                    or type(rec.finished_at) is not int or rec.started_at > rec.finished_at
+                    or type(rec.artifact_root_writable_by_agent) is not bool):
+                return "REJECT_INVALID_ANCHOR", [], ["INVALID_RECEIPT"]
             if rec.artifact_root_writable_by_agent:
                 flags.append("AGENT_WRITABLE_ARTIFACT_DOWNGRADED")
                 continue

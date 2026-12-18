@@ -5,7 +5,7 @@ Metrics (all stratified by ``exploit`` / ``explore`` / ``overall``; optional
 
     IHR      = N_bypass / N_total
     TCR      = 1 - sum(tokens_hybrid) / sum(tokens_sys2_only)
-    IA       = N_correct_bypass / N_bypass
+    IA       = N_correct_bypass / N_labelled_bypass
     Regret   = P(S1 wrong AND S2 right)
     ECE      = sum_m |B_m|/n * |acc(B_m) - conf(B_m)|      (default 10 bins)
     OOD-IR   = N_ood_intercepted / N_ood
@@ -25,9 +25,15 @@ Hard rules encoded here:
   ``graduation_eligible = False``.
 """
 
-from dataclasses import dataclass
+import math
+import sys
+from dataclasses import dataclass, fields
+
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from a2a_vec.m3.pair_provenance import SHA256_RE
+
+_AUTO_BYPASS = object()  # legacy direct constructors only. Explicit None means unknown.
 EXPLOIT = "exploit"
 EXPLORE = "explore"
 OVERALL = "overall"
@@ -74,7 +80,8 @@ class EvalRecord:
     """One request's evaluation record.
 
     ``mode`` is the gate stratum.  ``bypass`` defaults to True for exploit and
-    False for explore; an explore record may never claim a System-1 bypass.
+    False for explore on direct construction. JSONL and explicit None preserve
+    unknown bypass. An explore record may never claim a System-1 bypass.
 
     The ``packet_*`` fields are the provenance of the hit packet at decision
     time and are mandatory for explore records so the E12 guard is auditable.
@@ -83,7 +90,7 @@ class EvalRecord:
     request_id: str
     mode: str
     packet_id: Optional[str] = None
-    bypass: Optional[bool] = None
+    bypass: Optional[bool] = _AUTO_BYPASS
     s1_correct: Optional[bool] = None
     s2_correct: Optional[bool] = None
     s1_conf: Optional[float] = None
@@ -115,54 +122,32 @@ class EvalRecord:
             raise ValueError("mode must be exploit or explore, got %r" % (self.mode,))
         self.mode = mode
 
-        if self.bypass is None:
+        if not isinstance(self.request_id, str) or not self.request_id.strip():
+            raise ValueError("REQUEST_ID_MISSING")
+        if self.bypass is _AUTO_BYPASS:
             self.bypass = mode == EXPLOIT
-        else:
-            self.bypass = bool(self.bypass)
+        for name in ("bypass", "s1_correct", "s2_correct", "ood", "ood_intercepted",
+                     "actual_contradiction", "lsh_caught", "packet_expired", "synthetic"):
+            value = getattr(self, name)
+            if type(value) is not bool and (value is not None or name == "synthetic"):
+                raise ValueError("%s must be boolean" % name)
         if mode == EXPLORE and self.bypass:
             raise ValueError("EXPLORE_RECORD_CANNOT_BYPASS_SYSTEM1")
-
-        if self.s1_conf is not None and not (0.0 <= float(self.s1_conf) <= 1.0):
-            raise ValueError("s1_conf must be in [0.0, 1.0]")
-        for name in ("tokens_hybrid", "tokens_sys2_only"):
+        for name in ("tokens_hybrid", "tokens_sys2_only", "packet_state_eff"):
             value = getattr(self, name)
-            if value is not None and int(value) < 0:
-                raise ValueError("%s must be >= 0" % name)
-        for name in ("latency_hybrid_ms", "latency_sys2_ms"):
+            if value is not None and (type(value) is not int or value < 0):
+                raise ValueError("%s must be a nonnegative integer" % name)
+        for name in ("s1_conf", "packet_conf_eff", "latency_hybrid_ms", "latency_sys2_ms"):
             value = getattr(self, name)
-            if value is not None and float(value) < 0.0:
-                raise ValueError("%s must be >= 0" % name)
-        if self.packet_conf_eff is not None and not (
-            0.0 <= float(self.packet_conf_eff) <= 1.0
-        ):
-            raise ValueError("packet_conf_eff must be in [0.0, 1.0]")
+            if value is None:
+                continue
+            if type(value) not in (int, float) or not 0 <= value <= sys.float_info.max:
+                raise ValueError("%s must be nonnegative and finite" % name)
+            if "conf" in name and value > 1:
+                raise ValueError("%s must be in [0.0, 1.0]" % name)
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
-            "request_id": self.request_id,
-            "mode": self.mode,
-            "packet_id": self.packet_id,
-            "bypass": self.bypass,
-            "s1_correct": self.s1_correct,
-            "s2_correct": self.s2_correct,
-            "s1_conf": self.s1_conf,
-            "tokens_hybrid": self.tokens_hybrid,
-            "tokens_sys2_only": self.tokens_sys2_only,
-            "latency_hybrid_ms": self.latency_hybrid_ms,
-            "latency_sys2_ms": self.latency_sys2_ms,
-            "ood": self.ood,
-            "ood_intercepted": self.ood_intercepted,
-            "actual_contradiction": self.actual_contradiction,
-            "lsh_caught": self.lsh_caught,
-            "packet_state_eff": self.packet_state_eff,
-            "packet_status": self.packet_status,
-            "packet_conf_eff": self.packet_conf_eff,
-            "packet_expired": self.packet_expired,
-            "domain": self.domain,
-            "problem_class": self.problem_class,
-            "pair_sha256": self.pair_sha256,
-            "synthetic": self.synthetic,
-        }
+        return {f.name: getattr(self, f.name) for f in fields(self)}
 
 
 def _ratio(numerator: int, denominator: int) -> Optional[float]:
@@ -175,118 +160,87 @@ def _percentile(values: Sequence[float], q: float) -> Optional[float]:
     """Nearest-rank percentile; deterministic, no interpolation."""
     if not values:
         return None
-    ordered = sorted(float(v) for v in values)
-    rank = int(-(-len(ordered) * q // 1))  # ceil(n*q) without math.ceil ambiguity
-    if rank < 1:
-        rank = 1
-    if rank > len(ordered):
-        rank = len(ordered)
-    return ordered[rank - 1]
+    ordered = sorted(values)
+    return ordered[max(1, min(len(ordered), math.ceil(len(ordered) * q))) - 1]
 
 
-def _ece(
-    pairs: Sequence[Tuple[float, bool]],
-    bins: int,
-) -> Optional[float]:
+def _ece(pairs: Sequence[Tuple[float, bool]], bins: int) -> Optional[float]:
     if not pairs:
         return None
-    buckets: List[List[Tuple[float, bool]]] = [[] for _ in range(bins)]
+    # |B| * |accuracy - confidence| = |sum(correct - confidence)|.
+    buckets = {}
     for conf, correct in pairs:
-        index = min(bins - 1, int(float(conf) * bins))
-        buckets[index].append((float(conf), bool(correct)))
-    total = len(pairs)
-    error = 0.0
-    for bucket in buckets:
-        if not bucket:
-            continue
-        accuracy = sum(1 for _, ok in bucket if ok) / float(len(bucket))
-        mean_conf = sum(conf for conf, _ in bucket) / float(len(bucket))
-        error += (len(bucket) / float(total)) * abs(accuracy - mean_conf)
-    return round(error, 12)
+        buckets.setdefault(min(bins - 1, int(conf * bins)), []).append(correct - conf)
+    total = math.fsum(abs(math.fsum(bucket)) for bucket in buckets.values())
+    return round(total / len(pairs), 12)
 
 
-def _metrics_for(records: Sequence[EvalRecord], ece_bins: int) -> Dict[str, Optional[float]]:
-    n_total = len(records)
-    bypass = [r for r in records if r.bypass]
+def _event_rate(results):
+    # Missing outcomes for known events are not negative observations.
+    if None in results:
+        return None
+    return _ratio(sum(results), len(results))
 
-    token_pairs = [
-        (int(r.tokens_hybrid), int(r.tokens_sys2_only))
-        for r in records
-        if r.tokens_hybrid is not None and r.tokens_sys2_only is not None
-    ]
-    token_denominator = sum(pair[1] for pair in token_pairs)
-    tcr = None
-    if token_pairs and token_denominator > 0:
-        token_numerator = sum(pair[0] for pair in token_pairs)
-        tcr = round(1.0 - float(token_numerator) / float(token_denominator), 12)
 
-    ia = _ratio(
-        sum(1 for r in bypass if r.s1_correct is True),
-        sum(1 for r in bypass if r.s1_correct is not None),
-    )
+def _reduction(numerator, denominator):
+    if not denominator:
+        return None
+    try:
+        value = 1.0 - numerator / denominator
+    except OverflowError:
+        raise ValueError("METRIC_OVERFLOW") from None
+    if not math.isfinite(value):
+        raise ValueError("METRIC_OVERFLOW")
+    return round(value, 12)
 
-    regret_denominator = sum(
-        1
-        for r in records
-        if r.s1_correct is not None and r.s2_correct is not None
-    )
-    regret_numerator = sum(
-        1
-        for r in records
-        if r.s1_correct is False and r.s2_correct is True
-    )
-    regret = _ratio(regret_numerator, regret_denominator)
 
-    ece_pairs = [
-        (float(r.s1_conf), bool(r.s1_correct))
-        for r in records
-        if r.s1_conf is not None and r.s1_correct is not None
-    ]
-    ece = _ece(ece_pairs, ece_bins)
-
-    ood_denominator = sum(1 for r in records if r.ood is True)
-    ood_ir = _ratio(
-        sum(1 for r in records if r.ood is True and r.ood_intercepted is True),
-        ood_denominator,
-    )
-
-    contradiction_denominator = sum(
-        1 for r in records if r.actual_contradiction is True
-    )
-    icr = _ratio(
-        sum(
-            1
-            for r in records
-            if r.actual_contradiction is True and r.lsh_caught is True
-        ),
-        contradiction_denominator,
-    )
-
-    hybrid_latencies = [
-        float(r.latency_hybrid_ms)
-        for r in records
-        if r.latency_hybrid_ms is not None
-    ]
-    sys2_latencies = [
-        float(r.latency_sys2_ms)
-        for r in records
-        if r.latency_sys2_ms is not None
-    ]
-    p95_hybrid = _percentile(hybrid_latencies, 0.95)
-    p95_sys2 = _percentile(sys2_latencies, 0.95)
-    p95_reduction = None
-    if p95_hybrid is not None and p95_sys2 is not None and p95_sys2 > 0.0:
-        p95_reduction = round(1.0 - p95_hybrid / p95_sys2, 12)
-
+def _stratum(records: Sequence[EvalRecord], ece_bins: int) -> Dict[str, Any]:
+    bypass = []
+    labelled = []
+    regret = []
+    calibration = []
+    ood = []
+    contradictions = []
+    hybrid_ms, sys2_ms = [], []
+    hybrid_tokens = sys2_tokens = 0
+    for r in records:
+        bypass.append(r.bypass)
+        if r.s1_correct is not None:
+            if r.bypass:
+                labelled.append(r.s1_correct)
+            if r.s2_correct is not None:
+                regret.append(not r.s1_correct and r.s2_correct)
+            if r.s1_conf is not None:
+                calibration.append((r.s1_conf, r.s1_correct))
+        if r.ood:
+            ood.append(r.ood_intercepted)
+        if r.actual_contradiction:
+            contradictions.append(r.lsh_caught)
+        if r.tokens_hybrid is not None and r.tokens_sys2_only is not None:
+            hybrid_tokens += r.tokens_hybrid
+            sys2_tokens += r.tokens_sys2_only
+        if r.latency_hybrid_ms is not None and r.latency_sys2_ms is not None:
+            hybrid_ms.append(r.latency_hybrid_ms)
+            sys2_ms.append(r.latency_sys2_ms)
+    metrics = {
+        "IHR": _event_rate(bypass),
+        "TCR": _reduction(hybrid_tokens, sys2_tokens),
+        "IA": None if None in bypass else _event_rate(labelled),
+        "Regret": _event_rate(regret),
+        "ECE": _ece(calibration, ece_bins),
+        "OOD_IR": _event_rate(ood),
+        "ICR": _event_rate(contradictions),
+        AUX_P95_KEY: _reduction(_percentile(hybrid_ms, 0.95), _percentile(sys2_ms, 0.95)),
+    }
     return {
-        "IHR": _ratio(len(bypass), n_total),
-        "TCR": tcr,
-        "IA": ia,
-        "Regret": regret,
-        "ECE": ece,
-        "OOD_IR": ood_ir,
-        "ICR": icr,
-        AUX_P95_KEY: p95_reduction,
+        "n": len(records),
+        "n_pairs": len({r.pair_sha256.lower() for r in records if r.pair_sha256}),
+        "metrics": metrics,
+        "missing_measurements": {
+            "bypass": bypass.count(None),
+            "ood_intercepted": ood.count(None),
+            "lsh_caught": contradictions.count(None),
+        },
     }
 
 
@@ -323,6 +277,7 @@ def _dimension_strata(
     caller can audit both sample counts and per-dimension metrics.
     """
     groups: Dict[str, List[EvalRecord]] = {}
+    labels = {}
     missing = 0
     for record in records:
         value = getattr(record, attribute)
@@ -330,15 +285,17 @@ def _dimension_strata(
             missing += 1
             continue
         key = str(value)
+        if labels.setdefault(key, value) != value:
+            raise ValueError("DIMENSION_KEY_COLLISION:%s:%s" % (attribute, key))
         groups.setdefault(key, []).append(record)
-    out: Dict[str, Dict[str, Any]] = {}
-    for key in sorted(groups):
-        subset = groups[key]
-        out[key] = {
-            "n": len(subset),
-            "metrics": _metrics_for(subset, ece_bins),
-        }
-    return out, missing
+    return {k: _stratum(groups[k], ece_bins) for k in sorted(groups)}, missing
+
+
+def _zero_denominators(stratum):
+    missing = stratum["missing_measurements"]
+    outcomes = {"IHR": "bypass", "IA": "bypass", "OOD_IR": "ood_intercepted", "ICR": "lsh_caught"}
+    return [key for key in METRIC_KEYS if stratum["metrics"][key] is None
+            and not missing.get(outcomes.get(key))]
 
 
 def compute_metrics(
@@ -356,27 +313,26 @@ def compute_metrics(
     E12 exploration violation.  ``strict_explore=False`` drops contaminated
     records, marks ``STRATUM_CONTAMINATION`` and still forces graduation False.
     """
-    if int(ece_bins) < 1:
-        raise ValueError("ece_bins must be >= 1")
-    if int(min_samples_per_stratum) < 0:
-        raise ValueError("min_samples_per_stratum must be >= 0")
-    if int(min_samples_per_domain) < 0:
-        raise ValueError("min_samples_per_domain must be >= 0")
-    if int(min_samples_per_class) < 0:
-        raise ValueError("min_samples_per_class must be >= 0")
-
-    bins = int(ece_bins)
-    threshold = int(min_samples_per_stratum)
-    domain_threshold = int(min_samples_per_domain)
-    class_threshold = int(min_samples_per_class)
-    sample: List[EvalRecord] = list(records)
+    for name, value in (("ece_bins", ece_bins), ("min_samples_per_stratum", min_samples_per_stratum),
+                        ("min_samples_per_domain", min_samples_per_domain),
+                        ("min_samples_per_class", min_samples_per_class)):
+        if type(value) is not int or value < (1 if name == "ece_bins" else 0):
+            raise ValueError("invalid %s" % name)
+    if type(synthetic) is not bool or type(strict_explore) is not bool:
+        raise ValueError("synthetic/strict_explore must be boolean")
+    bins, threshold = ece_bins, min_samples_per_stratum
+    domain_threshold, class_threshold = min_samples_per_domain, min_samples_per_class
 
     violations: List[Dict[str, Any]] = []
     contaminated = 0
     pair_sha_missing = 0
     synthetic_records: List[Dict[str, Any]] = []
     clean: List[EvalRecord] = []
-    for record in sample:
+    seen = set()
+    for record in records:
+        if record.request_id in seen:
+            raise ValueError("DUPLICATE_REQUEST_ID:%s" % record.request_id)
+        seen.add(record.request_id)
         if record.synthetic:
             synthetic_records.append(
                 {
@@ -385,8 +341,10 @@ def compute_metrics(
                 }
             )
             continue
-        if not isinstance(record.pair_sha256, str) or not record.pair_sha256.strip():
+        if not record.pair_sha256:
             pair_sha_missing += 1
+        elif not isinstance(record.pair_sha256, str) or not SHA256_RE.fullmatch(record.pair_sha256):
+            raise ValueError("PAIR_SHA_FORMAT_INVALID:%s" % record.request_id)
         if record.mode == EXPLORE:
             reason = _explore_violation(record)
             if reason is not None:
@@ -412,10 +370,7 @@ def compute_metrics(
             subset = clean
         else:
             subset = [r for r in clean if r.mode == name]
-        strata[name] = {
-            "n": len(subset),
-            "metrics": _metrics_for(subset, bins),
-        }
+        strata[name] = _stratum(subset, bins)
 
     overall_metrics = strata[OVERALL]["metrics"]
     domain_strata, domain_missing = _dimension_strata(clean, "domain", bins)
@@ -438,37 +393,25 @@ def compute_metrics(
             blocking.append(
                 "INSUFFICIENT_SAMPLES:%s(%d<%d)" % (name, count, threshold)
             )
-    if domain_missing:
-        blocking.append("DOMAIN_STRATUM_MISSING:%d" % domain_missing)
-    if class_missing:
-        blocking.append("CLASS_STRATUM_MISSING:%d" % class_missing)
-    for key, item in sorted(domain_strata.items()):
-        if item["n"] < domain_threshold:
-            blocking.append(
-                "INSUFFICIENT_DOMAIN_SAMPLES:%s(%d<%d)"
-                % (key, item["n"], domain_threshold)
-            )
-    for key, item in sorted(class_strata.items()):
-        if item["n"] < class_threshold:
-            blocking.append(
-                "INSUFFICIENT_CLASS_SAMPLES:%s(%d<%d)"
-                % (key, item["n"], class_threshold)
-            )
-    for key in METRIC_KEYS:
-        if overall_metrics[key] is None:
-            blocking.append("ZERO_DENOMINATOR:overall:%s" % key)
-
-    # C2: make the None-propagation rule explicit and machine-readable.
-    # ``overall`` is always recomputed from the pooled clean records; it is
-    # never an average of strata.  A per-stratum None is not imputed and does
-    # not by itself poison the overall value; only an undefined *overall*
-    # metric blocks graduation (the caller still sees every stratum gap).
-    zero_denominator = {
-        name: [key for key in METRIC_KEYS if strata[name]["metrics"][key] is None]
-        for name in STRATA
-    }
+    for label, groups, gaps, floor in (("DOMAIN", domain_strata, domain_missing, domain_threshold),
+                                        ("CLASS", class_strata, class_missing, class_threshold)):
+        if gaps:
+            blocking.append("%s_STRATUM_MISSING:%d" % (label, gaps))
+        for key, item in groups.items():
+            if item["n_pairs"] < floor:
+                blocking.append("INSUFFICIENT_%s_SAMPLES:%s(%d<%d)" %
+                                (label, key, item["n_pairs"], floor))
+    missing = strata[OVERALL]["missing_measurements"]
+    for name, count in missing.items():
+        if count:
+            blocking.append("MISSING_MEASUREMENT:%s:%d" % (name, count))
+    # No per-stratum imputation. Only pooled missing results block eligibility.
+    zero_denominator = {name: _zero_denominators(strata[name]) for name in STRATA}
+    for key in zero_denominator[OVERALL]:
+        blocking.append("ZERO_DENOMINATOR:overall:%s" % key)
     return {
         "n_records": len(clean),
+        "missing_measurements": missing,
         "strata": strata,
         "domain_strata": domain_strata,
         "class_strata": class_strata,

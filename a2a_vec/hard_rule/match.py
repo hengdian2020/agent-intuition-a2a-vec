@@ -33,6 +33,8 @@
 from __future__ import annotations
 
 from types import MappingProxyType
+from datetime import datetime
+from .schema import _parse_timestamp, _compare_timestamps
 from typing import Any, Dict, Mapping, Tuple
 
 from .registry import RuleRegistry
@@ -169,6 +171,7 @@ def _match_index(
     index: Mapping[RuleKey, HardRule],
     rule_key: RuleKey,
     scope_schema: Mapping[str, Any],
+    *, as_of=None,
 ) -> HardRule:
     if type(rule_key) is not RuleKey:
         raise HardRuleError(
@@ -208,6 +211,12 @@ def _match_index(
         )
 
     _require_scope_coverage(rule, request_scope)
+    start = _parse_timestamp("valid_from", rule.valid_from)
+    now = datetime.now(start.tzinfo) if as_of is None else _parse_timestamp("as_of", as_of)
+    end = _parse_timestamp("valid_until", rule.valid_until) if rule.valid_until else None
+    if (_compare_timestamps("as_of", now, "valid_from", start) < 0 or
+            (end is not None and _compare_timestamps("as_of", now, "valid_until", end) > 0)):
+        raise HardRuleError("MATCH_RULE_NOT_ACTIVE", "outside rule validity interval")
 
     if rule.rule_key != rule_key:
         raise HardRuleError(
@@ -220,9 +229,10 @@ def match_snapshot(
     snapshot: Tuple[HardRule, ...],
     rule_key: RuleKey,
     scope_schema: Mapping[str, Any],
+    *, as_of=None,
 ) -> HardRule:
     """在只读快照上做一次精确匹配；命中返回原 ``HardRule`` 对象。"""
-    return _match_index(_build_index(snapshot), rule_key, scope_schema)
+    return _match_index(_build_index(snapshot), rule_key, scope_schema, as_of=as_of)
 
 
 class RuleMatcher:
@@ -236,12 +246,18 @@ class RuleMatcher:
                 % type(registry).__name__,
             )
         self._registry = registry
+        self._cache = (None, None)
 
     @property
     def registry(self) -> RuleRegistry:
         return self._registry
 
     def match(
-        self, rule_key: RuleKey, scope_schema: Mapping[str, Any]
+        self, rule_key: RuleKey, scope_schema: Mapping[str, Any], *, as_of=None
     ) -> HardRule:
-        return match_snapshot(self._registry.snapshot(), rule_key, scope_schema)
+        snapshot = self._registry.snapshot()
+        previous, index = self._cache
+        if snapshot is not previous:
+            index = _build_index(snapshot)
+            self._cache = (snapshot, index)
+        return _match_index(index, rule_key, scope_schema, as_of=as_of)

@@ -85,6 +85,8 @@ class ArbitrationManager:
     ) -> Dict[str, Any]:
         """Gate every E8 freeze. Returns allowed=False when the source is throttled."""
         parties = sorted(set(packet_ids))
+        if len(parties) < 2 or any(pid not in self.store.packets for pid in parties):
+            raise ValueError("arbitration requires at least two distinct known packet ids")
         history = self._prune(source, now)
         if len(history) >= self.freeze_limit:
             self.store.append_event(
@@ -153,19 +155,8 @@ class ArbitrationManager:
 
     # -- anchor counting (non-DISPUTED, principal-deduplicated) ------------
     def valid_anchor_count(self, pkt: A2AVecPacket) -> int:
-        claim_key = pkt.payload.claim_key or "fact:%s" % canonical_assertion_hash(
-            pkt.payload.assertion
-        )
-        principals = set()
-        for anc in pkt.anchors:
-            if anc.kind == "MODEL":
-                continue
-            if anc.receipt is None:
-                continue
-            if (anc.sha256, claim_key) in self.verifier.disputed_bindings:
-                continue
-            principals.add(anc.receipt.principal)
-        return len(principals)
+        _, valid, _ = self.verifier.verify_anchors(pkt.anchors, pkt.payload)
+        return len({a.receipt.principal for a in valid})
 
     def _mark_disputed(self, pkt: A2AVecPacket) -> List[str]:
         claim_key = pkt.payload.claim_key or "fact:%s" % canonical_assertion_hash(
@@ -226,7 +217,7 @@ class ArbitrationManager:
             return self._decide(case, manual_winner, "MANUAL", now)
 
         ordered = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
-        if len(ordered) == 2 and ordered[0][1] > ordered[1][1]:
+        if len(ordered) >= 2 and ordered[0][1] > ordered[1][1]:
             return self._decide(case, ordered[0][0], "SLA_ANCHOR_COUNT", now)
 
         return self._tie(case, now)
@@ -242,7 +233,7 @@ class ArbitrationManager:
             for pid, pkt in packets.items()
         }
         ordered = sorted(states.items(), key=lambda kv: (-kv[1], kv[0]))
-        if len(ordered) == 2 and ordered[0][1] > ordered[1][1]:
+        if len(ordered) >= 2 and ordered[0][1] > ordered[1][1]:
             return self._decide(case, ordered[0][0], "AUTO_HIGH_AUTHORITY", now)
         return {"outcome": "SKIPPED", "case_id": case_id}
 
@@ -262,18 +253,19 @@ class ArbitrationManager:
         mode: str,
         now: int,
     ) -> Dict[str, Any]:
-        loser_id = [pid for pid in case.parties if pid != winner_id][0]
+        losers = [pid for pid in case.parties if pid != winner_id]
+        loser_id = losers[0]  # legacy two-party field
         winner = self.store.packets.get(winner_id)
-        loser = self.store.packets.get(loser_id)
-
         if winner is not None:
             winner.status = "ACTIVE"
 
-        marked: List[str] = []
-        if loser is not None:
-            marked = self._mark_disputed(loser)
-            self._downgrade(loser, now)
-            loser.status = "COLD"
+        marked = []
+        for pid in losers:
+            loser = self.store.packets.get(pid)
+            if loser is not None:
+                marked.extend(self._mark_disputed(loser))
+                self._downgrade(loser, now)
+                loser.status = "COLD"
 
         case.status = "RESOLVED"
         case.outcome = OUTCOME_WINNER
@@ -287,7 +279,7 @@ class ArbitrationManager:
             {
                 "case_id": case.case_id,
                 "mode": mode,
-                "loser": loser_id,
+                "loser": loser_id, "losers": losers,
                 "disputed_anchors": marked,
                 "anchor_counts": case.anchor_counts,
                 "ts": now,
@@ -302,7 +294,7 @@ class ArbitrationManager:
                 "mode": mode,
                 "outcome": OUTCOME_WINNER,
                 "winner": winner_id,
-                "loser": loser_id,
+                "loser": loser_id, "losers": losers,
                 "anchor_counts": case.anchor_counts,
                 "disputed_anchors": marked,
                 "opened_at": case.opened_at,
@@ -314,16 +306,16 @@ class ArbitrationManager:
         )
 
         cascade_result = None
-        if self.cascade is not None and loser is not None:
+        if self.cascade is not None:
             cascade_result = self.cascade.cascade(
-                [loser_id], now, reason="ARBITRATION_LOSER_DOWNGRADE"
+                losers, now, reason="ARBITRATION_LOSER_DOWNGRADE"
             )
 
         return {
             "outcome": OUTCOME_WINNER,
             "case_id": case.case_id,
             "winner": winner_id,
-            "loser": loser_id,
+            "loser": loser_id, "losers": losers,
             "mode": mode,
             "anchor_counts": case.anchor_counts,
             "disputed_anchors": marked,

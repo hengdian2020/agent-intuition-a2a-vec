@@ -103,7 +103,8 @@ def default_assertion_index_path() -> str:
     """返回项目内唯一的断言索引路径（只读来源）。"""
     here = os.path.dirname(os.path.abspath(__file__))
     root = os.path.dirname(os.path.dirname(here))
-    return os.path.join(root, ASSERTION_INDEX_RELATIVE)
+    bundled = os.path.join(here, "ASSERTION_INDEX.tsv")
+    return bundled if os.path.isfile(bundled) else os.path.join(root, ASSERTION_INDEX_RELATIVE)
 
 
 def _require_text(field_name: str, value: str) -> None:
@@ -606,6 +607,12 @@ class RuleRegistry:
                 % type(adapters).__name__,
             )
         self._rules: Dict[RuleKey, HardRule] = {}
+        self._view = None
+
+    def _publish(self, changes):
+        # All successful updates replace the generation. Old tuples stay immutable.
+        self._rules.update(changes)
+        self._view = None
 
     # -- 只读元数据 ---------------------------------------------------------
     @property
@@ -770,7 +777,7 @@ class RuleRegistry:
             )
         for other in self._conflicts_with(key):
             self._require_conflict_pair(rule, other)
-        self._rules[key] = rule
+        self._publish({key: rule})
         return rule
 
     def register_many(self, rules: Tuple[HardRule, ...]) -> Tuple[HardRule, ...]:
@@ -789,21 +796,19 @@ class RuleRegistry:
                     "批量注册含重复精确键：%r" % key.claim,
                 )
             seen.add(key)
-        for i in range(len(rules)):
-            for j in range(i + 1, len(rules)):
-                left = rules[i]
-                right = rules[j]
-                if (
-                    left.rule_key.domain == right.rule_key.domain
-                    and left.rule_key.scope == right.rule_key.scope
-                ):
-                    self._require_conflict_pair(left, right)
-                    self._require_conflict_pair(right, left)
+        groups = {}
+        for other in self._rules.values():
+            key = other.rule_key
+            groups.setdefault((key.domain, key.scope), []).append(other)
         for rule in rules:
-            for other in self._conflicts_with(rule.rule_key):
+            key = rule.rule_key
+            group = groups.setdefault((key.domain, key.scope), [])
+            for other in group:
                 self._require_conflict_pair(rule, other)
-        for rule in rules:
-            self._rules[rule.rule_key] = rule
+                if other.rule_key in seen:
+                    self._require_conflict_pair(other, rule)
+            group.append(rule)
+        self._publish({rule.rule_key: rule for rule in rules})
         return tuple(rules)
 
     # -- 查询 ---------------------------------------------------------------
@@ -864,7 +869,9 @@ class RuleRegistry:
 
     def snapshot(self) -> Tuple[HardRule, ...]:
         """只读快照：含 FROZEN/REVOKED，供审计与 T2-4 精确键匹配使用。"""
-        return self.query()
+        if self._view is None:
+            self._view = self.query()
+        return self._view
 
     def candidates(self, domain: str, contract_id: str) -> Tuple[HardRule, ...]:
         """T2-4 预留只读接口：只返回 ACTIVE 候选，匹配由 match.py 做精确键比较。"""
@@ -900,7 +907,7 @@ class RuleRegistry:
         updated = replace(
             target, status=RuleStatus.FROZEN, conflict_with=conflicts
         )
-        self._rules[rule_key] = updated
+        self._publish({rule_key: updated})
         return updated
 
     def transition(self, rule_key: RuleKey, new_status: RuleStatus) -> HardRule:
@@ -920,7 +927,7 @@ class RuleRegistry:
             updated = replace(rule, status=RuleStatus.REVOKED, conflict_with=())
         else:
             updated = rule.transition_to(new_status)
-        self._rules[rule_key] = updated
+        self._publish({rule_key: updated})
         return updated
 
     def revoke(self, rule_key: RuleKey) -> HardRule:

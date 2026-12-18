@@ -32,9 +32,9 @@ class SemHeader:
     lsh: str
 
     def __post_init__(self) -> None:
-        if len(self.domain) != 2 or not all(isinstance(x, int) for x in self.domain):
+        if type(self.domain) is not tuple or len(self.domain) != 2 or not all(type(x) is int for x in self.domain):
             raise ValueError(f"domain must be (int, int), got {self.domain!r}")
-        if not LSH_HEX_RE.match(self.lsh):
+        if type(self.lsh) is not str or not LSH_HEX_RE.fullmatch(self.lsh):
             raise ValueError(f"Invalid 64-bit LSH hex: {self.lsh!r}")
         self.lsh = "0x" + self.lsh[2:].upper()
 
@@ -50,7 +50,11 @@ class EpiHeader:
     state_claimed: Optional[int] = None
 
     def __post_init__(self) -> None:
-        if not (0.0 <= self.conf <= 1.0):
+        if any(type(v) is not int for v in (self.ttl, self.half_life, self.max_lifetime, self.r_lsh, self.state_eff)):
+            raise ValueError("lifetime, radius and state must be integers")
+        if self.state_claimed is not None and (type(self.state_claimed) is not int or self.state_claimed not in range(4)):
+            raise ValueError("invalid claimed state")
+        if type(self.conf) not in (int, float) or not (0.0 <= self.conf <= 1.0):
             raise ValueError(f"conf must be in [0.0, 1.0], got {self.conf}")
         if self.half_life <= 0 or self.ttl <= 0 or self.max_lifetime <= 0:
             raise ValueError("ttl, half_life, and max_lifetime must be > 0")
@@ -90,7 +94,7 @@ class ActHeader:
     def __post_init__(self) -> None:
         if self.op_code not in VALID_ACT_OPS:
             raise ValueError(f"Invalid act.op_code: {self.op_code!r}")
-        if not (0 <= self.prio <= 10):
+        if type(self.prio) is not int or not (0 <= self.prio <= 10):
             raise ValueError(f"prio must be in [0, 10], got {self.prio}")
 
 

@@ -7,7 +7,7 @@ Serial AND, one table (no scattered clauses):
       -> refuter.state_eff >= target.state_eff hard gate
       -> theta suspension (weak winner vs strong loser)
       -> Q-B penalty (alpha=0.5 on BASE conf, idempotent, no floor)
-      -> r_lsh = max(2, r_lsh - 2) (idempotent per (refuter, target))
+      -> r_lsh = min(r_lsh, max(2, r_lsh - 2)) (idempotent per (refuter, target))
 
 Any gate that fails yields a SUSPEND trace; nothing is silently skipped.
 Python 3.9.6, pure stdlib.
@@ -15,6 +15,7 @@ Python 3.9.6, pure stdlib.
 
 from typing import Any, Dict, List, Optional, Tuple
 
+from a2a_vec.anchors import AnchorVerifier
 from a2a_vec.epistemic import DEAD_CONF_THRESHOLD, effective_conf, is_dead
 from a2a_vec.ledger import DecisionLedger
 from a2a_vec.schema import A2AVecPacket
@@ -62,17 +63,10 @@ class ContradictEngine:
         epi = pkt.vec_header.epi
         return effective_conf(epi.conf, now, pkt.last_verified_at, epi.half_life)
 
-    @staticmethod
-    def _principals(pkt: A2AVecPacket) -> set:
-        out = set()
-        for anc in pkt.anchors:
-            if anc.kind == "MODEL":
-                continue
-            if anc.receipt is not None:
-                out.add(anc.receipt.principal)
-            else:
-                out.add(anc.principal)
-        return out
+    def _principals(self, pkt: A2AVecPacket) -> set:
+        verifier = getattr(self.cascade, "verifier", None) or AnchorVerifier()
+        _, valid, _ = verifier.verify_anchors(pkt.anchors, pkt.payload)
+        return {a.receipt.principal for a in valid}
 
     def independence(self, refuter: A2AVecPacket, target: A2AVecPacket) -> Tuple[int, str]:
         """ind(c,t) in {0,1}: same-source echo and unresolved near-dup cannot self-contradict."""
@@ -175,7 +169,7 @@ class ContradictEngine:
             }
 
         # Frozen target is already in E8 arbitration: no double penalty.
-        if target.status in ("FROZEN", "SUSPENDED"):
+        if target.status != "ACTIVE":
             payload = dict(base_record, decision=DECISION_TARGET_LOCKED, reason=target.status)
             entry = self._record(payload, now)
             return {
@@ -297,7 +291,7 @@ class ContradictEngine:
         r_after = r_before
         if (refuter.id, target.id) not in self._tightened:
             self._tightened.add((refuter.id, target.id))
-            r_after = max(R_LSH_FLOOR, r_before - R_LSH_STEP)
+            r_after = min(r_before, max(R_LSH_FLOOR, r_before - R_LSH_STEP))
             epi_t.r_lsh = r_after
 
         events: List[Dict[str, Any]] = [

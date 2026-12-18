@@ -30,6 +30,8 @@
 import argparse
 import hashlib
 import os
+from pathlib import Path
+import re
 import stat
 import sys
 
@@ -37,7 +39,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT_NAME = "MANIFEST_SHA256_20261204.txt"
 
 # EPG 生产仓不在项目根内（在 ~/.sclaw/workspace/agent_sop），单独登记绝对路径
-AGENT_SOP = os.path.expanduser("~/.sclaw/workspace/agent_sop")
+AGENT_SOP = os.path.abspath(os.path.expanduser(os.environ.get("AGENT_SOP", "~/.sclaw/workspace/agent_sop")))
 
 # 排除项：构建缓存、临时产物、macOS 元数据
 SKIP_DIR_NAMES = {"__pycache__", ".git", ".lake", ".DS_Store", "node_modules"}
@@ -122,50 +124,57 @@ def write_manifest(rows, out_path):
     return len(rows)
 
 
+def _target(name):
+    old = Path("/Users/apple/.sclaw/workspace/agent_sop")
+    base, external = Path(ROOT).resolve(), Path(AGENT_SOP).resolve()
+    p = Path(name)
+    if p.is_relative_to(old):
+        p = external / p.relative_to(old)
+    if not p.is_absolute():
+        p = base / p
+    if ".." in p.parts or p.is_symlink() or p.resolve() != p or not (
+            p.is_relative_to(base) or p.is_relative_to(external)):
+        raise ValueError("路径越界或链接")
+    return p
+
+
 def verify(manifest_path):
-    """独立复算清单并比对。返回 0 = 全部一致。"""
-    bad_content, bad_mode, missing = [], [], []
-    total = 0
-    with open(manifest_path, encoding="utf-8") as fh:
-        for line in fh:
-            line = line.rstrip("\n")
+    """Fail on every malformed/duplicate row, missing file, or metadata difference."""
+    seen, errors, expected = set(), [], None
+    for n, line in enumerate(Path(manifest_path).read_text(encoding="utf-8").splitlines(), 1):
+        try:
+            if line.startswith("# 文件总数："):
+                if expected is not None:
+                    raise ValueError("重复总数")
+                expected = int(line.split("：", 1)[1])
             if not line or line.startswith("#"):
                 continue
-            parts = line.split("  ")
-            if len(parts) != 4:
-                continue
-            sha, mode, size, path = parts
-            total += 1
-            ap = path if os.path.isabs(path) else os.path.join(ROOT, path)
-            if not os.path.isfile(ap):
-                missing.append(path)
-                continue
-            if _sha256(ap) != sha:
-                bad_content.append(path)
-            if _mode_octal(ap) != mode:
-                bad_mode.append("%s (清单 %s → 实测 %s)" % (path, mode, _mode_octal(ap)))
-    print("清单条目：%d" % total)
-    print("内容不一致：%d" % len(bad_content))
-    for p in bad_content[:20]:
-        print("   ✘", p)
-    print("mode 不一致：%d" % len(bad_mode))
-    for p in bad_mode[:20]:
-        print("   ✘", p)
-    print("缺失文件：%d" % len(missing))
-    for p in missing[:20]:
-        print("   ✘", p)
-    # RUN.lock 专项
-    lock = None
-    for line in open(manifest_path, encoding="utf-8"):
-        if line.rstrip("\n").endswith("eval/RUN.lock"):
-            lock = line.rstrip("\n").split("  ")
-            break
-    if lock:
-        ok = lock[1] == "444"
-        print("\nRUN.lock mode：清单=%s %s" % (lock[1], "✔" if ok else "✘ 必须为 444"))
-    ok = not (bad_content or bad_mode or missing)
-    print("\n=== 复算结论：%s ===" % ("100% 一致" if ok else "存在差异"))
-    return 0 if ok else 1
+            digest, mode, size, name = line.split("  ", 3)
+            if not re.fullmatch("[0-9a-f]{64}", digest) or not re.fullmatch("[0-7]{3,4}", mode) or not size.isdecimal():
+                raise ValueError("字段格式错误")
+            p = _target(name)
+            if p in seen:
+                raise ValueError("重复条目")
+            seen.add(p)
+            if not p.is_file():
+                raise ValueError("缺少文件")
+            before = p.stat()
+            if p.name == "RUN.lock" and p.parent.name == "eval" and mode != "444":
+                raise ValueError("RUN.lock 要求 444")
+            if _mode_octal(p) != mode or before.st_size != int(size) or _sha256(p) != digest:
+                raise ValueError("权限、大小或哈希不符")
+            after = p.stat()
+            if not os.path.samestat(before, after) or before.st_ctime_ns != after.st_ctime_ns:
+                raise ValueError("读取中发生变化")
+        except (ValueError, OSError, RuntimeError) as exc:
+            errors.append("第 %d 行 %s  %s" % (n, exc, line[70:]))
+    if not seen or (expected is not None and expected != len(seen)):
+        errors.append("清单为空或声明数量不符")
+    print("清单条目：%d，异常：%d" % (len(seen), len(errors)))
+    for message in errors[:12]:
+        print(message)
+    print("\n=== 复算结论：%s ===" % ("100% 一致" if not errors else "存在差异"))
+    return int(bool(errors))
 
 
 def main():

@@ -26,145 +26,72 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from a2a_vec.m3.pair_provenance import PAIR_CONTENT_FIELDS, compute_pair_sha256
-from a2a_vec.m3.record_loader import RecordLoadError, load_eval_records
-
-RECORD_SCHEMA = "a2a_vec.eval_record/1"
-DEFAULT_OUT_DIR = PROJECT_ROOT / "A2A-VEC" / "S4_前置_接线输出_20261215"
-
-# EvalRecord 可搬运字段（不包含 request_id/pair_sha256/record_schema）
-_FIELDS = (
-    "mode", "packet_id", "bypass", "s1_correct", "s2_correct", "s1_conf",
-    "tokens_hybrid", "tokens_sys2_only", "latency_hybrid_ms", "latency_sys2_ms",
-    "ood", "ood_intercepted", "actual_contradiction", "lsh_caught",
-    "packet_state_eff", "packet_status", "packet_conf_eff", "packet_expired",
-    "domain", "problem_class", "synthetic",
+from a2a_vec.m3.pair_provenance import PAIR_CONTENT_FIELDS
+from a2a_vec.m3.record_loader import (
+    RECORD_FIELDS, RECORD_SCHEMA, RecordLoadError as ConversionError, load_eval_records, read_joined,
 )
-_REQUIRED_SOURCE = ("request_id", "mode")
-_PAIR_ONLY = ("request_id",) + PAIR_CONTENT_FIELDS
 
-
-class ConversionError(ValueError):
-    def __init__(self, code: str, detail: str = "") -> None:
-        self.code = code
-        super().__init__("%s: %s" % (code, detail) if detail else code)
-
-
-def _read_jsonl(path: Path) -> List[Dict[str, Any]]:
-    if not path.is_file():
-        raise ConversionError("FILE_NOT_FOUND", str(path))
-    rows = []
-    with path.open(encoding="utf-8") as fh:
-        for lineno, line in enumerate(fh, 1):
-            text = line.strip()
-            if not text:
-                continue
-            try:
-                obj = json.loads(text)
-            except json.JSONDecodeError as exc:
-                raise ConversionError("JSON_INVALID", "%s:%d: %s" % (path, lineno, exc))
-            if not isinstance(obj, dict):
-                raise ConversionError("JSON_NOT_OBJECT", "%s:%d" % (path, lineno))
-            rows.append(obj)
-    if not rows:
-        raise ConversionError("FILE_EMPTY", str(path))
-    return rows
-
-
-def _index(rows: List[Dict[str, Any]], kind: str) -> Dict[str, Dict[str, Any]]:
-    out = {}
-    for row in rows:
-        rid = row.get("request_id")
-        if not isinstance(rid, str) or not rid.strip():
-            raise ConversionError("REQUEST_ID_MISSING", kind)
-        if rid in out:
-            raise ConversionError("DUPLICATE_REQUEST_ID", "%s:%s" % (kind, rid))
-        out[rid] = row
-    return out
+DEFAULT_OUT_DIR = PROJECT_ROOT / "A2A-VEC" / "S4_前置_接线输出_20261215"
 
 
 def _build_rows(source_path: Path, pairs_path: Path) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    source = _index(_read_jsonl(source_path), "source")
-    pairs = _index(_read_jsonl(pairs_path), "pairs")
-    missing = sorted(set(source) - set(pairs))
-    extra = sorted(set(pairs) - set(source))
-    if missing:
-        raise ConversionError("PAIR_MISSING", ",".join(missing[:5]))
-    if extra:
-        raise ConversionError("PAIR_EXTRA", ",".join(extra[:5]))
-
-    records: List[Dict[str, Any]] = []
-    out_pairs: List[Dict[str, Any]] = []
-    for rid in sorted(source):
-        src = source[rid]
-        pair = pairs[rid]
-        absent = [key for key in _REQUIRED_SOURCE if key not in src]
-        if absent:
-            raise ConversionError("NO_SOURCE_" + absent[0].upper(), rid)
-        mode = src.get("mode")
+    records, pairs = [], []
+    for src, pair in read_joined(source_path, pairs_path, raw=True):
+        mode = src["mode"]
         if not isinstance(mode, str) or mode.strip().lower() not in ("exploit", "explore"):
-            raise ConversionError("MODE_INVALID", "%s:%r" % (rid, mode))
-
-        missing_pair = [key for key in PAIR_CONTENT_FIELDS if key not in pair]
-        if missing_pair:
-            raise ConversionError("PAIR_FIELDS_MISSING", "%s:%s" % (rid, ",".join(missing_pair)))
-        pair_sha = compute_pair_sha256(pair)
-        declared = pair.get("pair_sha256")
-        if declared is not None and str(declared).strip().lower() != pair_sha:
-            raise ConversionError("PAIR_SHA_DECLARATION_MISMATCH", rid)
-
-        record: Dict[str, Any] = {
-            "record_schema": RECORD_SCHEMA,
-            "request_id": rid,
-            "pair_sha256": pair_sha,
-            "mode": mode.strip().lower(),
-        }
-        for field in _FIELDS:
-            if field in src and field != "mode":
-                record[field] = src[field]
-        # domain/problem_class 是 pair 的维度；源缺省时取 pair，二者必须一致。
-        for field in ("domain", "problem_class"):
-            if field not in record:
-                record[field] = pair[field]
-            if record[field] != pair[field]:
-                raise ConversionError("PAIR_DIMENSION_MISMATCH", "%s:%s" % (rid, field))
-        if "synthetic" not in record:
-            record["synthetic"] = False
-        if type(record["synthetic"]) is not bool:
-            raise ConversionError("SYNTHETIC_NOT_BOOL", rid)
-
+            raise ConversionError("MODE_INVALID", "%s:%r" % (src["request_id"], mode))
+        record = {k: v for k, v in src.items() if k in RECORD_FIELDS}
+        record.update(record_schema=RECORD_SCHEMA, mode=mode.strip().lower())
         records.append(record)
-        out_pairs.append({
-            "request_id": rid,
-            "question": pair["question"],
-            "reference_answer": pair["reference_answer"],
-            "domain": pair["domain"],
-            "problem_class": pair["problem_class"],
-            "pair_sha256": pair_sha,
-        })
-    return records, out_pairs
+        pairs.append(dict({k: pair[k] for k in PAIR_CONTENT_FIELDS},
+                          request_id=src["request_id"], pair_sha256=src["pair_sha256"]))
+    return records, pairs
 
 
 def _write_jsonl(path: Path, rows: List[Dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    with tmp.open("w", encoding="utf-8") as fh:
-        for row in rows:
-            fh.write(json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
-    os.replace(tmp, path)
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        staged = Path(tmp) / path.name
+        with staged.open("w", encoding="utf-8") as fh:
+            for row in rows:
+                fh.write(json.dumps(row, ensure_ascii=False, sort_keys=True,
+                                    separators=(",", ":"), allow_nan=False) + "\n")
+        os.replace(staged, path)
 
 
 def convert(source_path: Path, pairs_path: Path, out_dir: Path) -> Tuple[int, int]:
+    """Validate both staged files first. Never publish half of a rejected batch."""
+    targets = [out_dir / name for name in ("records.jsonl", "pairs.jsonl")]
+    inputs = {source_path.resolve(), pairs_path.resolve()}
+    if any(p.resolve() in inputs or p.is_symlink() for p in targets):
+        raise ConversionError("OUTPUT_PATH_CONFLICT", str(out_dir))
     records, pairs = _build_rows(source_path, pairs_path)
     out_dir.mkdir(parents=True, exist_ok=True)
-    records_path = out_dir / "records.jsonl"
-    pairs_out_path = out_dir / "pairs.jsonl"
-    _write_jsonl(records_path, records)
-    _write_jsonl(pairs_out_path, pairs)
-    # 唯一构造/校验路径：loader。任何 schema/哈希/维度错误都在这里失败。
-    loaded = load_eval_records(str(records_path), str(pairs_out_path))
-    if len(loaded) != len(records):
-        raise ConversionError("LOADER_COUNT_MISMATCH", "%d != %d" % (len(loaded), len(records)))
+    with tempfile.TemporaryDirectory(dir=out_dir) as tmp:
+        rp, pp = [Path(tmp) / p.name for p in targets]
+        _write_jsonl(rp, records)
+        _write_jsonl(pp, pairs)
+        loaded = load_eval_records(str(rp), str(pp))
+        if len(loaded) != len(records):
+            raise ConversionError("LOADER_COUNT_MISMATCH", "%d != %d" % (len(loaded), len(records)))
+        # Serialize cooperating writers. Roll back the first rename on I/O failure.
+        lock = out_dir / ".publish.lock"
+        lock.touch(exist_ok=False)
+        try:
+            backup = Path(tmp) / "previous"
+            if targets[0].exists():
+                shutil.copy2(targets[0], backup)
+            os.replace(rp, targets[0])
+            try:
+                os.replace(pp, targets[1])
+            except OSError:
+                if backup.exists():
+                    os.replace(backup, targets[0])
+                else:
+                    targets[0].unlink()
+                raise
+        finally:
+            lock.unlink()
     return len(records), len(pairs)
 
 
@@ -231,7 +158,7 @@ def main(argv=None) -> int:
         n, m = convert(Path(args.source), Path(args.pairs), Path(args.out_dir))
         print("[build] records=%d pairs=%d out=%s" % (n, m, args.out_dir))
         return 0
-    except (ConversionError, RecordLoadError, ValueError, OSError) as exc:
+    except (ValueError, OSError) as exc:
         print("[build] REJECT %s" % exc, file=sys.stderr)
         return 2
 

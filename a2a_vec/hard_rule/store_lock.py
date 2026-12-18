@@ -13,8 +13,9 @@ B4 口径：
 2. 持久化：append-only JSONL；每条记录带 ``prev_sha256``，链头为 64 个 ``0``。
    写入后 ``fsync``；失败回滚到写入前长度并抛 ``FSYNC_FAILED``。
 3. 链校验：重算每条 ``entry_sha256 = sha256(canonical(seq, prev, payload))``；
-   任一 ``prev`` 断链、记录体被改、乱序、缺行均抛 ``CHAIN_HASH_MISMATCH``。
-4. 异常/中断路径用 ``try/finally`` 释放锁并删除 lockfile，不留僵尸锁。
+   任一 ``prev`` 断链、记录体被改、乱序、中间缺行均抛 ``CHAIN_HASH_MISMATCH``。
+   若需检测整段尾部删除，调用方应在独立可信位置保存并传回 expected_head。
+4. 可捕获的异常/中断路径用 ``try/finally`` 释放锁并删除 lockfile，不留僵尸锁。
 
 固定错误码（不得改名）：
 
@@ -26,6 +27,7 @@ B4 口径：
 from __future__ import annotations
 
 import hashlib
+from _thread import get_ident
 import json
 import os
 import re
@@ -56,7 +58,33 @@ def _require_text(field_name: str, value: str) -> None:
 
 
 def canonical_json(obj: Any) -> str:
-    return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
+def _unique(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate JSON key")
+    return result
+
+
+def _invalid_number(token):
+    raise ValueError("nonfinite number " + token)
+
+
+def _nontext_key(value):
+    if isinstance(value, dict):
+        return any(type(k) is not str or _nontext_key(v) for k, v in value.items())
+    return isinstance(value, (list, tuple)) and any(map(_nontext_key, value))
+
+
+def _write(fd, data):
+    view = memoryview(data)
+    while view:
+        n = os.write(fd, view)
+        if not n:
+            raise OSError("zero-byte write")
+        view = view[n:]
 
 
 def _ensure_parent(path: str) -> None:
@@ -80,6 +108,15 @@ class WriterLock:
         _require_text("lock_path", lock_path)
         self.lock_path = lock_path
         self._fd: Optional[int] = None
+        self._owner = None
+
+    def owned(self):
+        if self._fd is None or self._owner != (os.getpid(), get_ident()):
+            return False
+        try:
+            return os.path.samestat(os.fstat(self._fd), os.lstat(self.lock_path))
+        except OSError:
+            return False
 
     @property
     def held(self) -> bool:
@@ -108,7 +145,7 @@ class WriterLock:
             ) from None
 
         try:
-            os.write(fd, ("%d\n" % os.getpid()).encode("ascii"))
+            _write(fd, ("%d\n" % os.getpid()).encode("ascii"))
             _fsync(fd)
         except OSError as exc:
             try:
@@ -123,20 +160,20 @@ class WriterLock:
             ) from None
 
         self._fd = fd
+        self._owner = (os.getpid(), get_ident())
         return self
 
     def release(self) -> None:
         if self._fd is None:
             return
-        fd = self._fd
-        self._fd = None
+        if self._owner != (os.getpid(), get_ident()):
+            raise HardRuleError("WRITER_LOCK_HELD", "release by non-owner")
         try:
-            os.close(fd)
-        finally:
-            try:
+            if self.owned():
                 os.unlink(self.lock_path)
-            except FileNotFoundError:
-                pass
+        finally:
+            os.close(self._fd)
+            self._fd = self._owner = None
 
     def __enter__(self) -> "WriterLock":
         return self.acquire()
@@ -199,9 +236,10 @@ class LockedChainStore:
         _require_text("lock_path", lock_path)
         self.jsonl_path = jsonl_path
         self.lock_path = lock_path
+        self._writer = WriterLock(lock_path)
 
     def writer_lock(self) -> WriterLock:
-        return WriterLock(self.lock_path)
+        return self._writer
 
     # -- 读与校验 -----------------------------------------------------------
     def _read_records(self) -> Tuple[ChainRecord, ...]:
@@ -215,14 +253,14 @@ class LockedChainStore:
                     if not text:
                         continue
                     try:
-                        obj = json.loads(text)
+                        obj = json.loads(text, object_pairs_hook=_unique, parse_constant=_invalid_number)
                     except ValueError as exc:
                         raise HardRuleError(
                             "CHAIN_HASH_MISMATCH",
                             "line %d is not JSON: %s" % (line_number, exc),
                         ) from None
                     records.append(self._to_record(obj, line_number))
-        except OSError as exc:
+        except (OSError, UnicodeError) as exc:
             raise HardRuleError(
                 "CHAIN_HASH_MISMATCH", "cannot read chain: %s" % exc
             ) from None
@@ -274,9 +312,15 @@ class LockedChainStore:
                 )
             prev = expected
 
-    def verify(self) -> Tuple[ChainRecord, ...]:
-        records = self._read_records()
-        self._verify_records(records)
+    def verify(self, *, expected_head=None) -> Tuple[ChainRecord, ...]:
+        try:
+            records = self._read_records()
+            self._verify_records(records)
+        except (ValueError, OverflowError) as exc:
+            raise HardRuleError("CHAIN_HASH_MISMATCH", str(exc)) from exc
+        head = records[-1].entry_sha256 if records else GENESIS_SHA256
+        if expected_head is not None and head != expected_head:
+            raise HardRuleError("CHAIN_HASH_MISMATCH", "head differs from trusted checkpoint")
         return records
 
     def records(self) -> Tuple[ChainRecord, ...]:
@@ -288,45 +332,54 @@ class LockedChainStore:
 
     # -- 写 -----------------------------------------------------------------
     def append(self, payload: Dict[str, Any]) -> ChainRecord:
+        return self.append_many((payload,))[0]
+
+    def append_many(self, payloads, *, expected_head=None):
+        """Validate once under one writer lock, then append and sync a single batch."""
         with self.writer_lock():
-            return self.append_under_lock(payload)
+            return self._batch(tuple(payloads), expected_head)
 
     def append_under_lock(self, payload: Dict[str, Any]) -> ChainRecord:
-        """调用方已持有 ``writer_lock()`` 时使用；内部不再重复加锁。"""
-        if type(payload) is not dict:
-            raise HardRuleError(
-                "SCHEMA_TYPE_MISMATCH",
-                "payload must be exactly dict, got %s" % type(payload).__name__,
-            )
-        try:
-            canonical_json(payload)
-        except (TypeError, ValueError) as exc:
-            raise HardRuleError(
-                "SCHEMA_TYPE_MISMATCH", "payload is not JSON-serializable: %s" % exc
-            ) from None
+        return self._batch((payload,), None)[0]
 
-        records = self.verify()
-        seq = len(records) + 1
-        prev = records[-1].entry_sha256 if records else GENESIS_SHA256
-        body = {"seq": seq, "prev_sha256": prev, "payload": payload}
-        entry_sha256 = hashlib.sha256(
-            canonical_json(body).encode("utf-8")
-        ).hexdigest()
-        record = ChainRecord(
-            seq=seq,
-            prev_sha256=prev,
-            entry_sha256=entry_sha256,
-            payload=payload,
-        )
-        self._append_line(canonical_json(record.as_dict()) + "\n")
-        return record
+    def _batch(self, payloads, expected_head):
+        if not self._writer.owned():
+            raise HardRuleError("WRITER_LOCK_HELD", "use this store's writer_lock()")
+        history = self.verify(expected_head=expected_head)
+        records = self.make_records(history, payloads)
+        if records:
+            if not self._writer.owned():
+                raise HardRuleError("WRITER_LOCK_HELD", "writer lock lost")
+            self._append_line("".join(canonical_json(r.as_dict()) + "\n" for r in records))
+        return records
+
+    @staticmethod
+    def make_records(history, payloads):
+        prev = history[-1].entry_sha256 if history else GENESIS_SHA256
+        records = []
+        for seq, payload in enumerate(payloads, len(history) + 1):
+            try:
+                if type(payload) is not dict:
+                    raise TypeError("payload must be exactly dict")
+                # Copy nested values, normalise tuples, reject ambiguous key coercions.
+                raw = canonical_json(payload)
+                data = json.loads(raw, object_pairs_hook=_unique)
+                if _nontext_key(payload):
+                    raise ValueError("payload keys must be strings")
+                body = dict(seq=seq, prev_sha256=prev, payload=data)
+                prev = hashlib.sha256(canonical_json(body).encode()).hexdigest()
+                record = ChainRecord(entry_sha256=prev, **body)
+            except (ValueError, TypeError, OverflowError, RecursionError) as exc:
+                raise HardRuleError("SCHEMA_TYPE_MISMATCH", str(exc)) from exc
+            records.append(record)
+        return tuple(records)
 
     def _append_line(self, line: str) -> None:
         _ensure_parent(self.jsonl_path)
         try:
             fd = os.open(
                 self.jsonl_path,
-                os.O_CREAT | os.O_WRONLY | os.O_APPEND,
+                os.O_CREAT | os.O_RDWR | os.O_APPEND,
                 0o644,
             )
         except OSError as exc:
@@ -337,9 +390,9 @@ class LockedChainStore:
         original_size = os.fstat(fd).st_size
         try:
             data = line.encode("utf-8")
-            written = 0
-            while written < len(data):
-                written += os.write(fd, data[written:])
+            if original_size and os.pread(fd, 1, original_size - 1) != b"\n":
+                data = b"\n" + data
+            _write(fd, data)
             _fsync(fd)
         except OSError as exc:
             try:
