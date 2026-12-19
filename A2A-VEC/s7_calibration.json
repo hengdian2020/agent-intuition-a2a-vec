@@ -1,0 +1,66 @@
+{
+  "bias": -0.656935,
+  "calibration_diagnostics": {
+    "cal_abs_gap": 0.048528,
+    "empirical_acc": 1.0,
+    "max_pred": 0.952497,
+    "mean_pred": 0.951472,
+    "min_pred": 0.949613,
+    "std_pred": 0.000791
+  },
+  "calibration_pool": "golden_s6.md (non-config_audit 30 cases; ZERO overlap with golden_s6b.md)",
+  "calibration_source": "/Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-v3-20261218-crossdomain",
+  "excluded_domains": [
+    "config_audit"
+  ],
+  "feature_names": [
+    "simhash_similarity",
+    "skill_loaded_exact",
+    "turn_efficiency",
+    "tool_error_free",
+    "artifact_valid"
+  ],
+  "n_bayesian_boundary_priors": 3,
+  "n_calibration_samples": 30,
+  "r_lsh_e9_recall": 16,
+  "schema": "a2a_vec.s7_calibration/1",
+  "used_case_ids": [
+    "S6C-01",
+    "S6C-02",
+    "S6C-03",
+    "S6C-04",
+    "S6C-05",
+    "S6C-06",
+    "S6C-07",
+    "S6C-08",
+    "S6C-09",
+    "S6C-10",
+    "S6M-01",
+    "S6M-02",
+    "S6M-03",
+    "S6M-04",
+    "S6M-05",
+    "S6M-06",
+    "S6M-07",
+    "S6M-08",
+    "S6M-09",
+    "S6M-10",
+    "S6O-01",
+    "S6O-02",
+    "S6O-03",
+    "S6O-04",
+    "S6O-05",
+    "S6O-06",
+    "S6O-07",
+    "S6O-08",
+    "S6O-09",
+    "S6O-10"
+  ],
+  "weights": [
+    0.241178,
+    0.792587,
+    0.263413,
+    1.099948,
+    1.44677
+  ]
+}
