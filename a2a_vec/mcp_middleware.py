@@ -9,7 +9,7 @@
      - 发生真实冲突/退化 → 经 ShadowAuditor + Q-B 惩罚（conf*=0.525, r_lsh-=2）；
        触发 is_dead()（conf_eff < 0.30 或硬过期）→ 自动冻结并退役 CORE → REVOKED（退出路由）
   3. route()          : 仅通过实时 A2AVecRouter.query() 与 is_dead() 校验路由活跃 CORE 经验，退役/过期绝不返回
-  4. audit()          : 经 a2a_vec.backends.open_store(SQLite) 校验完整加密哈希链并返回 64 位链头
+  4. audit()          : 经 a2a_vec.backends.open_store(SQLite) 校验完整 SHA-256 防篡改哈希链并返回 64 位链头
   5. run_mcp_stdio()  : UTF-8 精确字节成帧 JSON-RPC 2.0 MCP 服务端（5 个标准工具）
 """
 from __future__ import annotations

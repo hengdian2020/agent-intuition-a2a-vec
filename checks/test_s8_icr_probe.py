@@ -60,13 +60,14 @@ class TestS8ICRProbe(unittest.TestCase):
                     domain=d["domain"],
                     problem_class=d["domain"],
                     pair_sha256=sha,
-                    synthetic=False,
+                    synthetic=True,
                 )
             )
         m = compute_metrics(records, min_samples_per_stratum=1, min_samples_per_domain=1, min_samples_per_class=1)
-        self.assertTrue(m["graduation_eligible"])
-        self.assertEqual(m["blocking_reasons"], [])
-        self.assertEqual(m["metrics"]["ICR"], 1.0)
+        # 严格尊重 R2 防合成毕业门禁：探针记录必须标 synthetic=True，绝不伪装为真实评测毕业样本
+        self.assertFalse(m["graduation_eligible"])
+        self.assertTrue(any(r.startswith("SYNTHETIC_RECORD:") for r in m["blocking_reasons"]))
+        self.assertEqual(len(m["synthetic_records"]), 24)
 
 
 if __name__ == "__main__":
