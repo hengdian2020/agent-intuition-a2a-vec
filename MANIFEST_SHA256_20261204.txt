@@ -9,7 +9,7 @@
 #
 # ⚠ 硬约束：agent_sop/eval/RUN.lock 的 mode 必须是 444（只读）。
 #
-# 文件总数：20965
+# 文件总数：20978
 
 3a48a94ed3f993d7c179fa95545a9ed7b745d606dfa99150392a924805fc49ad  644  1545  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-27.lock
 dbea756a9942778cff0b050a4feb631e9fd313f8271d0714c569439d26eec9d2  644  1673  /Users/apple/.sclaw/workspace/agent_sop/eval/RUN-2026-11-30.lock
@@ -19919,6 +19919,7 @@ d5d13eceaf760cbbc495cc7948abb6fba77c59f1d8a16b71069268dd21171fff  644  3512  A2A
 7209bc3910fa2510f4627748542aa3881442ac6a87509b0f6a6bb0cd77456bcd  644  4064  A2A-VEC/S4_前置_v22_pool_kind_patch_20261216.diff
 daf079eba907798752cb41cf99b61464d360659b5391706d6c866494bb3064f6  644  4761  A2A-VEC/S4_前置_边界变化安全回退验证用例设计_20261215.md
 2e84e69e70f1f18b9b843bfa393d5b21a6cd5bfc31966e51828776bba7f90475  644  1839  A2A-VEC/S5_record_run_fixtures_root_patch_20261217.diff
+00a08917d6769aa09d040ee2b98b497d3fc6bbafa59609da2e42f19b872d1d38  444  1862  A2A-VEC/S7_RUN.lock
 f06c3fa341b521c0799740da0cabf5f768f542e93820dcbd78bb74227a850cbd  644  1796  A2A-VEC/T2-10_S1错峰锁_20261211.md
 ca1c4a86e53769f4ec841f2c924ddd7e8b8bf1eccd28612593413a169c730724  644  678  A2A-VEC/m4_audit_snapshot_20261203/ENVIRONMENT.txt
 b82501fe1aca12697faf5a80264f79113e59cfaaf5cf11a953e6931c74c557f3  644  1227  A2A-VEC/m4_audit_snapshot_20261203/GAPS.md
@@ -20358,13 +20359,17 @@ f53a9eb08bdf21e58a757ba675751876da76f10062eac22adb3c5302dc441edc  644  1619  A2A
 e12bd1df5595834bd4663f45b139d1102badf289ef6b81ee0c277eb31b991f68  644  9430  A2A-VEC/receipts/HE_V5_CLOSEOUT_20261204/receipts/M4_TASK_CARD_CARRIER_AGNOSTIC.md
 15770e26d1adb70e10b865b4854225a6c01ccce44720b0be15bf6cda176c80ea  644  4799  A2A-VEC/receipts/V4_1_DELIVERY_RECEIPT_20261204.md
 b43cb53648107f363f304850ca176ae24dcb437e511fb3d6012a0248aea42568  644  4468  A2A-VEC/receipts/V5_DELIVERY_RECEIPT_20261204.md
+52e49fe121f046ed0d6cf3dcd5b4fdbf6271e37082e47c6d8cb37d0c29384701  644  1281  A2A-VEC/s7_calibration.json
 2fa7837a339a1619b72b469cb1ed4adacefc0c6b395d0ed3ada51569e57d5e5c  755  7432  A2A-VEC/scripts/build_eval_records.py
 02b0c05318b8e2768e2e7fd01584e97f8fc14e3f3b454eeb06121566eb2c3d7b  755  1712  A2A-VEC/scripts/compute_five_hashes.py
+6da1fdd704e9d21f4041455b394ed3a0c2549c680ad2413787b56dc8815b774c  644  8158  A2A-VEC/scripts/fit_s7_calibration.py
 e9c98b1d17ff5afefc24b2041c641f2fdc5092d53c3efc0cac5ed4e0e1200ac3  755  19746  A2A-VEC/scripts/run_s4_golden_v22.py
 6d539f2722ac5c0119d8a54d97a4495997d64c4bafc3a4d057acb18d651abe38  755  42997  A2A-VEC/scripts/run_s4_spacebunny.py
 6df591b11e01875a18cd0b18e8846b13f2f56f3959928bd1d228893e8d73260e  755  52933  A2A-VEC/scripts/run_s5_spacebunny.py
 c3d579fbee0c89c6fdecebc5a427e4660b7e48c47e42ac2b06794b08a9292aaa  755  11311  A2A-VEC/scripts/run_s5b_graduation.py
 08738068d2b88ddeef4da205e5c0c1c0f8dfa058774df5193c3041bbeaac8d79  755  62141  A2A-VEC/scripts/run_s6_crossdomain.py
+ef074f32c34931e8a52edaab8c6cd85edc86e925fdee860b1508f322a630c8cb  644  57423  A2A-VEC/scripts/run_s7_unconditional.py
+337f6cd37694211b4fee9ff2b2c05ca7b359879922d729fd5be90ba14fb84c53  644  13898  A2A-VEC/scripts/s7_router_engine.py
 adb0bf5c8650fbb7ff3521c2ecd70ab64e47f4b435d99e4e40976b5c00ce3b30  644  1369  A2A-VEC/skills_s5/probation/skill_001_monthly_close_recon.md
 a3f80c784087fe085b6856db9f3b3ee788784c175d8e01710ea5c7d7cdce0664  644  195  A2A-VEC/skills_s5/registry.md
 99862006d1b2785643ef06f9c8b70bb4a9159b9166de9b6abff1eb1d02d59448  644  394  A2A-VEC/skills_s5/routing.md
@@ -20376,6 +20381,14 @@ b683e593f19998a499d929f43599c008bab6359a1ffe995a6dfd5fa571811fd2  644  483  A2A-
 0cb285d1f221c63349efe3de0cf288089994915685e591e391463727b14e2835  644  630  A2A-VEC/skills_s6/probation/skill_003_config_audit.md
 4e1737144494c58ac54bc06673a592929916584027dc733fa3243aa93d04dd37  644  291  A2A-VEC/skills_s6/registry.md
 12fec0bed07bd1f89ec49436323d1d16cf5fc71b69a67e07dbbb974dab2e98c7  644  960  A2A-VEC/skills_s6/routing.md
+81a887b89300b5fb137beb902c4d1b0180fe5ed81d2e210f6bbc21a1fab591b5  644  1371  A2A-VEC/skills_s7/placeholders/cprime_placeholder.md
+6b5fbd996f51ba5bbdf62a426c38d9be0d71ea0f17ceb1831eae023511ee9c66  644  624  A2A-VEC/skills_s7/placeholders/cprime_placeholder_code.md
+29d884d0a52d0e53ab7b2ffd863e92bae29878260fb5cd2a3a799077a04a4a86  644  630  A2A-VEC/skills_s7/placeholders/cprime_placeholder_config.md
+101ffa8962354703cddc7d40d5b4d107077c85f621b4b43cf68c1ee51d721ff1  644  1371  A2A-VEC/skills_s7/probation/skill_001_monthly_close_recon.md
+eda626149f60d149499e1bed940a825308aba0a723641c6e5c02e4c4c4c46e57  644  624  A2A-VEC/skills_s7/probation/skill_002_code_repair.md
+0cb285d1f221c63349efe3de0cf288089994915685e591e391463727b14e2835  644  630  A2A-VEC/skills_s7/probation/skill_003_config_audit.md
+b817e7799885a1cc417842994963b399c5d416d7beea00693bac28d0ca7d3e5d  644  291  A2A-VEC/skills_s7/registry.md
+9854410606efddb7cf219d70bb476e2ef1b6d246759d55f64a5e355a9bea3496  644  975  A2A-VEC/skills_s7/routing.md
 9ad49ae430f1a509a506d4fdc7aac2312e4f01c9fb68f0de0d235bf1409589b2  644  536  A2A-VEC/v1.0.2签认包_SHA256SUMS.txt
 051bb80d094cc7b89f89c36556806dd0950bb3d8839df48e8fce290e5c0dfa9e  644  5804  A2A-VEC/v1.0.2补丁讨论稿.md
 bf2fe704ca122be019d7cbac7d9a3fb983d380d993cbbcde17cea8cd927482c9  644  6217  A2A-VEC/v1.0.2逐条签认台账_20261203.md
