@@ -175,6 +175,18 @@ def _prepare_s8_cwd(root: Path, round_id: str, slot: Dict[str, Any]) -> Path:
     return cwd
 
 
+def record_gate_s8(timed_out: bool, rc: int, parsed: Dict[str, Any], expected_model: str) -> Optional[str]:
+    if timed_out or rc == -9:
+        return "TIMEOUT"
+    if not isinstance(parsed, dict) or parsed.get("requestModelId") != expected_model:
+        return "MODEL_MISMATCH(%r!=%r)" % (parsed.get("requestModelId") if isinstance(parsed, dict) else None, expected_model)
+    steps = parsed.get("num_turns")
+    tokens = s5.usage_total_tokens(parsed)
+    if type(steps) is not int or steps <= 0 or tokens <= 0:
+        return "NO_TELEMETRY"
+    return None
+
+
 def run_slot(root: Path, round_id: str, model: str, slot: Dict[str, Any], lock: threading.Lock) -> int:
     before = {
         "skills": s5.snapshot_tree(s5.SKILLS),
@@ -282,7 +294,7 @@ def run_slot(root: Path, round_id: str, model: str, slot: Dict[str, Any], lock: 
             file=sys.stderr,
         )
         return 1
-    gate = s5.record_gate_s5(timed_out, rc, parsed)
+    gate = record_gate_s8(timed_out, rc, parsed, model)
     if gate:
         print("[s8:%s] %s %s/%s" % (model, gate, slot["case_id"], slot["label"]), file=sys.stderr)
         return 1

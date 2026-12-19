@@ -675,9 +675,13 @@ def run_mcp_stdio(db_path: Path) -> None:
             write_resp({"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown method: {method}"}})
 
 
-if __name__ == "__main__":
+def _cli_main() -> None:
     import argparse
 
     ap = argparse.ArgumentParser(description="A2A-VEC Autonomous Experience MCP Middleware")
     ap.add_argument("--db", type=Path, required=True, help="SQLite hash-chain store path")
     run_mcp_stdio(ap.parse_args().db)
+
+
+if __name__ == "__main__":
+    _cli_main()

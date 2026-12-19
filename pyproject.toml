@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "a2a-vec"
+version = "1.0.0"
+description = "Verifiable, Accountable, Auto-Retiring Agent Experience Governance Middleware (Pure Python Stdlib)"
+readme = "S0-S8_AI直觉培养_项目终局结项总报告_v1.0.0_20261219.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+a2a-vec = "a2a_vec.__main__:main"
+a2a-vec-mcp = "a2a_vec.mcp_middleware:_cli_main"
+
+[tool.setuptools.packages.find]
+include = ["a2a_vec*"]
+
+[tool.setuptools.package-data]
+a2a_vec = ["example/*.json", "example/*.tsv", "calibration/*.json", "m3/*.json"]

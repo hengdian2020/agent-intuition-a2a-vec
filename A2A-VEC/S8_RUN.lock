@@ -37,13 +37,13 @@
     "eval_RUN.lock": "6d6ba36940aeb36dfa18bf33178659dc7fa5d0ace6d95b7bcce4c1652116a402"
   },
   "reference_anchor_model": "space-bunny (S7-B 600 slots, Qoder PASS/PASS)",
-  "schema": "a2a_vec.s8_run_lock/1",
+  "schema": "a2a_vec.s8_run_lock/2",
   "scripts_sha256": {
-    "a2a_vec/mcp_middleware.py": "3ff4941f856ac2bd01fb433d2d208ebd07339621640278abe7bd7fff2543347e",
-    "run_s8_crossmodel.py": "820e13adb5ce58e60be18f884fed3716311d90babefd781d3414d633b97aed68",
+    "a2a_vec/mcp_middleware.py": "06f0134667b5d35cc94ff74ba2b4a965fb85450b32651568fb7110c9bad19148",
+    "run_s8_crossmodel.py": "54dbc7c23a42295b289ee7a4d262d8c172ad5a2a24493e769a76d484123483f4",
     "s8_icr_probe.py": "f8d9b1a3886323129f4f2e22b83ddaabd0b250bf4c7c4ffaf4707c5e46742cd4"
   },
-  "sealed_at": "2026-12-19T04:12:00Z",
+  "sealed_at": "2026-12-19T04:15:00Z",
   "sealed_by": "Antigravity (authorized by Gemini AI直觉 DECISION: APPROVE 2026-12-19T12:09:48+08:00)",
   "skills_s7_tree_sha256": "d69c04b822aa6239bdea6b9bc66f74edd2ad49920e0a772465e7ffb644165802",
   "slots_per_model": 36,
