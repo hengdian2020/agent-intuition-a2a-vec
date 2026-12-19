@@ -1,0 +1,51 @@
+{
+  "arms": [
+    "A",
+    "B",
+    "C"
+  ],
+  "explore_seed": 20261219,
+  "fixtures_tree_sha256": "350890b457c28e1f2dd21375c141633f9b1965f23ee17e8c638431dcab298cd3",
+  "milestone": "S8-3-cross-model-generalization-and-v1.0.0",
+  "models": [
+    "deepseek-v3.2",
+    "kimi-k2.5"
+  ],
+  "pool": "/Users/apple/.sclaw/workspace/agent_sop/eval/golden_s6b.md",
+  "pool_sha256": "40739cbc3f8c7f1767b79169688abd79ea59da94ad27543148a9e0957c93c513",
+  "pre_registered_cases": [
+    "S6BM-01",
+    "S6BM-02",
+    "S6BM-03",
+    "S6BC-01",
+    "S6BC-02",
+    "S6BC-03",
+    "S6BA-01",
+    "S6BA-02",
+    "S6BA-03",
+    "S6BO-01",
+    "S6BO-02",
+    "S6BO-03"
+  ],
+  "pre_registered_dual_tcr_gate": {
+    "honest_icr_null_if_zero_contradictions": true,
+    "negative_migration_monthly_floor_pp": -2.0,
+    "report_both_raw_tcr_and_c_minus_a": true
+  },
+  "preserved_readonly_locks": {
+    "S7_RUN.lock": "d72b89983eee43294a8fb9eb0efcf367bd0f74afa88a359b7f6b63a68dc6b92c",
+    "eval_RUN.lock": "6d6ba36940aeb36dfa18bf33178659dc7fa5d0ace6d95b7bcce4c1652116a402"
+  },
+  "reference_anchor_model": "space-bunny (S7-B 600 slots, Qoder PASS/PASS)",
+  "schema": "a2a_vec.s8_run_lock/1",
+  "scripts_sha256": {
+    "a2a_vec/mcp_middleware.py": "3ff4941f856ac2bd01fb433d2d208ebd07339621640278abe7bd7fff2543347e",
+    "run_s8_crossmodel.py": "820e13adb5ce58e60be18f884fed3716311d90babefd781d3414d633b97aed68",
+    "s8_icr_probe.py": "f8d9b1a3886323129f4f2e22b83ddaabd0b250bf4c7c4ffaf4707c5e46742cd4"
+  },
+  "sealed_at": "2026-12-19T04:12:00Z",
+  "sealed_by": "Antigravity (authorized by Gemini AI直觉 DECISION: APPROVE 2026-12-19T12:09:48+08:00)",
+  "skills_s7_tree_sha256": "d69c04b822aa6239bdea6b9bc66f74edd2ad49920e0a772465e7ffb644165802",
+  "slots_per_model": 36,
+  "total_slots": 72
+}
