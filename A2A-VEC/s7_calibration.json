@@ -1,12 +1,12 @@
 {
-  "bias": -0.656935,
+  "bias": -0.660194,
   "calibration_diagnostics": {
-    "cal_abs_gap": 0.048528,
+    "cal_abs_gap": 0.048506,
     "empirical_acc": 1.0,
-    "max_pred": 0.952497,
-    "mean_pred": 0.951472,
-    "min_pred": 0.949613,
-    "std_pred": 0.000791
+    "max_pred": 0.952655,
+    "mean_pred": 0.951494,
+    "min_pred": 0.949555,
+    "std_pred": 0.000874
   },
   "calibration_pool": "golden_s6.md (non-config_audit 30 cases; ZERO overlap with golden_s6b.md)",
   "calibration_source": "/Users/apple/.sclaw/workspace/agent_sop/eval/runs/S6-A-v3-20261218-crossdomain",
@@ -57,10 +57,10 @@
     "S6O-10"
   ],
   "weights": [
-    0.241178,
-    0.792587,
-    0.263413,
-    1.099948,
-    1.44677
+    0.24815,
+    0.792012,
+    0.26311,
+    1.099341,
+    1.4461
   ]
 }

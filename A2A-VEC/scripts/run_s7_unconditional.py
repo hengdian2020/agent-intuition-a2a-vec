@@ -825,8 +825,7 @@ def source_pairs(root: Path, slots: Sequence[Dict[str, Any]]) -> Tuple[Path, Pat
             artifact_valid=art_ok_c,
         )
 
-        mode = strata_map[cid]
-        bypass = True if mode == "exploit" else False
+        planned_mode = strata_map[cid]
         s1_text = _artifact_text(c_sl["domain"], c_cwd)
         s2_text = _artifact_text(b_sl["domain"], b_cwd)
         if not s1_text:
@@ -834,15 +833,21 @@ def source_pairs(root: Path, slots: Sequence[Dict[str, Any]]) -> Tuple[Path, Pat
         if not s2_text:
             s2_text = f"B:{cid}:rc={b_rc}:tok={b_tokens}"
 
-        contr = engine.evaluate_contradiction(
+        contr = engine.route_and_evaluate(
             request_id=cid,
             domain=c_sl["domain"],
-            mode=mode,
+            task_class=c_sl["task_class"],
+            planned_stratum=planned_mode,
             s1_correct=(c_rc == 0),
             s2_correct=(b_rc == 0),
             s1_artifact_text=s1_text,
             s2_artifact_text=s2_text,
         )
+        mode = contr["mode"]
+        bypass = contr["bypass"]
+        # P0-1：按真实路由结果记账（bypass=True 走 S1/C 臂，bypass=False 走 S2/B 臂）
+        tokens_hybrid_routed = c_tokens if bypass else b_tokens
+        lat_hybrid_routed = round(float((cm if bypass else bm).get("elapsed_sec", 0.0)) * 1000, 3)
 
         row = {
             "request_id": cid,
@@ -856,9 +861,9 @@ def source_pairs(root: Path, slots: Sequence[Dict[str, Any]]) -> Tuple[Path, Pat
             "s1_correct": c_rc == 0,
             "s2_correct": b_rc == 0,
             "s1_conf": s1_conf,
-            "tokens_hybrid": c_tokens,
+            "tokens_hybrid": tokens_hybrid_routed,
             "tokens_sys2_only": b_tokens,
-            "latency_hybrid_ms": round(float(cm.get("elapsed_sec", 0.0)) * 1000, 3),
+            "latency_hybrid_ms": lat_hybrid_routed,
             "latency_sys2_ms": round(float(bm.get("elapsed_sec", 0.0)) * 1000, 3),
             "domain": c_sl["domain"],
             "problem_class": c_sl["task_class"],
@@ -893,7 +898,49 @@ def source_pairs(root: Path, slots: Sequence[Dict[str, Any]]) -> Tuple[Path, Pat
     return out / "source.jsonl", out / "pairs_source.jsonl", audit_meta
 
 
-def finalize(root: Path, slots: Sequence[Dict[str, Any]]) -> int:
+def evaluate_s7_gate(
+    tcr: Optional[float],
+    neg_pp: Optional[float],
+    m3_metrics: Dict[str, Any],
+    scan: Dict[str, int],
+    iso_ok_all: bool,
+) -> Dict[str, Any]:
+    """P0-4：真实读取并执行 S7_RUN.lock 中的 pre_registered_s7_gate 阈值判定（绝不硬编码 True）。"""
+    defaults = {
+        "negative_migration_monthly_floor_pp": -2.0,
+        "tcr_c_vs_b_gt": 0.0,
+        "m3_graduation_eligible_required": True,
+        "isolation_escape_bounds_zero_violation": True,
+    }
+    if S7_LOCK.is_file():
+        lock_doc = json.loads(S7_LOCK.read_text(encoding="utf-8"))
+        gate_cfg = dict(defaults, **(lock_doc.get("pre_registered_s7_gate") or {}))
+    else:
+        gate_cfg = defaults
+    checks = {
+        "tcr_c_vs_b_gt": (tcr is not None and tcr > float(gate_cfg["tcr_c_vs_b_gt"])),
+        "negative_migration_monthly_floor_pp": (
+            neg_pp is not None and neg_pp >= float(gate_cfg["negative_migration_monthly_floor_pp"])
+        ),
+        "m3_graduation_eligible": (
+            bool(m3_metrics.get("graduation_eligible")) is True
+            if gate_cfg.get("m3_graduation_eligible_required", True)
+            else True
+        ),
+        "isolation_escape_bounds_zero_violation": bool(iso_ok_all),
+        "scans_all_zero": not any(scan.values()),
+    }
+    failed_checks = [k for k, ok in checks.items() if not ok]
+    return {
+        "applied": True,
+        "passed": len(failed_checks) == 0,
+        "thresholds": gate_cfg,
+        "checks": checks,
+        "failed_checks": failed_checks,
+    }
+
+
+def finalize(root: Path, slots: Sequence[Dict[str, Any]], enforce_s7_gate: bool = False) -> int:
     env = os.environ.copy()
     env["PYTHONPATH"] = str(PROJECT_ROOT)
     s, p, audit_meta = source_pairs(root, slots)
@@ -1043,13 +1090,22 @@ def finalize(root: Path, slots: Sequence[Dict[str, Any]]) -> int:
             conf["TN"] += 1
 
     m3_doc = json.loads((reports / "m3_s7.json").read_text(encoding="utf-8"))
+    iso_ok_all = True
+    for sl in slots:
+        mp = root / sl["case_id"] / sl["label"] / "run_manifest.json"
+        if mp.is_file():
+            md = json.loads(mp.read_text(encoding="utf-8"))
+            if md.get("isolation_ok") is False or md.get("escape_ok") is False or md.get("bounds_ok") is False:
+                iso_ok_all = False
+    s7_gate = evaluate_s7_gate(tcr, neg, m3_doc.get("metrics", {}), scan, iso_ok_all)
     report = {
         "round": ROUND,
         "pool": str(POOL),
         "explore_seed": EXPLORE_SEED,
         "r_lsh": R_LSH,
         "acceptance_thresholds_applied_in_m3_calculator": m3_doc.get("metrics", {}).get("acceptance_thresholds_applied", False),
-        "acceptance_thresholds_applied_in_s7_gate": True,
+        "acceptance_thresholds_applied_in_s7_gate": s7_gate["applied"],
+        "s7_gate_evaluation": s7_gate,
         "unique_cases_total": len(cases),
         "unique_cases_per_domain": {d: sum(1 for c in cases if by_case[c]["C"]["domain"] == d) for d in DOMAINS},
         "strata_counts": {
@@ -1169,13 +1225,23 @@ def finalize(root: Path, slots: Sequence[Dict[str, Any]]) -> int:
         "m3_s7": "reports/m3_s7.json",
         "boundary_ledger": "boundary_ledger.jsonl",
         "a2a_audit": audit_meta,
+        "s7_gate_evaluation": s7_gate,
         "delivery_verify_rc": 0 if scan == zero_scan else 1,
     }
     (root / "delivery_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
-    print("[s7] finalize ok delivery_verify_rc=%d" % manifest["delivery_verify_rc"], flush=True)
-    return 0 if manifest["delivery_verify_rc"] == 0 else 1
+    print(
+        "[s7] finalize ok delivery_verify_rc=%d s7_gate_passed=%s failed_checks=%s"
+        % (manifest["delivery_verify_rc"], s7_gate["passed"], s7_gate["failed_checks"]),
+        flush=True,
+    )
+    if manifest["delivery_verify_rc"] != 0:
+        return 1
+    if enforce_s7_gate and not s7_gate["passed"]:
+        print("[s7] S7_GATE_FAILED %s" % s7_gate["failed_checks"], file=sys.stderr)
+        return 2
+    return 0
 
 
 def self_test() -> int:
@@ -1226,8 +1292,8 @@ def self_test() -> int:
         slots = plan(rows, 30)
         ledger_lines = []
         for i, sl in enumerate(slots):
-            # 让少数题在 C/B 间产生真实分歧以验真 actual_contradiction & ICR
-            rc = 1 if (sl["label"] == "C" and i % 47 == 0) else 0
+            # 让少数 config_audit 题在 C/B 间产生真实分歧以验真 actual_contradiction & ICR（不破坏月结锚点负迁移）
+            rc = 1 if (sl["label"] == "C" and sl["domain"] == "config_audit" and i % 15 == 2) else 0
             ledger_lines.append(json.dumps({"event": "validator", "task_id": sl["task_id"], "validator_rc": rc}))
             d = root / sl["case_id"] / sl["label"]
             d.mkdir(parents=True)
@@ -1293,7 +1359,38 @@ def self_test() -> int:
         if bline["boundary_id"] != "S7-golden_s6b-20261219":
             print("[self-test] FAIL: 卫生 #4 boundary_id 不匹配: %s" % bline["boundary_id"])
             return 1
-    print("[self-test] PASS: 600槽 S7-B 端到端 finalize -> graduation_eligible=True，7/7 指标全非 null，blocking_reasons=[]")
+        rep = json.loads((root / "reports" / "s7_eval_report.json").read_text(encoding="utf-8"))
+        if not rep.get("s7_gate_evaluation", {}).get("passed"):
+            print("[self-test] FAIL: S7 gate 模拟通过未判 True: %s" % rep.get("s7_gate_evaluation"))
+            return 1
+        slog = [json.loads(x) for x in (root / "a2a_audit" / "shadow_audit_log.jsonl").read_text(encoding="utf-8").splitlines()]
+        if not all(r.get("router_hits_count", 0) >= 1 for r in slog):
+            print("[self-test] FAIL: A2AVecRouter.query() 未真实命中")
+            return 1
+    print("[self-test] PASS: 600槽 S7-B 端到端 finalize -> graduation_eligible=True，7/7 指标全非 null，S7 gate=True")
+
+    # 4. P0-2 多冲突压力测试 + P0-4 S7 gate 失败拦截测试
+    with tempfile.TemporaryDirectory(prefix="s7_multiconflict_") as td:
+        eng = S7RouterEngine(SKILLS, CALIBRATION, Path(td))
+        for k in range(5):
+            r = eng.route_and_evaluate(
+                request_id=f"MC-{k}",
+                domain="config_audit",
+                task_class="config_compliance",
+                planned_stratum="explore",
+                s1_correct=False,
+                s2_correct=True,
+                s1_artifact_text='{"compliant":true,"violations":[]}',
+                s2_artifact_text='{"compliant":false,"violations":["R1","R2","R3"]}',
+            )
+            assert r["router_hits_count"] == 1 and r["packet_id"] == "s7-pkt-skill-003"
+            assert r["packet_expired"] is False and r["packet_conf_eff"] >= 0.80
+            assert r["shadow_receipt"]["review"]["router_status"] == "CONTRADICT_DOWNGRADED"
+            assert r["shadow_receipt"]["review"]["delta_r_lsh"] == -2
+        assert eng.n_shadow_conflicts == 5
+        g_fail = evaluate_s7_gate(-0.05, 0.0, {"graduation_eligible": False}, {"constant_field_scan": 0}, True)
+        assert g_fail["passed"] is False and "tcr_c_vs_b_gt" in g_fail["failed_checks"]
+    print("[self-test] PASS: P0-2 同包 5 连冲突零崩溃 + P0-4 S7 gate 负例拦截 PASS")
     return 0
 
 
@@ -1305,6 +1402,7 @@ def main() -> int:
     ap.add_argument("--execute", action="store_true")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--finalize-only", action="store_true")
+    ap.add_argument("--enforce-s7-gate", action="store_true")
     ap.add_argument("--per-domain", type=int, default=1)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--max-turns", type=int, default=40)
@@ -1354,7 +1452,7 @@ def main() -> int:
         )
         return 0
     if args.finalize_only:
-        return finalize(S7_ROOT, slots)
+        return finalize(S7_ROOT, slots, enforce_s7_gate=args.enforce_s7_gate)
 
     S7_ROOT.mkdir(parents=True, exist_ok=True)
     bp = S7_ROOT / "_integrity_before.json"
@@ -1380,7 +1478,7 @@ def main() -> int:
     if failed:
         print("[s7] %d 槽失败，未触发 finalize" % failed, file=sys.stderr)
         return 1
-    return finalize(S7_ROOT, slots)
+    return finalize(S7_ROOT, slots, enforce_s7_gate=args.enforce_s7_gate)
 
 
 if __name__ == "__main__":

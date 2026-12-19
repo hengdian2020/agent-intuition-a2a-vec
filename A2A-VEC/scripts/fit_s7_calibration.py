@@ -175,7 +175,7 @@ def main() -> int:
         print("[s7-cal] ERROR: insufficient calibration samples:", len(xs), file=sys.stderr)
         return 2
 
-    # 加入 2 条受控弱信号先验样本（非真实评测题，仅做 L2-Bayesian 弱边界锚定，防全正样本权重退化为常数）
+    # 加入 3 条受控弱信号先验样本（非真实评测题，仅做 L2-Bayesian 弱边界锚定，防全正样本权重退化为常数）
     # 特征含义：[低相似度, 未加载技能, 高步数低效率, 有工具错, 产物缺失] -> 0
     prior_xs = [
         [0.35, 0.0, 0.25, 0.15, 0.0],

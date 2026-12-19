@@ -2,14 +2,14 @@
   "acceptance_thresholds_applied_in_m3_calculator": false,
   "acceptance_thresholds_applied_in_s7_gate": true,
   "calibration_path": "A2A-VEC/s7_calibration.json",
-  "calibration_sha256": "52e49fe121f046ed0d6cf3dcd5b4fdbf6271e37082e47c6d8cb37d0c29384701",
+  "calibration_sha256": "e43b836e3ec2b3f5c9175797859615ed6804c0d7263a1ac5f91992b04a61875e",
   "exploit_total_s7b": 88,
   "explore_per_domain_s7b": 8,
   "explore_seed": 20261219,
   "explore_total_s7b": 32,
   "fixtures": "/Users/apple/.sclaw/workspace/agent_sop/eval/s6b_fixtures",
   "fixtures_tree_sha256": "350890b457c28e1f2dd21375c141633f9b1965f23ee17e8c638431dcab298cd3",
-  "milestone": "S7-unconditional-graduation",
+  "milestone": "S7-unconditional-graduation-v2",
   "pool": "/Users/apple/.sclaw/workspace/agent_sop/eval/golden_s6b.md",
   "pool_sha256": "40739cbc3f8c7f1767b79169688abd79ea59da94ad27543148a9e0957c93c513",
   "pre_registered_s7_gate": {
@@ -23,15 +23,15 @@
   },
   "preserved_readonly_eval_run_lock_sha256": "6d6ba36940aeb36dfa18bf33178659dc7fa5d0ace6d95b7bcce4c1652116a402",
   "r_lsh_e9_recall": 16,
-  "schema": "a2a_vec.s7_run_lock/1",
+  "schema": "a2a_vec.s7_run_lock/2",
   "scripts_sha256": {
-    "fit_s7_calibration.py": "6da1fdd704e9d21f4041455b394ed3a0c2549c680ad2413787b56dc8815b774c",
-    "run_s7_unconditional.py": "ef074f32c34931e8a52edaab8c6cd85edc86e925fdee860b1508f322a630c8cb",
-    "s7_router_engine.py": "337f6cd37694211b4fee9ff2b2c05ca7b359879922d729fd5be90ba14fb84c53"
+    "fit_s7_calibration.py": "abe1de47c81815e5e5affafd7992dd1932b38a105f8e5b487c0570bec52be076",
+    "run_s7_unconditional.py": "074c00d9a8a1de6763be964c2013f23c82235470e6852a0c9bc152c3e9b852b4",
+    "s7_router_engine.py": "e97d91c2e370caf0da56a489975525d3c397c4f17027cb2c6f3bb54062ca24c8"
   },
-  "sealed_at": "2026-12-19T00:45:00Z",
-  "sealed_by": "Antigravity (authorized by Gemini AI直觉 DECISION: APPROVE 2026-12-19T08:34:12+08:00)",
-  "skills_s7_tree_sha256": "75e0641aadd64ab3cb05235e4fd6a1cd93c1f541fcf97e61d1d91157cdfdf9b2",
+  "sealed_at": "2026-12-19T00:55:00Z",
+  "sealed_by": "Antigravity (Qoder S7-0 P0-1..P0-4 closed; authorized by Gemini AI直觉 APPROVE)",
+  "skills_s7_tree_sha256": "d69c04b822aa6239bdea6b9bc66f74edd2ad49920e0a772465e7ffb644165802",
   "solver_channel": "codebuddy v2.188.1",
   "solver_model_id": "space-bunny"
 }

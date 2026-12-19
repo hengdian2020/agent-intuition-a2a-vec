@@ -1,13 +1,15 @@
 # General Engineering Reference Notes
 
-1. Character Encoding: Prefer UTF-8 without BOM for all plain-text artifacts and source files. Normalize line endings to LF (\n) when writing cross-platform outputs.
-2. Timestamps: Represent wall-clock timestamps in ISO-8601 UTC format (YYYY-MM-DDTHH:MM:SSZ) to avoid local timezone ambiguity during distributed log correlation.
-3. Deterministic Serialization: Sort object keys alphabetically and avoid trailing whitespace so repeated runs produce stable byte-level diffs across environments.
-4. Resource Hygiene: Close file handles promptly using context managers, avoid leaving temporary scratch files in working directories, and prefer standard library modules when external packages are unnecessary.
-5. Numeric Precision: Be mindful of binary floating-point rounding when comparing decimal values; format currency or ratio outputs consistently with fixed precision.
-6. Modularity: Keep helper functions small, cohesive, and free of hidden global state so unit checks remain fast and reproducible.
-7. Documentation: Record interface assumptions, boundary conditions, and return conventions concisely next to the implementation.
-
-# General Engineering Reference Notes
-
-1. Character Encoding: Prefer UTF-8 without BOM for all plain-text artifacts and source files. Normalize line endings to LF (\n) when writing cross-platform ou  
+1. Character Encoding: Prefer UTF-8 without BOM for plain-text artifacts and normalize line endings to LF.
+2. Timestamps: Record wall-clock timestamps in ISO-8601 UTC format to avoid local timezone ambiguity.
+3. Serialization: Sort JSON object keys alphabetically so repeated runs yield identical SHA-256 digests.
+4. Naming: Use lowercase ASCII identifiers with hyphen separators for durable snapshots and audit logs.
+5. Idempotency: Design write operations to stage into temporary files and replace atomically on success.
+6. Portability: Rely on standard library primitives when building verification utilities and CLI tools.
+7. Readability: Keep structured logs compact, single-line JSON records with explicit schema versions.
+8. Determinism: Pin random seeds explicitly whenever sampling or shuffling is performed in pipelines.
+9. Integrity: Verify cryptographic digests before promoting any staged artifact to a shared directory.
+10. Isolation: Run untrusted or experimental commands inside dedicated temporary working directories.
+11. Observability: Emit structured start and completion events with elapsed wall-clock milliseconds.
+12. Hygiene: Clean up ephemeral scratch directories in finally blocks even when a subprocess fails.
+# --------------------------------------------------------------------------------------------
