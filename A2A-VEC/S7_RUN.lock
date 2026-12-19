@@ -9,7 +9,7 @@
   "explore_total_s7b": 32,
   "fixtures": "/Users/apple/.sclaw/workspace/agent_sop/eval/s6b_fixtures",
   "fixtures_tree_sha256": "350890b457c28e1f2dd21375c141633f9b1965f23ee17e8c638431dcab298cd3",
-  "milestone": "S7-unconditional-graduation-v2",
+  "milestone": "S7-unconditional-graduation-v3",
   "pool": "/Users/apple/.sclaw/workspace/agent_sop/eval/golden_s6b.md",
   "pool_sha256": "40739cbc3f8c7f1767b79169688abd79ea59da94ad27543148a9e0957c93c513",
   "pre_registered_s7_gate": {
@@ -23,14 +23,14 @@
   },
   "preserved_readonly_eval_run_lock_sha256": "6d6ba36940aeb36dfa18bf33178659dc7fa5d0ace6d95b7bcce4c1652116a402",
   "r_lsh_e9_recall": 16,
-  "schema": "a2a_vec.s7_run_lock/2",
+  "schema": "a2a_vec.s7_run_lock/3",
   "scripts_sha256": {
     "fit_s7_calibration.py": "abe1de47c81815e5e5affafd7992dd1932b38a105f8e5b487c0570bec52be076",
-    "run_s7_unconditional.py": "074c00d9a8a1de6763be964c2013f23c82235470e6852a0c9bc152c3e9b852b4",
-    "s7_router_engine.py": "e97d91c2e370caf0da56a489975525d3c397c4f17027cb2c6f3bb54062ca24c8"
+    "run_s7_unconditional.py": "5cdb7a5fce754e6c3d97c5c165f1392fd23ad63e387d6f29a1a0beacce1f903c",
+    "s7_router_engine.py": "028e34c297eee69d2cc80d23ac0f046ca30cb63de2c02d39494d76f142738582"
   },
-  "sealed_at": "2026-12-19T00:55:00Z",
-  "sealed_by": "Antigravity (Qoder S7-0 P0-1..P0-4 closed; authorized by Gemini AI直觉 APPROVE)",
+  "sealed_at": "2026-12-19T01:02:00Z",
+  "sealed_by": "Antigravity (Qoder S7-0 re-audit all residual items closed; authorized by Gemini AI直觉 APPROVE)",
   "skills_s7_tree_sha256": "d69c04b822aa6239bdea6b9bc66f74edd2ad49920e0a772465e7ffb644165802",
   "solver_channel": "codebuddy v2.188.1",
   "solver_model_id": "space-bunny"

@@ -441,13 +441,16 @@ class S7RouterEngine:
         if chain_rows:
             chain.append_many(chain_rows)
         verified = chain.verify()
+        head_hex = verified[-1].entry_sha256 if verified else None
         return {
             "shadow_audit_log": str(log_path),
             "experience_sqlite": str(db_path),
             "experience_backend": "a2a_vec.backends.open_store(sqlite)",
-            "experience_head": verified.get("head") if isinstance(verified, dict) else str(verified),
+            "experience_head": head_hex,
             "experience_entries": len(chain_rows),
             "checker_engines_sha256": self.anchor_engines,
+            "seed_receipt_provenance": "sealed_skill_digest_anchor_with_real_checker_sha256",
+            "shadow_auditor_contradict_anchor": "simulated_anchor_per_shadow_audit_py_design",
             "n_shadow_decisions": self.n_shadow_decisions,
             "n_shadow_reviews": self.n_shadow_reviews,
             "n_shadow_conflicts": self.n_shadow_conflicts,

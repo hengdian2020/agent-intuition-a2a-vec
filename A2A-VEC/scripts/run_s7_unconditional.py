@@ -905,8 +905,11 @@ def evaluate_s7_gate(
     scan: Dict[str, int],
     iso_ok_all: bool,
 ) -> Dict[str, Any]:
-    """P0-4：真实读取并执行 S7_RUN.lock 中的 pre_registered_s7_gate 阈值判定（绝不硬编码 True）。"""
+    """P0-4：真实读取并独立执行 S7_RUN.lock 中的全部 pre_registered_s7_gate 阈值判定（绝不硬编码 True）。"""
     defaults = {
+        "min_samples_per_stratum": 30,
+        "min_samples_per_domain": 30,
+        "min_samples_per_class": 30,
         "negative_migration_monthly_floor_pp": -2.0,
         "tcr_c_vs_b_gt": 0.0,
         "m3_graduation_eligible_required": True,
@@ -917,7 +920,26 @@ def evaluate_s7_gate(
         gate_cfg = dict(defaults, **(lock_doc.get("pre_registered_s7_gate") or {}))
     else:
         gate_cfg = defaults
+
+    min_s = int(gate_cfg.get("min_samples_per_stratum", 30))
+    min_d = int(gate_cfg.get("min_samples_per_domain", 30))
+    min_c = int(gate_cfg.get("min_samples_per_class", 30))
+    strata = m3_metrics.get("strata") or {}
+    d_strata = m3_metrics.get("domain_strata") or {}
+    c_strata = m3_metrics.get("class_strata") or {}
+
+    stratum_ok = bool(strata) and all(
+        int((strata.get(k) or {}).get("n", 0)) >= min_s for k in ("exploit", "explore", "overall")
+    )
+    domain_ok = len(d_strata) >= len(DOMAINS) and all(
+        int(v.get("n_pairs", 0)) >= min_d for v in d_strata.values()
+    )
+    class_ok = bool(c_strata) and all(int(v.get("n_pairs", 0)) >= min_c for v in c_strata.values())
+
     checks = {
+        "min_samples_per_stratum": stratum_ok,
+        "min_samples_per_domain": domain_ok,
+        "min_samples_per_class": class_ok,
         "tcr_c_vs_b_gt": (tcr is not None and tcr > float(gate_cfg["tcr_c_vs_b_gt"])),
         "negative_migration_monthly_floor_pp": (
             neg_pp is not None and neg_pp >= float(gate_cfg["negative_migration_monthly_floor_pp"])
@@ -1105,6 +1127,7 @@ def finalize(root: Path, slots: Sequence[Dict[str, Any]], enforce_s7_gate: bool 
         "r_lsh": R_LSH,
         "acceptance_thresholds_applied_in_m3_calculator": m3_doc.get("metrics", {}).get("acceptance_thresholds_applied", False),
         "acceptance_thresholds_applied_in_s7_gate": s7_gate["applied"],
+        "s7_gate_passed": s7_gate["passed"],
         "s7_gate_evaluation": s7_gate,
         "unique_cases_total": len(cases),
         "unique_cases_per_domain": {d: sum(1 for c in cases if by_case[c]["C"]["domain"] == d) for d in DOMAINS},
@@ -1225,6 +1248,7 @@ def finalize(root: Path, slots: Sequence[Dict[str, Any]], enforce_s7_gate: bool 
         "m3_s7": "reports/m3_s7.json",
         "boundary_ledger": "boundary_ledger.jsonl",
         "a2a_audit": audit_meta,
+        "s7_gate_passed": s7_gate["passed"],
         "s7_gate_evaluation": s7_gate,
         "delivery_verify_rc": 0 if scan == zero_scan else 1,
     }
@@ -1369,9 +1393,10 @@ def self_test() -> int:
             return 1
     print("[self-test] PASS: 600槽 S7-B 端到端 finalize -> graduation_eligible=True，7/7 指标全非 null，S7 gate=True")
 
-    # 4. P0-2 多冲突压力测试 + P0-4 S7 gate 失败拦截测试
+    # 4. P0-2 独立每题隔离快照 + 真实同包累积多冲突（0.85->0.44625->0.23428 dead 门控零崩溃）+ P0-4 S7 gate 负例拦截
     with tempfile.TemporaryDirectory(prefix="s7_multiconflict_") as td:
         eng = S7RouterEngine(SKILLS, CALIBRATION, Path(td))
+        # (a) 独立评测模式：5 题隔离封板快照，顺序无关
         for k in range(5):
             r = eng.route_and_evaluate(
                 request_id=f"MC-{k}",
@@ -1388,9 +1413,27 @@ def self_test() -> int:
             assert r["shadow_receipt"]["review"]["router_status"] == "CONTRADICT_DOWNGRADED"
             assert r["shadow_receipt"]["review"]["delta_r_lsh"] == -2
         assert eng.n_shadow_conflicts == 5
+        # (b) 同一 packet 真实累积冲突验证：第1次 0.85->0.44625，第2次 0.44625->0.23428(dead)，第3次 observe 返回 sampled=False 且门控不崩溃
+        from a2a_vec.m3.shadow_audit import ShadowAuditor
+        st, _, rt, pkts = eng._make_fresh_router()
+        sa = ShadowAuditor(seed=20261219, p_shadow=1.0, router=rt, store=st)
+        pkt = pkts["config_audit"]
+        o1 = sa.observe("CUM-1", pkt, eng.now)
+        assert o1["sampled"] is True
+        v1 = sa.record_review("CUM-1", "a", "b", eng.now, agree=False)
+        assert abs(v1["after"]["conf_eff"] - 0.44625) < 1e-5
+        o2 = sa.observe("CUM-2", pkt, eng.now)
+        assert o2["sampled"] is True
+        v2 = sa.record_review("CUM-2", "a", "b", eng.now, agree=False)
+        assert v2["after"]["conf_eff"] < 0.30
+        o3 = sa.observe("CUM-3", pkt, eng.now)
+        assert o3["sampled"] is False  # 已死亡，E12 禁止继续 explore，门控不调用 record_review 零崩溃
         g_fail = evaluate_s7_gate(-0.05, 0.0, {"graduation_eligible": False}, {"constant_field_scan": 0}, True)
         assert g_fail["passed"] is False and "tcr_c_vs_b_gt" in g_fail["failed_checks"]
-    print("[self-test] PASS: P0-2 同包 5 连冲突零崩溃 + P0-4 S7 gate 负例拦截 PASS")
+        assert "min_samples_per_stratum" in g_fail["failed_checks"]
+        assert "min_samples_per_domain" in g_fail["failed_checks"]
+        assert "min_samples_per_class" in g_fail["failed_checks"]
+    print("[self-test] PASS: P0-2 隔离快照+同包累积冲突(0.85->0.446->dead)零崩溃 + P0-4 全项 gate 负例拦截 PASS")
     return 0
 
 
