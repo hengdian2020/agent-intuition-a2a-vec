@@ -1,77 +1,154 @@
-# AI直觉培养 — 项目导航
+# AI直觉培养 (`A2A-VEC` + `EPG`)
 
-> 工程级实验「Agent 经验复用与外部治理中间件」。检验在 coding agent 上叠加外部治理规范（A2A-VEC）＋经验复用＋换载体判定，能否带来**可复现**的能力提升。
-> 证据纪律：L1 本机独立复算 / L2 回执＋抽查 / L3 自报不得放行；全程 append-only 台账 ＋ SHA 基线（`MANIFEST_SHA256_20261204.txt`）。
+**Verifiable, Accountable, Auto-Retiring Agent Experience Governance Middleware**  
+*可验证、可追责、可自动退出的智能体经验治理中间件与多阶段盲审实证工程*
 
----
-
-## 1. 项目状态：S5 大满贯收官
-
-| 阶段 | EPG E1 | 工程证据链 | M3/M4 毕业 |
-|:--|:--|:--|:--|
-| S4（`golden_v22` / SCNet-Max） | FAIL | CONDITIONAL_PASS | REJECTED |
-| S5-A（`golden_v22` / space-bunny） | **PASS** | CONDITIONAL_PASS | REJECTED（仅样本/explore） |
-| **S5-B**（`golden_s5b` / space-bunny） | **PASS** | **CONDITIONAL_PASS** | **ELIGIBLE_PASS** 🏆 |
-
-**核心科学结论**（两轮独立盲审交叉印证）：S5-B 80/80 槽，`graduation_eligible=true`、`blocking_reasons=[]`、7 项 M3 指标 + P95 全非 null、`explore_guard contaminated=0`、E1 五规则全 true；C 臂以更低成本（12.0 步 / 5.49 万 tokens）达到与 A 臂相同通过率。
-
-> ⚠️ **跨批不可比**：S4/S5-A/S3/T3-7/dev 40 格跨批不可比，仅各阶段内部四臂（`A@on/B@on/C@on/C@retrieval_off`）同模型严格对照。所有结论如实保留，未调路由复活、未伪造数据。
+[![Version](https://img.shields.io/badge/a2a__vec-v1.0.1-blue.svg)](dist/RELEASE.sha256)
+[![Tests](https://img.shields.io/badge/tests-449%2F449%20PASS-brightgreen.svg)](checks/test_v101_regressions.py)
+[![V22 Fixtures](https://img.shields.io/badge/v2.2%20fixtures-14%2F14%20OK-brightgreen.svg)](v2_2_fixtures/verify_v22_fixtures.py)
+[![Audit](https://img.shields.io/badge/Qoder%20Blind%20Audit-CONDITIONAL__PASS%20(93.75%25)-success.svg)](S9_DeepSeek_80槽_真在线ABCD_Qoder独立盲审报告_20261221.md)
 
 ---
 
-## 2. 核心入口（终版证据）
+## 1. 项目愿景与核心奥义
 
-| 类别 | 文件 |
-|:--|:--|
-| 封板纪要 | `S4_正式封板归档纪要_20261217.md`、`S5-A_E1翻盘里程碑封板纪要_20261218.md` |
-| S5-B 独立复核 | `S5-B_SpaceBunny_80槽_WorkBuddy独立复核报告_20261218.md` |
-| S5-B 盲审 | `S5-B_SpaceBunny_80槽_Qoder第三方独立盲审报告_20261218.md` |
-| 项目全景 | `AI直觉培养_项目全景图_S4封板_20261217.png`、`AI直觉培养_项目全景图_S5封板_20261218.png` |
-| 全景演示 | `AI直觉培养_项目全景演示_S4封板_20261217.html`、`AI直觉培养_项目全景演示_S5封板_20261218.html` |
-| 总台账 / 计划书 | `最终状态台账与待决清单_20261204.md`、`项目开发计划书_20261204.md`、`PATHS.md` |
+大语言模型智能体（Agent）在重复执行复杂工程任务时，往往面临两难：
+- **不注入经验（Arm A / 零技能基线）**：每次从零探索，Token 消耗高、步骤冗余；
+- **全量灌入经验（Arm B / 全量注入）**：上下文膨胀、注意力稀释，且一旦某条经验过时或失效，会产生系统性负迁移与错用。
 
----
-
-## 3. 目录结构
-
-```
-Agent直觉培养/
-├── a2a_vec/                  # Python 源码包（m3 指标/记录加载/路径溯源）
-├── A2A-VEC/                  # 规范文档 + scripts/（S5 harness）+ skills_s5/（精简技能包）
-├── EPG_RUN_LOGS/             # 跑批台账（*.jsonl）、正式报告、watchdog 日志
-├── ops/                      # 运维配置
-├── archive/                  # 归档：legacy_zips/ logs/ docs_drafts/ docs_patrols/ 历史备份
-├── deliverables/             # 交付件
-├── orchestration/            # 调度编排
-├── math_exp/                 # 复算/阈值推导/巡检脚本
-├── v2_2_fixtures/            # v2.2 题池 fixtures
-├── tri_agent_mcp.py          # 三端调度 MCP（SCNet/Qoder/WorkBuddy）
-├── gen_manifest_sha256.py    # SHA 基线生成器（--verify 复算）
-├── check_path_confusion.py   # 路径混淆持续检测
-└── MANIFEST_SHA256_20261204.txt  # 完整性基线（含生产侧 ~/.sclaw/agent_sop 绝对路径条目）
-```
+**「AI直觉培养」**致力于将 Agent 的经验复用从“黑盒提示词拼接”升级为**可验证、可追责、可自动熔断退出的 System-1 / System-2 在线路由治理中间件（`a2a_vec`）**：
+1. **可验证（Verifiable）**：经验准入与状态变更必须绑定外部确定性校验器结果（`trusted_writer` + 外部 `validator_rc`），严禁模型自评自提升；所有状态迁移写入 SQLite 持久化与 SHA-256 哈希链审计账本。
+2. **可追责（Accountable）**：严格 `(domain, task_class)` 精确匹配、重放去重 `(item_id, request_id)`、单调时间戳校验、`AMBIGUOUS_CORE` 安全回退，以及基于结构/AST 的 `compare_for_review()` 冲突分诊。
+3. **可自动退出（Auto-Retiring）**：内置指数衰变 + TTL 过期拦截（`is_dead()` → `EXPIRED`）及 **`pause_on_first_conflict` 严模式**——一旦线上命中经验触发外部校验冲突，立即 `CORE → PAUSED` 熔断冻结，后续请求自动回退至 `SYSTEM2_FALLBACK`，防止错误直觉扩散。
 
 ---
 
-## 4. 一键验证
+## 2. 最新版本亮点：`a2a_vec v1.0.1`
+
+- **脱离源码仓的独立 Wheel 包**：`dist/a2a_vec-1.0.1-py3-none-any.whl`（`153,442 bytes`，SHA-256 `b21c2186b61f3d178534042ccc6ba29588cee9d7c682c18470e3ad1c98d723c6`），内置 `BASELINE.lock`、`ASSERTION_INDEX.tsv` 与 `a2a_vec_v1_0_2_final.md`，可在任意洁净 Python 虚拟环境中独立安装运行。
+- **8 项独立复核工程缺陷全清零**：
+  1. 原子 SQLite 事务与多实例 `_sync()`（私有 replay draft + `append_many(expected_head=...)`）；
+  2. 权限边界隔离：`experience_propose` 默认 `supervisor_verified=False`（0 初始通过），`experience_record_outcome` 强制 `trusted_writer=True`；
+  3. `(item_id, request_id)` 证据重放防护（返回 `DUPLICATE_IGNORED`）；
+  4. 时间单调性保护（`ts < updated_at` 抛出 `NON_MONOTONIC_FEEDBACK`）；
+  5. 策略固化与启动全链校验（`open_store().verify(expected_head=...)`）；
+  6. 基础 `conf` 持久化防重启二次衰变 + `is_dead()` TTL 过期自动标记 `EXPIRED`；
+  7. `(domain, task_class)` 严格相等路由 + `AMBIGUOUS_CORE` 回退；
+  8. MCP stdio 协议健壮性：支持 `ping`，畸形 `params` 返回标准 JSON-RPC `-32602`。
+- **新增核心能力**：
+  - `pause_on_first_conflict: bool = False` 严模式（CLI 支持 `--pause-on-first-conflict`）；
+  - `a2a_vec/triage.py::compare_for_review()`（支持 `monthly_close_recon` / `config_audit` / `cross_domain_ood` 无序集合与 `code_repair` Python AST 结构等价分诊）。
+
+---
+
+## 3. 全阶段实证演进（S0 → S9）
+
+所有阶段均坚持**第三方独立封闭盲审（Qoder 只读审计）**、**预注册锁（`RUN.lock`, mode `444`）**与**跨批不可比纪律**，绝不篡改数据或隐瞒负结果：
+
+| 阶段 | 实验规模与模型 | 核心验证目标 | Qoder 独立盲审裁决 | 关键实证结果 |
+|---|---|---|---|---|
+| **S4** | 56 槽 / `space-bunny` | 基线接入与 E1 协议校准 | FAIL / REJECTED | 暴露路由与夹具基线问题，正式封板留证 |
+| **S5-A / S5-B** | 80 槽 / `space-bunny` | 精简技能路由 + E1 翻盘 | **ELIGIBLE_PASS** 🏆 | S5-B 80/80 全满，`graduation_eligible=true`，E1 五规则全绿 |
+| **S6-A-v2** | 200 槽 / 4 域（含 `config_audit` 盲留出） | 跨领域泛化 + 双层物理/轨迹隔离 | CONDITIONAL_PASS | 零越界隔离通过，建立四域评测基准 |
+| **S7-B** | 600 槽 / `space-bunny` | 4 域扩容统计检验（n=30/域） | **CONDITIONAL_GRADUATED** | `ECE=0.0400`、`IA=98.86%`、`raw TCR +3.35%`、`C-A -2.33M tokens` |
+| **S8 (`v1.0.0`)** | 72 槽 / `deepseek-v3.2` + `kimi-k2.5` | 跨模型迁移 + 自主 MCP 中间件 + 24 探针 ICR | **CONDITIONAL_APPROVED_V1** | 72/72 `rc=0`，`raw TCR +8.22% / +6.47%`；ICR 单测 `TP12/FP0/TN12/FN0` |
+| **S9 (`v1.0.1`)** | **80 槽 / `deepseek-v3.2`** | **真在线 A/B/C/D（提示前真调 `mw.route()` + 严模式熔断）** | **CONDITIONAL_PASS (93.75%, P0=0)** | 见下方第 4 节完整数据与 Bootstrap 95% CI |
+
+---
+
+## 4. S9 真在线 A/B/C/D 80 槽实测摘要（`deepseek-v3.2`）
+
+> **统计边界声明**：S9 为单模型探索性实测（4 域 × 5 题 = 20 道唯一独立新题 × 4 臂 = 80 槽，混淆标签探针 n=2），用于验证真在线路由机制、熔断保护与方向稳健性；统计功效有限，以下同时给出 1,000 次 Paired Bootstrap 95% CI（`seed=42`）。
+
+### 4.1 四臂总览与配对差值
+
+| 臂 | 模式 | 通过数（通过率） | 总 Tokens | 总墙钟耗时（含路由） |
+|---|---|---:|---:|---:|
+| **A** | 无技能基线（Zero-Skill） | 19 / 20 (95.0%) | 967,228 | 691.48s |
+| **B** | 全量技能注入（Full Injection） | 20 / 20 (100.0%) | 1,028,813 | 678.26s |
+| **C** | 静态路由注入（Static Routing） | 19 / 20 (95.0%) | 885,282 | 581.39s |
+| **D** | **真在线中间件（`mw.route()` + `pause_on_first_conflict=True`）** | **18 / 20 (90.0%)** | **879,280** | **624.53s** |
+
+| 对比组 | Token 节省 TCR（Bootstrap 95% CI） | Tokens 差 | 墙钟耗时差（95% CI） | 通过率差 |
+|---|---:|---:|---:|---:|
+| **D vs B** | **+14.53%** `[+7.05%, +23.52%]`（显著 > 0） | -149,533 | -53.73s `[-292.07s, +173.36s]` | -10.0pp |
+| **D vs A** | **+9.09%** `[+0.72%, +19.30%]`（显著 > 0） | -87,948 | -66.96s `[-327.66s, +138.18s]` | -5.0pp |
+| **D vs C** | +0.68% `[-0.81%, +2.17%]`（**不显著**） | -6,002 | +43.13s `[-86.08s, +165.97s]` | -5.0pp（排除 `S6BC-04` 为 0.0pp，耗时差降至 +8.05s） |
+
+### 4.2 真在线治理遥测与 LODO 稳健性
+
+- **亚毫秒路由开销**：Arm D 100% 在构造 prompt 前调用 `mw.route()`，平均路由耗时 **`0.448 ms`**。
+- **零混淆错用**：混淆标签探针错用率 **`0 / 2 (0.0%)`**（`S6BM-08` / `S6BO-08` 准确回退 `SYSTEM2_FALLBACK`）。
+- **真实在线熔断闭环**：`S6BC-04/D` 命中技能后外部校验器 `check_code.py` 返回 `rc=1` → 立即触发 **`PAUSED_ON_CONFLICT`**（`CORE → PAUSED`，链长 30 条 SHA-256 验证通过）→ 后续 `S6BC-05..08/D` 自动回退 `SYSTEM2_FALLBACK`。
+- **首次非空自然 ICR**：`natural_contradictions_d_vs_b = 2`（`S6BC-04`、`S6BC-07`），`compare_for_review()` 实时捕获 **`2 / 2`（`natural_icr = 1.0`）**，并与受控暂停探针（独立 SQLite 库）严格分表。
+- **LODO 留一域敏感性**：剔除任意单域后，D 臂相对 A/B/C 的 Token 节省**全部为正**；非 `code_repair` 三域 D 臂通过率为 **15 / 15 (100.0%)**。
+
+---
+
+## 5. 快速上手与一键复现
+
+### 5.1 独立安装 `a2a_vec v1.0.1`（脱离源码仓）
 
 ```bash
-cd /Users/apple/Desktop/Agent直觉培养
-# ① SHA 基线复算（应 100% 一致）
-python3 gen_manifest_sha256.py --verify MANIFEST_SHA256_20261204.txt
-# ② 路径混淆检测（应 PASS）
-python3 check_path_confusion.py
-# ③ 回归测试（应 84/269 全绿）
-python3 a2a_vec/tests/run_tests.py
-python3 -m unittest a2a_vec.tests.test_m4a
+python3 -m venv /tmp/a2a_vec_demo
+source /tmp/a2a_vec_demo/bin/activate
+pip install dist/a2a_vec-1.0.1-py3-none-any.whl
+
+# 1. 运行端到端 Demo（验证 SQLite / 内存双后端一致性）
+a2a_vec demo
+
+# 2. 校验内置 M3 基线锁
+python3 -c "from a2a_vec.hard_rule.anchor_checks import verify_baseline_registry; print(verify_baseline_registry())"
+
+# 3. 启动自主经验治理 MCP stdio 服务（开启首次冲突熔断严模式）
+python3 -m a2a_vec.mcp_middleware --db /tmp/exp_governance.sqlite --pause-on-first-conflict
+```
+
+### 5.2 全仓单测与完整性校验
+
+```bash
+# 全仓回归测试（449/449 PASS）
+python3 -m unittest discover -s checks -p "test_*.py"
+python3 -m unittest discover -s a2a_vec/tests -p "test_*.py"
+
+# V2.2 夹具一致性校验（14/14 VERIFIED OK）
+python3 v2_2_fixtures/verify_v22_fixtures.py
+
+# 全仓 SHA-256 清单核验（注：含本机生产侧只读基线路径；本地复算请先确认环境路径）
+python3 -B gen_manifest_sha256.py --verify MANIFEST_SHA256_20261204.txt
 ```
 
 ---
 
-## 5. 红线纪律
+## 6. 仓库目录结构与核心文档索引
 
-- **Git**：双 commit（源码/文档先于基线）、禁 `amend`/`rebase`/`reset --hard`、禁 `git add -A`、源码 sha 早于基线 sha。
-- **冻结资产**：`RUN.lock`(444)、`golden_v22`/`golden_s5b`、holdout、v5 冻结件、生产台账 `245d48b9…` —— 绝不触碰。
-- **凭据**：只经进程环境变量注入，不落盘、不回显、不进仓库。
-- **隔离**：S4/S5 跑批期间不写 `.workbuddy/`（防 `ISOLATION_GUARD_FAILED`）。
-- **可复现**：`--verify` 100% 是每次整理/提交后的硬门槛。
+```text
+.
+├── a2a_vec/                                        # 核心 Python 包（v1.0.1）：中间件、哈希链、M3 指标、triage 分诊
+│   ├── mcp_middleware.py                           # 自主经验治理中间件 + MCP stdio 服务（含 pause_on_first_conflict）
+│   ├── triage.py                                   # compare_for_review() 结构/AST 冲突分诊
+│   ├── hard_rule/                                  # M3 基线断言索引与锚点校验
+│   └── tests/                                      # 核心单测套件
+├── checks/                                         # 独立不变量与回归测试（含 test_v101_regressions.py 等）
+├── dist/                                           # v1.0.1 发行包（wheel / sdist / RELEASE.sha256）
+├── A2A-VEC/                                        # 规范文档、S4–S9 执行 harness、只读封板锁（S7/S8/S9_RUN.lock）
+├── v2_2_fixtures/                                  # V2.2 基准夹具与校验脚本
+├── math_exp/                                       # 统计阈值推导、复算与巡检脚本
+├── orchestration/ & ops/                           # 多智能体编排与运维配置
+├── tri_agent_mcp.py                                # WorkBuddy / SCNet / Qoder 三端协同 MCP 服务
+├── gen_manifest_sha256.py                          # Fail-closed SHA-256 基线生成与核验器
+├── S9_真在线ABCD_80槽探索实测与v1.0.1结项报告_20261221.md
+├── S9_DeepSeek_80槽_真在线ABCD_Qoder独立盲审报告_20261221.md
+├── S0-S8_AI直觉培养_项目终局结项总报告_v1.0.0_20261219.md
+├── AI直觉培养_项目全景图_S6封板_20261218.png          # S0–S6 项目全景信息图
+└── AI直觉培养_项目全景演示_S6封板_20261218.html        # 交互式全景演示页面
+```
+
+---
+
+## 7. 多智能体治理架构与红线纪律
+
+- **角色分工**：WorkBuddy（项目统筹）、Antigravity（方向审核与进度监管）、SCNet / DeepSeek / Kimi（编码与实测执行）、Qoder（第三方独立只读盲审）、Gemini `AI直觉`（里程碑决策审批）。
+- **只读红线**：历史封板锁（`RUN.lock`、`S7_RUN.lock`、`S8_RUN.lock`、`S9_RUN.lock`，权限 `444`）、生产台账 `skill_events.jsonl` 与 v5 冻结件永不回溯修改。
+- **凭据安全**：全仓零明文 API Key / Token；所有模型密钥仅通过进程环境变量注入，绝不落盘进仓库。
+- **Git 审计纪律**：显式 `git add`、双 commit（源码/报告先于 `MANIFEST_SHA256_20261204.txt` 刷新）、禁止 `git add -A` / `amend` / `reset --hard`。
