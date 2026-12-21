@@ -83,6 +83,13 @@ _R3_ROOT = os.path.join(_project_root(), "RE_SKELETON_20261204", "R3")
 DEFAULT_ASSERTION_INDEX_PATH = os.path.join(_R3_ROOT, "evidence", "ASSERTION_INDEX.tsv")
 DEFAULT_GATE_SUMMARY_PATH = os.path.join(_R3_ROOT, "evidence", "GATE_SUMMARY.tsv")
 DEFAULT_HIDDEN_ROOT = os.path.join(_R3_ROOT, "hidden")
+# The wheel ships both lookup tables. Hidden test suites remain external.
+_bundled_index = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ASSERTION_INDEX.tsv")
+if os.path.isfile(_bundled_index):
+    DEFAULT_ASSERTION_INDEX_PATH = _bundled_index
+    DEFAULT_GATE_SUMMARY_PATH = os.path.join(
+        os.path.dirname(os.path.dirname(_bundled_index)), "example", "GATE_SUMMARY.tsv"
+    )
 
 # R1 断言族 ↔ 契约映射（任务卡 §4.1.1 / 覆盖矩阵 §4.1）
 _CONTRACT_TO_FAMILY: Dict[str, str] = {"RC-01": "A1", "RC-02": "A2", "RC-03": "A3"}

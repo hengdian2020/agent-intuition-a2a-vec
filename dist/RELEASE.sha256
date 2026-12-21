@@ -1,2 +1,5 @@
+b21c2186b61f3d178534042ccc6ba29588cee9d7c682c18470e3ad1c98d723c6  dist/a2a_vec-1.0.1-py3-none-any.whl
 4e15ff802a39fa72c14eb629fd63a5599e52a9a5273dfcf1bba5d6caa702848c  dist/a2a_vec-1.0.0-py3-none-any.whl
-d28a19fecccf5e3edf04995ad4ef78ebf2ab9dcd5470acee59c48421eeaea2b9  pyproject.toml
+40be458b88eab0cf25d7b8ca570a6f19c9375630e09a6507a91be6acf229a42a  pyproject.toml
+05e1dc67987b8f37c5d411a23dfe208bf6273779f35233b850788163ce1b64ba  setup.py
+c9cac7c65e7c6e2271e825d4ec82c2efa7a565f086d2fbc068c80fd275683c81  MANIFEST.in

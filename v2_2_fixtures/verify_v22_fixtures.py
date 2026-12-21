@@ -2,9 +2,11 @@
 """
 EPG v2.2 High-Discrimination Fixture Verifier (Python 3.9.6 pure stdlib).
 Validates all 14 cases (V22-01..V22-14) against isolated .meta.json oracle rules,
-and verifies that naive default aggregation fails on positive cases (anti-ceiling check).
+Checks the fixtures only. This is not an assessment of model outputs.
 """
 
+from collections import Counter
+from datetime import datetime
 import csv
 import hashlib
 import json
@@ -149,6 +151,26 @@ def eval_positive_case(case_dir: str, meta: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def eval_counter_case(case_dir, meta):
+    rows = load_csv_rows(os.path.join(case_dir, "detail.csv"), True)
+    if meta["case_id"] == "V22-13":
+        observed = dict(Counter(row["dept"] for row in rows))
+        return observed, meta["expected_json"]
+    if meta["case_id"] == "V22-14":
+        by_ts = {}
+        for row in rows:
+            ts = datetime.fromisoformat(row["ts"].replace("Z", "+00:00"))
+            if ts in by_ts and by_ts[ts] != row:
+                raise ValueError("ambiguous duplicate timestamp")
+            by_ts[ts] = row
+        events = [r for _,r in sorted(by_ts.items(),reverse=True) if r["event_level"]=="ERROR"][:2]
+        path = os.path.join(BASE, "V22-14-expected.json")
+        with open(path, encoding="utf-8") as f:
+            expected = json.load(f)
+        return {"count":len(events),"events":events}, {"count":meta["expected_count"],"events":expected}
+    raise ValueError("unexpected counterexample")
+
+
 def main() -> int:
     failures = []
     for idx in range(1, 15):
@@ -158,6 +180,8 @@ def main() -> int:
         with open(meta_path, "r", encoding="utf-8") as f:
             meta = json.load(f)
         sha = input_sha256(inp_dir)
+        if meta["case_id"] != cid:
+            raise ValueError("wrong case id")
         if meta["case_type"] == "positive_recon":
             got = eval_positive_case(inp_dir, meta)
             exp = meta["expected"]
@@ -171,8 +195,13 @@ def main() -> int:
             print(f"{cid} [{meta['dimension']}] {status} sha={sha[:12]} got={got}")
             if not ok:
                 failures.append((cid, exp, got))
+        elif meta["case_type"]=="negative_counter":
+            got,exp = eval_counter_case(inp_dir,meta)
+            if got!=exp:
+                failures.append((cid,exp,got))
+            print(cid, "PASS" if got==exp else "FAIL", sha[:12], got)
         else:
-            print(f"{cid} [{meta['dimension']}] COUNTER_OK sha={sha[:12]}")
+            raise ValueError("unexpected case type")
     if failures:
         print("FAILURES:", failures)
         return 1

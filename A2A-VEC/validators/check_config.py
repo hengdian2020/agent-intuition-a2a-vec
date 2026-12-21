@@ -16,9 +16,21 @@ REPORT = "recon_report.json"
 DEF = Path(__file__).resolve().parent
 
 
+def _no_duplicate_keys(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("DUPLICATE_KEY")
+    return result
+
+
+def _invalid_number(value):
+    raise ValueError("INVALID_NUMBER")
+
+
 def _load(path, code):
     try:
-        doc = json.loads(Path(path).read_text(encoding="utf-8"))
+        doc = json.loads(Path(path).read_text(encoding="utf-8"),
+                         object_pairs_hook=_no_duplicate_keys, parse_constant=_invalid_number)
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError("%s: %s" % (code, exc))
     if not isinstance(doc, dict):
@@ -42,6 +54,11 @@ def evaluate(input_dir, meta_path):
         raise ValueError("AUDIT_REPORT_SHAPE:checked_rules")
     if not checked:
         raise ValueError("AUDIT_REPORT_SHAPE:checked_rules_empty")
+    for ids in (checked, violations):
+        if len(ids) != len(set(ids)) or any(not x.strip() or x != x.strip() for x in ids):
+            raise ValueError("DUPLICATE_OR_EMPTY_RULE_ID")
+    if not set(violations).issubset(checked):
+        raise ValueError("VIOLATION_WAS_NOT_CHECKED")
     meta_case = meta.get("case_id")
     if isinstance(meta_case, str) and meta_case and report["case_id"] != meta_case:
         raise ValueError("AUDIT_REPORT_CASE_ID_MISMATCH")
@@ -52,6 +69,15 @@ def evaluate(input_dir, meta_path):
     expected_violations = meta.get("expected_violations", [])
     if type(expected_compliant) is not bool or not isinstance(expected_violations, list):
         raise ValueError("META_SHAPE:expected")
+    if (any(not isinstance(x,str) or not x.strip() for x in expected_violations)
+            or len(set(expected_violations)) != len(expected_violations)
+            or expected_compliant != (len(expected_violations)==0)):
+        raise ValueError("INCONSISTENT_EXPECTATION")
+    required = meta.get("required_rule_ids", [])
+    if type(required) is not list or any(type(x) is not str for x in required):
+        raise ValueError("INVALID_REQUIRED_RULES")
+    if not set(required).issubset(checked):
+        raise ValueError("INCOMPLETE_RULE_COVERAGE")
     if allowed is not None:
         bad = [v for v in violations if v not in allowed] + [v for v in checked if v not in allowed]
         if bad:

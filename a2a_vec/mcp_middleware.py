@@ -1,20 +1,21 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""S8-1 在线自治经验治理 MCP 中间件（Pure Python 3.9 stdlib）。
+"""Local evaluation middleware, revision 1.0.1.
 
-完整自治生命周期状态机（可复现、可问责、可自动退役）：
-  1. propose()        : 仅接受外部校验器 verifier_rc == 0 的实证轨迹 → 进入 PROBATION（state_eff=1）
-  2. record_outcome() :
-     - 独立验证通过次数达标（默认 >= 3）→ 自动转正 PROBATION → CORE（state_eff=2，写入 A2AVecRouter）
-     - 发生真实冲突/退化 → 经 ShadowAuditor + Q-B 惩罚（conf*=0.525, r_lsh-=2）；
-       触发 is_dead()（conf_eff < 0.30 或硬过期）→ 自动冻结并退役 CORE → REVOKED（退出路由）
-  3. route()          : 仅通过实时 A2AVecRouter.query() 与 is_dead() 校验路由活跃 CORE 经验，退役/过期绝不返回
-  4. audit()          : 经 a2a_vec.backends.open_store(SQLite) 校验完整 SHA-256 防篡改哈希链并返回 64 位链头
-  5. run_mcp_stdio()  : UTF-8 精确字节成帧 JSON-RPC 2.0 MCP 服务端（5 个标准工具）
+Direct Python writers are trusted supervisors. Default MCP proposals are
+unverified and contribute zero passes. No untrusted MCP client may promote
+an item with its own self-rating. The router packet is an internal projection
+of supervisor claims, not a signature or proof of external verification.
+Use a new database. Old records have no unambiguous replay semantics.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
+import re
+import threading
+from functools import wraps
+from a2a_vec.hard_rule.store_lock import (GENESIS_SHA256, LockedChainStore,
+                                            _unique, _invalid_number)
+from a2a_vec import __version__
 import json
 import sys
 import time
@@ -60,39 +61,101 @@ class MiddlewareError(ValueError):
         super().__init__(f"{code}: {detail}" if detail else code)
 
 
+def _text(name, value, size=256):
+    if type(value) is not str or not value.strip() or value != value.strip() or len(value)>size:
+        raise MiddlewareError("INVALID_TEXT", name)
+    value.encode("utf-8")
+    if size==256 and any(ord(c)<32 for c in value):
+        raise MiddlewareError("INVALID_IDENTIFIER", name)
+
+
+def _reading(fn):
+    @wraps(fn)
+    def read(self, *args, **kwargs):
+        with self._mutex:
+            self._sync()
+            return fn(self, *args, **kwargs)
+    return read
+
+
+def _writing(fn):
+    @wraps(fn)
+    def write(self, *args, **kwargs):
+        with self._mutex:
+            self._sync()
+            # Compute against a private replay. No live state is published before
+            # the transaction commits. A concurrent writer invalidates the head.
+            draft = copy.copy(self)
+            draft._restore(self._records)
+            draft._staged = []
+            result = fn(draft, *args, **kwargs)
+            if draft._staged:
+                saved = self.chain.append_many(draft._staged, expected_head=self._head)
+                self._restore(self._records + tuple(saved))
+            return result
+    return write
+
+
 class AutonomousExperienceMiddleware:
-    """生产级在线自治经验治理中间件（SQLite 哈希链 + A2AVecRouter + ShadowAuditor）。"""
+    """Small, trusted local stores. Every read verifies the complete chain."""
 
-    def __init__(
-        self,
-        db_path: Path,
-        min_passes_for_core: int = DEFAULT_MIN_PASSES_FOR_CORE,
-        r_lsh: int = DEFAULT_R_LSH,
-        seed: int = 20261219,
-    ) -> None:
+    def __init__(self, db_path: Path, min_passes_for_core: int = DEFAULT_MIN_PASSES_FOR_CORE,
+                 r_lsh: int = DEFAULT_R_LSH, seed: int = 20261219,
+                 *, expected_head: Optional[str] = None,
+                 pause_on_first_conflict: bool = False) -> None:
+        if type(min_passes_for_core) is not int or min_passes_for_core < 2:
+            raise MiddlewareError("MIN_PASSES_MUST_BE_AT_LEAST_TWO")
+        if type(r_lsh) is not int or not 2 <= r_lsh <= 64 or type(seed) is not int:
+            raise MiddlewareError("INVALID_ROUTING_PARAMETERS")
+        if type(pause_on_first_conflict) is not bool:
+            raise MiddlewareError("INVALID_PAUSE_FLAG")
         self.db_path = Path(db_path)
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        self.min_passes_for_core = int(min_passes_for_core)
-        self.r_lsh = int(r_lsh)
-        self.seed = int(seed)
-
+        self.min_passes_for_core, self.r_lsh, self.seed = min_passes_for_core, r_lsh, seed
+        self.pause_on_first_conflict = pause_on_first_conflict
+        self._policy = dict(
+            schema="audit-v1.0.1",
+            passes=min_passes_for_core,
+            radius=r_lsh,
+            seed=seed,
+            pause_on_first_conflict=pause_on_first_conflict,
+        )
+        self._mutex = threading.RLock()
         self.chain = open_store(self.db_path)
-        self.anchor_engines: Dict[str, str] = dict(DEFAULT_ANCHOR_ENGINES)
+        self._restore(self.chain.verify(expected_head=expected_head))
+
+    def _sync(self):
+        records = self.chain.verify()
+        n = len(self._records)
+        if len(records)<n or (n and records[n-1].entry_sha256 != self._head):
+            raise MiddlewareError("LEDGER_ROLLBACK_OR_REPLACEMENT")
+        if len(records)>n:
+            fresh = copy.copy(self)
+            fresh._restore(records)
+            self.__dict__.update(fresh.__dict__)
+
+    def _restore(self, records):
+        self._records = records
+        self._head = records[-1].entry_sha256 if records else GENESIS_SHA256
+        self._seen = {}
+        self.anchor_engines = dict(DEFAULT_ANCHOR_ENGINES)
         self.store = EventStore()
         self.verifier = AnchorVerifier(anchor_engines=self.anchor_engines)
         self.router = A2AVecRouter(store=self.store, verifier=self.verifier)
         self.auditor = ShadowAuditor(seed=self.seed, p_shadow=1.0, router=self.router, store=self.store)
+        self.items, self.packets = {}, {}
+        self._replay_from_chain(records)
 
-        self.items: Dict[str, Dict[str, Any]] = {}
-        self.packets: Dict[str, A2AVecPacket] = {}
-        self._replay_from_chain()
+    def _now(self, now):
+        if now is None:
+            return int(time.time())
+        if type(now) is not int or not 0 <= now <= 253402300799:
+            raise MiddlewareError("INVALID_TIME")
+        return now
 
-    def _now(self, now: Optional[int]) -> int:
-        return int(time.time()) if now is None else int(now)
-
-    def _append_chain(self, event: Dict[str, Any]) -> str:
-        rec = self.chain.append(event)
-        return rec.entry_sha256
+    def _append_chain(self, event):
+        event["policy"] = self._policy
+        self._staged.append(event)
+        return LockedChainStore.make_records(self._records, self._staged)[-1].entry_sha256
 
     def _register_core_packet(self, item: Dict[str, Any], now: int) -> A2AVecPacket:
         item_id = item["item_id"]
@@ -100,7 +163,9 @@ class AutonomousExperienceMiddleware:
         task_class = item["task_class"]
         skill_text = item["skill_text"]
         digest = hashlib.sha256(skill_text.encode("utf-8")).hexdigest()
-        engine_id = item["checker_engine_id"]
+        # Each local binding is scoped by item. A later proposal must not
+        # overwrite a built-in engine or a different item's verification context.
+        engine_id = "projection_" + hashlib.sha256(item_id.encode()).hexdigest()
         engine_sha = item["checker_sha256"]
         self.anchor_engines[engine_id] = engine_sha
         if hasattr(self.verifier, "anchor_engines") and isinstance(self.verifier.anchor_engines, dict):
@@ -158,15 +223,27 @@ class AutonomousExperienceMiddleware:
             ),
             anchors=[anchor],
         )
-        self.router.ingest(pkt, now)
+        result = self.router.ingest(pkt, now)
+        if result["status"] != "INGESTED_OK" or pkt.vec_header.epi.state_eff < 2:
+            raise MiddlewareError("UNVERIFIED_ROUTER_INGEST", result["status"])
         self.packets[item_id] = pkt
         return pkt
 
-    def _replay_from_chain(self) -> None:
-        records = self.chain.verify()
+    def _replay_from_chain(self, records) -> None:
         for rec in records:
             ev = rec.payload
+            if ev.get("policy") != self._policy:
+                raise MiddlewareError("INCOMPATIBLE_LEDGER", "use a fresh store with matching policy")
             kind = ev.get("event")
+            if kind not in {"PROPOSE","VERIFY_PASS","PROMOTE_TO_CORE","CONFLICT_PENALTY","AUTO_RETIRE"}:
+                raise MiddlewareError("UNRECOGNIZED_EVENT")
+            if kind == "PROPOSE":
+                self._seen[(ev["item_id"], ev["source_run_id"])] = "PROPOSAL"
+            elif "feedback" in ev:
+                key = (ev["item_id"], ev["request_id"])
+                if key in self._seen:
+                    raise MiddlewareError("DUPLICATE_EVIDENCE")
+                self._seen[key] = ev["feedback"]
             if kind == "PROPOSE":
                 self.items[ev["item_id"]] = {
                     "item_id": ev["item_id"],
@@ -176,7 +253,9 @@ class AutonomousExperienceMiddleware:
                     "checker_engine_id": ev["checker_engine_id"],
                     "checker_sha256": ev["checker_sha256"],
                     "stage": "PROBATION",
-                    "verified_passes": 1,
+                    "verified_passes": ev["initial_passes"],
+                    "proposal_source": ev["source"],
+                    "engine_digest_source": ev["engine_digest_source"],
                     "conflicts": 0,
                     "created_at": ev["ts"],
                     "updated_at": ev["ts"],
@@ -208,14 +287,21 @@ class AutonomousExperienceMiddleware:
                     it["history"].append(kind)
                     pkt = self.packets.get(ev["item_id"])
                     if pkt is not None:
-                        pkt.vec_header.epi.conf = float(ev["conf_after"])
+                        pkt.vec_header.epi.conf = float(ev["base_after"])
                         pkt.vec_header.epi.r_lsh = int(ev["r_lsh_after"])
+                    if ev.get("paused") is True:
+                        it["stage"] = "PAUSED"
+                        it["paused_reason"] = ev.get("paused_reason", "PAUSE_ON_FIRST_CONFLICT")
+                        it["history"].append("PAUSED_ON_CONFLICT")
+                        if pkt is not None:
+                            pkt.status = "FROZEN"
             elif kind == "AUTO_RETIRE":
                 it = self.items.get(ev["item_id"])
                 if it:
                     it["stage"] = "REVOKED"
                     it["conf_eff"] = ev["conf_after"]
                     it["retired_reason"] = ev["reason"]
+                    it["conflicts"] = ev["conflicts"]
                     it["updated_at"] = ev["ts"]
                     it["history"].append(kind)
                     pkt = self.packets.get(ev["item_id"])
@@ -223,6 +309,7 @@ class AutonomousExperienceMiddleware:
                         pkt.status = "REVOKED"
                         pkt.vec_header.epi.conf = float(ev["conf_after"])
 
+    @_writing
     def propose(
         self,
         item_id: str,
@@ -234,10 +321,22 @@ class AutonomousExperienceMiddleware:
         checker_engine_id: str = "external_checker",
         checker_sha256: Optional[str] = None,
         now: Optional[int] = None,
+        *, supervisor_verified: bool = True,
     ) -> Dict[str, Any]:
-        """自动提炼新经验进入 PROBATION（硬门禁：仅 verifier_rc == 0 准入）。"""
+        """Only direct host attestations count toward promotion. A proposed text is supplied by the caller."""
         if type(verifier_rc) is not int or verifier_rc != 0:
             raise MiddlewareError("PROPOSE_REJECTED_VERIFIER_RC", f"verifier_rc={verifier_rc!r} != 0")
+        for field, value in (("item_id",item_id),("domain",domain),("task_class",task_class),
+                             ("source_run_id",source_run_id),("checker_engine_id",checker_engine_id)):
+            _text(field, value)
+        if type(supervisor_verified) is not bool:
+            raise MiddlewareError("INVALID_SUPERVISOR_FLAG")
+        if type(skill_text) is not str or len(skill_text)>32768:
+            raise MiddlewareError("INVALID_SKILL")
+        if checker_engine_id in DEFAULT_ANCHOR_ENGINES:
+            raise MiddlewareError("RESERVED_ENGINE")
+        if checker_sha256 is not None and (type(checker_sha256) is not str or not re.fullmatch("[0-9a-f]{64}",checker_sha256)):
+            raise MiddlewareError("INVALID_CHECKER_SHA256")
         if not item_id or item_id in self.items:
             raise MiddlewareError("ITEM_ID_INVALID_OR_EXISTS", str(item_id))
         if not skill_text or not skill_text.strip():
@@ -247,35 +346,23 @@ class AutonomousExperienceMiddleware:
         csha = checker_sha256 or hashlib.sha256(f"{checker_engine_id}:{source_run_id}".encode("utf-8")).hexdigest()
         ev = {
             "event": "PROPOSE",
+            "initial_passes": int(supervisor_verified),
+            "source": "trusted_host" if supervisor_verified else "pending_client",
+            "engine_digest_source": "host_supplied" if checker_sha256 else "local_placeholder",
             "item_id": item_id,
             "domain": domain,
             "task_class": task_class,
             "skill_text": skill_text.strip(),
             "source_run_id": source_run_id,
-            "verifier_rc": 0,
+            "verifier_rc": 0 if supervisor_verified else None,
             "checker_engine_id": checker_engine_id,
             "checker_sha256": csha,
             "ts": ts,
         }
         entry_sha = self._append_chain(ev)
-        self.items[item_id] = {
-            "item_id": item_id,
-            "domain": domain,
-            "task_class": task_class,
-            "skill_text": skill_text.strip(),
-            "checker_engine_id": checker_engine_id,
-            "checker_sha256": csha,
-            "stage": "PROBATION",
-            "verified_passes": 1,
-            "conflicts": 0,
-            "created_at": ts,
-            "updated_at": ts,
-            "conf_eff": 0.65,
-            "r_lsh": self.r_lsh,
-            "history": ["PROPOSE"],
-        }
-        return {"item_id": item_id, "stage": "PROBATION", "verified_passes": 1, "entry_sha256": entry_sha}
+        return {"item_id": item_id, "stage": "PROBATION", "verified_passes": ev["initial_passes"], "entry_sha256": entry_sha}
 
+    @_reading
     def route(
         self,
         domain: str,
@@ -285,15 +372,27 @@ class AutonomousExperienceMiddleware:
     ) -> Dict[str, Any]:
         """实时路由：仅从 A2AVecRouter.query() 返回活跃且未死亡的 CORE 经验。"""
         ts = self._now(now)
+        _text("domain",domain)
+        _text("task_class",task_class)
+        if type(prompt_text) is not str:
+            raise MiddlewareError("INVALID_PROMPT")
         dcode = _domain_code(domain)
         qlsh = _routing_lsh(domain, task_class)
         hits = self.router.query(dcode, qlsh, ts)
+        eligible = []
         for pkt in hits:
             it = self.items.get(pkt.id)
             if not it or it["stage"] != "CORE":
                 continue
+            if (it["domain"],it["task_class"]) != (domain,task_class):
+                continue
+            if ts < it["updated_at"] or pkt.vec_header.epi.state_eff < 2:
+                continue
             if pkt.status != "ACTIVE" or is_dead(pkt, ts):
                 continue
+            eligible.append((pkt, it))
+        if len(eligible) == 1:
+            pkt, it = eligible[0]
             conf_now = round(
                 float(effective_conf(pkt.vec_header.epi.conf, ts, pkt.last_verified_at, pkt.vec_header.epi.half_life)),
                 6,
@@ -306,9 +405,12 @@ class AutonomousExperienceMiddleware:
                 "conf_eff": conf_now,
                 "r_lsh": int(pkt.vec_header.epi.r_lsh),
                 "skill_text": it["skill_text"],
+                "use": "suggestion_only",
+                "authority": "trusted_host_feedback",
             }
         return {
             "decision": "SYSTEM2_FALLBACK",
+            "reason": "AMBIGUOUS_CORE" if eligible else "NO_ELIGIBLE_CORE",
             "matched": False,
             "item_id": None,
             "stage": None,
@@ -317,6 +419,7 @@ class AutonomousExperienceMiddleware:
             "skill_text": None,
         }
 
+    @_writing
     def record_outcome(
         self,
         item_id: str,
@@ -328,14 +431,34 @@ class AutonomousExperienceMiddleware:
         now: Optional[int] = None,
     ) -> Dict[str, Any]:
         """闭环反馈：自动转正（PROBATION→CORE）或冲突惩罚与自动冻结退役（CORE→REVOKED）。"""
+        _text("item_id",item_id)
+        _text("request_id",request_id)
+        if type(s1_correct) is not bool or (s2_correct is not None and type(s2_correct) is not bool):
+            raise MiddlewareError("BOOLEAN_REQUIRED")
+        if type(s1_output) is not str or type(s2_output) is not str:
+            raise MiddlewareError("TEXT_OUTPUT_REQUIRED")
+        feedback = hashlib.sha256(json.dumps([s1_correct,s2_correct,s1_output,s2_output],
+                                                separators=(",",":")).encode()).hexdigest()
         it = self.items.get(item_id)
         if it is None:
             raise MiddlewareError("ITEM_NOT_FOUND", item_id)
+        previous = self._seen.get((item_id, request_id))
+        if previous is not None:
+            if previous != feedback:
+                raise MiddlewareError("EVIDENCE_ID_REUSE")
+            return dict(item_id=item_id,stage=it["stage"],action="DUPLICATE_IGNORED",
+                        verified_passes=it["verified_passes"])
         if it["stage"] == "REVOKED":
             return {"item_id": item_id, "stage": "REVOKED", "action": "ALREADY_REVOKED"}
+        if it["stage"] == "PAUSED":
+            return {"item_id": item_id, "stage": "PAUSED", "action": "ALREADY_PAUSED"}
 
         ts = self._now(now)
-        conflict = (not bool(s1_correct)) or (s2_correct is not None and bool(s1_correct) != bool(s2_correct))
+        if ts < it["updated_at"]:
+            raise MiddlewareError("NON_MONOTONIC_FEEDBACK")
+        if it["stage"]=="CORE" and is_dead(self.packets[item_id], ts):
+            raise MiddlewareError("EXPIRED_REQUIRES_NEW_ITEM")
+        conflict = not s1_correct or s2_correct is False
 
         if it["stage"] == "PROBATION":
             if conflict:
@@ -352,6 +475,8 @@ class AutonomousExperienceMiddleware:
                         "request_id": request_id,
                         "conf_after": 0.0,
                         "reason": "PROBATION_VERIFICATION_FAILED",
+                        "conflicts": it["conflicts"],
+                        "feedback": feedback,
                         "ts": ts,
                     }
                 )
@@ -363,6 +488,7 @@ class AutonomousExperienceMiddleware:
             sha = self._append_chain(
                 {
                     "event": "VERIFY_PASS",
+                    "feedback": feedback,
                     "item_id": item_id,
                     "request_id": request_id,
                     "verified_passes": it["verified_passes"],
@@ -407,6 +533,7 @@ class AutonomousExperienceMiddleware:
             sha = self._append_chain(
                 {
                     "event": "VERIFY_PASS",
+                    "feedback": feedback,
                     "item_id": item_id,
                     "request_id": request_id,
                     "verified_passes": it["verified_passes"],
@@ -442,20 +569,26 @@ class AutonomousExperienceMiddleware:
         it["r_lsh"] = r_lsh_after
         it["updated_at"] = ts
         it["history"].append("CONFLICT_PENALTY")
+        will_retire = conf_after < DEAD_CONF_THRESHOLD or is_dead(pkt, ts)
+        will_pause = (not will_retire) and self.pause_on_first_conflict
         csha = self._append_chain(
             {
                 "event": "CONFLICT_PENALTY",
+                "base_after": float(pkt.vec_header.epi.conf),
+                "feedback": feedback,
                 "item_id": item_id,
                 "request_id": request_id,
                 "conflicts": it["conflicts"],
                 "conf_after": conf_after,
                 "r_lsh_after": r_lsh_after,
+                "paused": will_pause,
+                "paused_reason": "PAUSE_ON_FIRST_CONFLICT" if will_pause else None,
                 "ts": ts,
             }
         )
 
         # Auto freeze & retire once below dead threshold (conf_eff < 0.30) or is_dead()
-        if conf_after < DEAD_CONF_THRESHOLD or is_dead(pkt, ts):
+        if will_retire:
             pkt.status = "REVOKED"
             it["stage"] = "REVOKED"
             it["retired_reason"] = f"AUTO_RETIRED_CONF_BELOW_{DEAD_CONF_THRESHOLD:.2f}"
@@ -467,6 +600,7 @@ class AutonomousExperienceMiddleware:
                     "request_id": request_id,
                     "conf_after": conf_after,
                     "reason": it["retired_reason"],
+                    "conflicts": it["conflicts"],
                     "ts": ts,
                 }
             )
@@ -479,6 +613,20 @@ class AutonomousExperienceMiddleware:
                 "entry_sha256": rsha,
             }
 
+        if will_pause:
+            pkt.status = "FROZEN"
+            it["stage"] = "PAUSED"
+            it["paused_reason"] = "PAUSE_ON_FIRST_CONFLICT"
+            it["history"].append("PAUSED_ON_CONFLICT")
+            return {
+                "item_id": item_id,
+                "stage": "PAUSED",
+                "action": "PAUSED_ON_CONFLICT",
+                "conf_eff": conf_after,
+                "r_lsh": r_lsh_after,
+                "entry_sha256": csha,
+            }
+
         return {
             "item_id": item_id,
             "stage": "CORE",
@@ -488,12 +636,35 @@ class AutonomousExperienceMiddleware:
             "entry_sha256": csha,
         }
 
+    def _state(self,it,now):
+        if it["stage"] == "CORE" and is_dead(self.packets[it["item_id"]],now):
+            return "EXPIRED"
+        return it["stage"]
+
+    @_reading
+    def lifecycle_status(self, item_id: str, now: Optional[int]=None):
+        _text("item_id",item_id)
+        it=self.items.get(item_id)
+        if it is None:
+            raise MiddlewareError("ITEM_NOT_FOUND",item_id)
+        result=copy.deepcopy({k:v for k,v in it.items() if k != "skill_text"})
+        ts=self._now(now)
+        result["stage"]=self._state(it,ts)
+        if it["stage"]=="CORE":
+            pkt=self.packets[item_id]
+            epi=pkt.vec_header.epi
+            result["conf_eff"]=round(effective_conf(epi.conf,ts,pkt.last_verified_at,epi.half_life),6)
+        return result
+
+    @_reading
     def audit(self, now: Optional[int] = None) -> Dict[str, Any]:
-        records = self.chain.verify()
+        ts=self._now(now)
+        records = self._records
         head_hex = records[-1].entry_sha256 if records else ("0" * 64)
         counts = {"PROBATION": 0, "CORE": 0, "REVOKED": 0}
         for it in self.items.values():
-            counts[it["stage"]] = counts.get(it["stage"], 0) + 1
+            stage=self._state(it,ts)
+            counts[stage] = counts.get(stage, 0) + 1
         return {
             "db_path": str(self.db_path),
             "chain_verified": True,
@@ -504,11 +675,15 @@ class AutonomousExperienceMiddleware:
                 k: {
                     "domain": v["domain"],
                     "task_class": v["task_class"],
-                    "stage": v["stage"],
+                    "stage": self._state(v,ts),
                     "verified_passes": v["verified_passes"],
                     "conflicts": v["conflicts"],
-                    "conf_eff": v["conf_eff"],
+                    "conf_eff": (round(effective_conf(self.packets[k].vec_header.epi.conf,ts,
+                        self.packets[k].last_verified_at,self.packets[k].vec_header.epi.half_life),6)
+                        if v["stage"]=="CORE" else v["conf_eff"]),
                     "r_lsh": v["r_lsh"],
+                    "proposal_source": v["proposal_source"],
+                    "engine_digest_source": v["engine_digest_source"],
                     "history": list(v["history"]),
                 }
                 for k, v in sorted(self.items.items())
@@ -519,7 +694,7 @@ class AutonomousExperienceMiddleware:
 MCP_TOOLS = [
     {
         "name": "experience_propose",
-        "description": "Propose a verified skill into PROBATION (requires verifier_rc == 0).",
+        "description": "Submit a candidate to probation. Default MCP proposals carry zero verified passes.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -548,7 +723,7 @@ MCP_TOOLS = [
     },
     {
         "name": "experience_record_outcome",
-        "description": "Record verifier outcome; handles automatic promotion (PROBATION->CORE) and conflict auto-retirement (CORE->REVOKED).",
+        "description": "Only on an explicitly trusted supervisor transport. Record a distinct, externally verified outcome.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -579,56 +754,87 @@ MCP_TOOLS = [
 ]
 
 
-def run_mcp_stdio(db_path: Path) -> None:
-    """UTF-8 精确字节成帧 JSON-RPC 2.0 MCP 服务端入口。"""
-    mw = AutonomousExperienceMiddleware(db_path)
+for tool in MCP_TOOLS:
+    tool["inputSchema"]["additionalProperties"]=False
+
+
+def _arguments(name, args):
+    schema=next((t["inputSchema"] for t in MCP_TOOLS if t["name"]==name), None)
+    if not schema or type(args) is not dict:
+        raise MiddlewareError("INVALID_TOOL_OR_ARGUMENTS")
+    if set(args)-set(schema["properties"]) or set(schema.get("required",()))-set(args):
+        raise MiddlewareError("UNEXPECTED_OR_MISSING_FIELD")
+    types={"string":str,"integer":int,"boolean":bool}
+    for k,v in args.items():
+        if type(v) is not types[schema["properties"][k]["type"]]:
+            raise MiddlewareError("INVALID_ARGUMENT_TYPE",k)
+
+
+def run_mcp_stdio(db_path: Path, *, trusted_writer=False, expected_head=None, pause_on_first_conflict=False) -> None:
+    """UTF-8 JSON lines with optional legacy Content-Length input compatibility."""
+    mw = AutonomousExperienceMiddleware(
+        db_path,
+        expected_head=expected_head,
+        pause_on_first_conflict=pause_on_first_conflict,
+    )
 
     def write_resp(obj: Dict[str, Any]) -> None:
-        sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
+        sys.stdout.buffer.write((json.dumps(obj, ensure_ascii=True,allow_nan=False) + "\n").encode("utf-8"))
         sys.stdout.flush()
 
     stream = sys.stdin.buffer
     while True:
-        line = stream.readline()
+        line = stream.readline(1048577)
         if not line:
             break
+        if len(line)>1048576:
+            write_resp({"jsonrpc":"2.0","id":None,"error":{"code":-32700,"message":"Frame too large"}})
+            return
         raw = line.strip()
         if not raw:
             continue
         try:
             if raw.lower().startswith(b"content-length:"):
                 length = int(raw.split(b":", 1)[1].strip())
-                if length < 0:
+                if not 0 <= length <= 1048576:
                     raise ValueError("invalid length")
                 while True:
-                    hdr = stream.readline()
+                    hdr = stream.readline(8193)
+                    if len(hdr)>8192:
+                        raise ValueError("header too long")
                     if not hdr or not hdr.strip():
                         break
                 raw = stream.read(length)
                 if len(raw) != length:
                     raise ValueError("incomplete frame")
-            req = json.loads(raw.decode("utf-8"))
-        except (ValueError, OverflowError):
+            req = json.loads(raw.decode("utf-8"),object_pairs_hook=_unique,parse_constant=_invalid_number)
+        except (ValueError, OverflowError, RecursionError):
             write_resp({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
             continue
-        if type(req) is not dict or type(req.get("method")) is not str:
+        if (type(req) is not dict or req.get("jsonrpc")!="2.0" or type(req.get("method")) is not str
+                or ("id" in req and type(req["id"]) not in (int,str))):
             write_resp({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid request"}})
             continue
         req_id = req.get("id")
         if req_id is None:
             continue
         method = req["method"]
-        params = req.get("params") or {}
+        params = req.get("params",{})
+        if type(params) is not dict:
+            write_resp({"jsonrpc":"2.0","id":req_id,"error":{"code":-32602,"message":"Invalid params"}})
+            continue
 
-        if method == "initialize":
+        if method == "ping":
+            write_resp({"jsonrpc":"2.0","id":req_id,"result":{}})
+        elif method == "initialize":
             write_resp(
                 {
                     "jsonrpc": "2.0",
                     "id": req_id,
                     "result": {
-                        "protocolVersion": params.get("protocolVersion", "2024-11-05"),
+                        "protocolVersion": "2025-06-18",
                         "capabilities": {"tools": {}},
-                        "serverInfo": {"name": "a2a-vec-experience-mcp", "version": "1.0.0"},
+                        "serverInfo": {"name": "a2a-vec-experience-mcp", "version": __version__},
                     },
                 }
             )
@@ -636,21 +842,21 @@ def run_mcp_stdio(db_path: Path) -> None:
             write_resp({"jsonrpc": "2.0", "id": req_id, "result": {"tools": MCP_TOOLS}})
         elif method == "tools/call":
             tname = params.get("name")
-            args = params.get("arguments") or {}
+            args = params.get("arguments",{})
             try:
+                _arguments(tname,args)
                 if tname == "experience_propose":
-                    res = mw.propose(**args)
+                    res = mw.propose(**args,supervisor_verified=trusted_writer)
                 elif tname == "experience_route":
                     res = mw.route(**args)
                 elif tname == "experience_record_outcome":
+                    if not trusted_writer:
+                        raise MiddlewareError("HOST_VERIFICATION_REQUIRED")
                     res = mw.record_outcome(**args)
                 elif tname == "experience_audit":
                     res = mw.audit()
                 elif tname == "experience_lifecycle_status":
-                    it = mw.items.get(args["item_id"])
-                    if it is None:
-                        raise MiddlewareError("ITEM_NOT_FOUND", args["item_id"])
-                    res = {k: v for k, v in it.items() if k != "skill_text"}
+                    res = mw.lifecycle_status(args["item_id"])
                 else:
                     raise MiddlewareError("UNKNOWN_TOOL", str(tname))
                 write_resp(
@@ -680,7 +886,16 @@ def _cli_main() -> None:
 
     ap = argparse.ArgumentParser(description="A2A-VEC Autonomous Experience MCP Middleware")
     ap.add_argument("--db", type=Path, required=True, help="SQLite hash-chain store path")
-    run_mcp_stdio(ap.parse_args().db)
+    ap.add_argument("--trusted-writer", action="store_true", help="ONLY for a trusted supervisor, never a model-facing pipe")
+    ap.add_argument("--head", help="externally stored current checkpoint, verified at startup")
+    ap.add_argument("--pause-on-first-conflict", action="store_true", help="Pause a CORE skill immediately on first confirmed conflict")
+    args=ap.parse_args()
+    run_mcp_stdio(
+        args.db,
+        trusted_writer=args.trusted_writer,
+        expected_head=args.head,
+        pause_on_first_conflict=args.pause_on_first_conflict,
+    )
 
 
 if __name__ == "__main__":

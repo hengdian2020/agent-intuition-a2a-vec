@@ -21,14 +21,14 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-PROJECT_ROOT = Path("/Users/apple/Desktop/Agent直觉培养")
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 if str(PROJECT_ROOT / "A2A-VEC" / "scripts") not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / "A2A-VEC" / "scripts"))
 
 from a2a_vec.simhash import compute_simhash, hamming_distance
-from s7_router_engine import canonicalize_artifact
+from a2a_vec.artifacts import canonicalize_artifact
 
 R_LSH_PROBE = 16
 

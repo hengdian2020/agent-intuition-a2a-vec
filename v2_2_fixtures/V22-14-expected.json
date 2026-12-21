@@ -1,0 +1,4 @@
+[
+    {"ts":"2026-11-30T12:00:00Z","account_id":"1003","event_level":"ERROR","msg":"mismatch"},
+    {"ts":"2026-11-30T10:00:00Z","account_id":"1001","event_level":"ERROR","msg":"timeout"}
+]
