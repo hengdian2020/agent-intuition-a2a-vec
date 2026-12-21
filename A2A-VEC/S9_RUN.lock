@@ -1,0 +1,63 @@
+{
+  "arms": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "confusion_label_overrides": {
+    "S6BM-08": "monthly_open",
+    "S6BO-08": "ood_unknown"
+  },
+  "controlled_pause_probe_case": "S6BA-04 (isolated DB, separated from natural ICR)",
+  "d_arm_policy": {
+    "pause_on_first_conflict": true,
+    "route_before_prompt": true,
+    "sequential_time_order": true,
+    "strict_scope_match": true
+  },
+  "fixtures_tree_sha256": "350890b457c28e1f2dd21375c141633f9b1965f23ee17e8c638431dcab298cd3",
+  "middleware_version": "1.0.1",
+  "milestone": "S9-true-online-ABCD-exploratory-80slots",
+  "pool": "/Users/apple/.sclaw/workspace/agent_sop/eval/golden_s6b.md",
+  "pool_sha256": "40739cbc3f8c7f1767b79169688abd79ea59da94ad27543148a9e0957c93c513",
+  "pre_registered_cases": [
+    "S6BM-04",
+    "S6BM-05",
+    "S6BM-06",
+    "S6BM-07",
+    "S6BM-08",
+    "S6BC-04",
+    "S6BC-05",
+    "S6BC-06",
+    "S6BC-07",
+    "S6BC-08",
+    "S6BA-04",
+    "S6BA-05",
+    "S6BA-06",
+    "S6BA-07",
+    "S6BA-08",
+    "S6BO-04",
+    "S6BO-05",
+    "S6BO-06",
+    "S6BO-07",
+    "S6BO-08"
+  ],
+  "preserved_readonly_locks": {
+    "S7_RUN.lock": "d72b89983eee43294a8fb9eb0efcf367bd0f74afa88a359b7f6b63a68dc6b92c",
+    "S8_RUN.lock": "0e037119148b0d4979f928ab39af56c2a18defb9324e55fce710438fda61ca4d",
+    "eval_RUN.lock": "6d6ba36940aeb36dfa18bf33178659dc7fa5d0ace6d95b7bcce4c1652116a402"
+  },
+  "schema": "a2a_vec.s9_run_lock/1",
+  "scripts_sha256": {
+    "a2a_vec/mcp_middleware.py": "c4cc480a32457103d87b6704ef1b57892fd26463fb302c45fbf4119922a433ae",
+    "a2a_vec/triage.py": "186ccc0855e9fb08ab957d1988b5ba7e3051849606ea2d79b4182dead8edb16b",
+    "dist/a2a_vec-1.0.1-py3-none-any.whl": "b21c2186b61f3d178534042ccc6ba29588cee9d7c682c18470e3ad1c98d723c6",
+    "run_s9_online_abcd.py": "854ccd9f86e30e35835ed44ce8e52d1f9faeec3e43458272eabc33720a9be0dc"
+  },
+  "sealed_at": "2026-12-21T06:15:03Z",
+  "sealed_by": "Antigravity (authorized by Gemini AI直觉 DECISION: APPROVE 2026-12-21T14:14:44+08:00)",
+  "skills_s7_tree_sha256": "d69c04b822aa6239bdea6b9bc66f74edd2ad49920e0a772465e7ffb644165802",
+  "slots_total": 80,
+  "solver_model": "deepseek-v3.2"
+}
