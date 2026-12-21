@@ -1,0 +1,44 @@
+{
+  "a2a_vec_version": "1.1.0",
+  "arms": [
+    "A",
+    "C",
+    "D0",
+    "D1"
+  ],
+  "cases_sha256": "eace72495474a65f62984484a0c113c81d781da598c6b7b19a6e80e8928cd5df",
+  "d0_d1_coldstart_policy": {
+    "d0_precondition_guard": false,
+    "d1_precondition_guard": true,
+    "d1_public_context_extractor": "extract_public_context(domain, task_data)",
+    "empty_db_start": true,
+    "min_passes_for_core": 3,
+    "pause_on_first_conflict": true,
+    "separate_dbs": true,
+    "within_domain_strict_sequential": true
+  },
+  "domains": [
+    "studio_booking_schedule",
+    "config_policy_guard",
+    "code_patch_invariant"
+  ],
+  "max_turns": 10,
+  "model": "deepseek-v3.2",
+  "n_slots": 96,
+  "n_unique_cases": 24,
+  "preserved_readonly_locks": {
+    "S7_RUN.lock": "d72b89983eee43294a8fb9eb0efcf367bd0f74afa88a359b7f6b63a68dc6b92c",
+    "S8_RUN.lock": "0e037119148b0d4979f928ab39af56c2a18defb9324e55fce710438fda61ca4d",
+    "S9_RUN.lock": "c941206ceac133ab611a432283fc00b26721ad6b476a898fd259c09eec0ed4c8",
+    "eval_RUN.lock": "6d6ba36940aeb36dfa18bf33178659dc7fa5d0ace6d95b7bcce4c1652116a402",
+    "skill_events.jsonl": "245d48b9c4b68b93f60bcce7afbcc500f9315bf4aaf07902d0c68bb356b5a671"
+  },
+  "schema": "a2a_vec.s10_run_lock/1",
+  "scripts_sha256": {
+    "a2a_vec/mcp_middleware.py": "b91ea2b7e6af8ed2f69fb24088926cab27049049595af6c09fe413438f7a7b34",
+    "dist/a2a_vec-1.1.0-py3-none-any.whl": "f48cf8a94d0cfed9f853ba274f5ee35d38d6212c2d12004b3f93aae32f554d79",
+    "run_s10_coldstart_abcd.py": "5e119e27c0f300558762263c5b5c127c8fc1288abe77994f633c0462f43ad497"
+  },
+  "sealed_at": "2026-12-21T08:21:15Z",
+  "timeout_sec": 90
+}
