@@ -3,10 +3,10 @@
 **Verifiable, Accountable, Auto-Retiring Agent Experience Governance Middleware**  
 *可验证、可追责、可自动退出的智能体经验治理中间件与多阶段盲审实证工程*
 
-[![Version](https://img.shields.io/badge/a2a__vec-v1.0.1-blue.svg)](dist/RELEASE.sha256)
-[![Tests](https://img.shields.io/badge/tests-449%2F449%20PASS-brightgreen.svg)](checks/test_v101_regressions.py)
+[![Version](https://img.shields.io/badge/a2a__vec-v1.1.0-blue.svg)](dist/RELEASE.sha256)
+[![Tests](https://img.shields.io/badge/tests-465%2F465%20PASS-brightgreen.svg)](checks/test_v110_precondition_and_recovery.py)
 [![V22 Fixtures](https://img.shields.io/badge/v2.2%20fixtures-14%2F14%20OK-brightgreen.svg)](v2_2_fixtures/verify_v22_fixtures.py)
-[![Audit](https://img.shields.io/badge/Qoder%20Blind%20Audit-CONDITIONAL__PASS%20(93.75%25)-success.svg)](S9_DeepSeek_80槽_真在线ABCD_Qoder独立盲审报告_20261221.md)
+[![Audit](https://img.shields.io/badge/Qoder%20Blind%20Audit-PASS%20(v1.1.0%20%2F%20S10--0)-brightgreen.svg)](S10_DeepSeek_96槽_v1.1.0空库冷启动_Qoder复审报告_20261221.md)
 
 ---
 
@@ -23,21 +23,13 @@
 
 ---
 
-## 2. 最新版本亮点：`a2a_vec v1.0.1`
+## 2. 最新版本亮点：`a2a_vec v1.1.0`（含 `v1.0.1` 全部修复）
 
-- **脱离源码仓的独立 Wheel 包**：`dist/a2a_vec-1.0.1-py3-none-any.whl`（`153,442 bytes`，SHA-256 `b21c2186b61f3d178534042ccc6ba29588cee9d7c682c18470e3ad1c98d723c6`），内置 `BASELINE.lock`、`ASSERTION_INDEX.tsv` 与 `a2a_vec_v1_0_2_final.md`，可在任意洁净 Python 虚拟环境中独立安装运行。
-- **8 项独立复核工程缺陷全清零**：
-  1. 原子 SQLite 事务与多实例 `_sync()`（私有 replay draft + `append_many(expected_head=...)`）；
-  2. 权限边界隔离：`experience_propose` 默认 `supervisor_verified=False`（0 初始通过），`experience_record_outcome` 强制 `trusted_writer=True`；
-  3. `(item_id, request_id)` 证据重放防护（返回 `DUPLICATE_IGNORED`）；
-  4. 时间单调性保护（`ts < updated_at` 抛出 `NON_MONOTONIC_FEEDBACK`）；
-  5. 策略固化与启动全链校验（`open_store().verify(expected_head=...)`）；
-  6. 基础 `conf` 持久化防重启二次衰变 + `is_dead()` TTL 过期自动标记 `EXPIRED`；
-  7. `(domain, task_class)` 严格相等路由 + `AMBIGUOUS_CORE` 回退；
-  8. MCP stdio 协议健壮性：支持 `ping`，畸形 `params` 返回标准 JSON-RPC `-32602`。
-- **新增核心能力**：
-  - `pause_on_first_conflict: bool = False` 严模式（CLI 支持 `--pause-on-first-conflict`）；
-  - `a2a_vec/triage.py::compare_for_review()`（支持 `monthly_close_recon` / `config_audit` / `cross_domain_ood` 无序集合与 `code_repair` Python AST 结构等价分诊）。
+- **脱离源码仓的独立 Wheel 包**：`dist/a2a_vec-1.1.0-py3-none-any.whl`（SHA-256 `f48cf8a94d0cfed9f853ba274f5ee35d38d6212c2d12004b3f93aae32f554d79`），内置 `BASELINE.lock`、`ASSERTION_INDEX.tsv` 与 `a2a_vec_v1_0_2_final.md`，在 `/tmp` 洁净虚拟环境中全绿验证；`v1.0.1` 包保留不动以维系 S9 锁哈希。
+- **v1.1.0 新增两大核心治理能力（直击外部独立复测建议 01/02/03）**：
+  1. **两阶段路由 —— 候选检索 + fail-closed 声明式前置条件门控（Precondition Guard）**：`propose(..., precondition=None)` 支持零 `eval` 白名单谓词（`required_fields` + `eq/ne/in/not_in/gt/ge/lt/le/intervals_touch`）；`route(..., context=None)` 独立返回 `candidate_retrieved` / `precondition_status`（`PASSED` / `FAILED` / `MISSING_CONTEXT` / `NOT_REQUIRED`）/ `missing_fields` / `failed_predicates`，未知谓词、类型不匹配与缺参一律 fail-closed 回退 System 2；
+  2. **暂停后归因与受控复核恢复（`review_paused_item`）**：保留 `pause_on_first_conflict=True` 首次冲突止血底线，仅 `trusted_writer` 可按 `(item_id, review_id)` 幂等复核暂停条目——`EXPERIENCE_DEFECT`/`PRECONDITION_GAP` 永久 `REVOKED`，`EXECUTION_TRANSIENT` 仅回 `PROBATION` 重验晋升（禁直跳 `CORE`）且限 `max_resumes=2`；MCP 不可信侧调用 `experience_review_paused` 永久硬拒绝（`HOST_VERIFICATION_REQUIRED`）。
+- **全仓测试**：**465 / 465 PASS**（含 `checks/test_v110_precondition_and_recovery.py` 26 项 + `checks/test_v101_regressions.py` 35 项）+ **14 / 14 V22 夹具 OK**。
 
 ---
 
@@ -52,7 +44,8 @@
 | **S6-A-v2** | 200 槽 / 4 域（含 `config_audit` 盲留出） | 跨领域泛化 + 双层物理/轨迹隔离 | CONDITIONAL_PASS | 零越界隔离通过，建立四域评测基准 |
 | **S7-B** | 600 槽 / `space-bunny` | 4 域扩容统计检验（n=30/域） | **CONDITIONAL_GRADUATED** | `ECE=0.0400`、`IA=98.86%`、`raw TCR +3.35%`、`C-A -2.33M tokens` |
 | **S8 (`v1.0.0`)** | 72 槽 / `deepseek-v3.2` + `kimi-k2.5` | 跨模型迁移 + 自主 MCP 中间件 + 24 探针 ICR | **CONDITIONAL_APPROVED_V1** | 72/72 `rc=0`，`raw TCR +8.22% / +6.47%`；ICR 单测 `TP12/FP0/TN12/FN0` |
-| **S9 (`v1.0.1`)** | **80 槽 / `deepseek-v3.2`** | **真在线 A/B/C/D（提示前真调 `mw.route()` + 严模式熔断）** | **CONDITIONAL_PASS (93.75%, P0=0)** | 见下方第 4 节完整数据与 Bootstrap 95% CI |
+| **S9 (`v1.0.1`)** | 80 槽 / `deepseek-v3.2` | 真在线 A/B/C/D（提示前真调 `mw.route()` + 严模式熔断） | CONDITIONAL_PASS (93.75%, P0=0) | D vs B +14.53%、D vs A +9.09%（显著）；首个非空自然 `ICR = 1.0 (2/2)` |
+| **S10-0 (`v1.1.0`)** | **96 槽 / `deepseek-v3.2` + Track 1 确定性基准** | **空库冷启动自学习 + 前置条件门控 + 受控复核恢复** | **PASS（零 P0 / 零 P1）** 🏆 | Track 1 排期矩阵 30/30 零误套用（vs D0 18 次）；S10-0 15 题盲测 D1 门控 bypass 0/9（vs D0 9/9）；四臂终答 24/24（天花板效应如实披露） |
 
 ---
 
@@ -92,22 +85,25 @@
 ```bash
 python3 -m venv /tmp/a2a_vec_demo
 source /tmp/a2a_vec_demo/bin/activate
-pip install dist/a2a_vec-1.0.1-py3-none-any.whl
+pip install dist/a2a_vec-1.1.0-py3-none-any.whl
 
 # 1. 运行端到端 Demo（验证 SQLite / 内存双后端一致性）
-a2a_vec demo
+a2a-vec demo
 
 # 2. 校验内置 M3 基线锁
-python3 -c "from a2a_vec.hard_rule.anchor_checks import verify_baseline_registry; print(verify_baseline_registry())"
+python3 -c "from pathlib import Path; import a2a_vec; from a2a_vec.m3.integrity import verify_baseline_registry; print(verify_baseline_registry(Path(a2a_vec.__file__).parent / 'BASELINE.lock'))"
 
-# 3. 启动自主经验治理 MCP stdio 服务（开启首次冲突熔断严模式）
+# 3. 运行 S10 Track 1 确定性门控与双归因暂停基准
+python3 A2A-VEC/scripts/run_s10_track1_benchmark.py
+
+# 4. 启动自主经验治理 MCP stdio 服务（开启首次冲突熔断严模式）
 python3 -m a2a_vec.mcp_middleware --db /tmp/exp_governance.sqlite --pause-on-first-conflict
 ```
 
 ### 5.2 全仓单测与完整性校验
 
 ```bash
-# 全仓回归测试（449/449 PASS）
+# 全仓回归测试（465/465 PASS）
 python3 -m unittest discover -s checks -p "test_*.py"
 python3 -m unittest discover -s a2a_vec/tests -p "test_*.py"
 
