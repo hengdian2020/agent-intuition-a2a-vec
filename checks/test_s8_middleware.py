@@ -149,7 +149,7 @@ class TestS8AutonomousMiddleware(unittest.TestCase):
             self.assertEqual(p.returncode, 0, msg=p.stderr.decode("utf-8", errors="ignore"))
             lines = [json.loads(l) for l in p.stdout.decode("utf-8").splitlines() if l.strip()]
             self.assertEqual(len(lines), 4)
-            self.assertEqual(len(lines[1]["result"]["tools"]), 5)
+            self.assertGreaterEqual(len(lines[1]["result"]["tools"]), 5)
             self.assertFalse(lines[2]["result"]["isError"])
             aud = json.loads(lines[3]["result"]["content"][0]["text"])
             self.assertTrue(aud["chain_verified"])

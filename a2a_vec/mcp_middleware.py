@@ -1,4 +1,4 @@
-"""Local evaluation middleware, revision 1.0.1.
+"""Local evaluation middleware, revision 1.1.0.
 
 Direct Python writers are trusted supervisors. Default MCP proposals are
 unverified and contribute zero passes. No untrusted MCP client may promote
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import math
 import re
 import threading
 from functools import wraps
@@ -44,6 +45,162 @@ from a2a_vec.store import EventStore
 
 DEFAULT_MIN_PASSES_FOR_CORE = 3
 DEFAULT_R_LSH = 16
+DEFAULT_MAX_RESUMES = 2
+_ALLOWED_PRECONDITION_OPS = frozenset({"eq", "ne", "in", "not_in", "gt", "ge", "lt", "le", "intervals_touch"})
+_ALLOWED_ATTRIBUTIONS = frozenset({"EXPERIENCE_DEFECT", "EXECUTION_TRANSIENT", "PRECONDITION_GAP"})
+_ALLOWED_REVIEW_VERDICTS = frozenset({"REVOKE", "RESUME_TO_PROBATION"})
+
+
+def _is_finite_number(v: Any) -> bool:
+    return type(v) in (int, float) and math.isfinite(v)
+
+
+def _validate_precondition(precondition: Any) -> Optional[Dict[str, Any]]:
+    if precondition is None:
+        return None
+    if type(precondition) is not dict:
+        raise MiddlewareError("INVALID_PRECONDITION", "precondition must be a dict")
+    if set(precondition) - {"required_fields", "predicates"}:
+        raise MiddlewareError("INVALID_PRECONDITION", "unexpected keys in precondition")
+    req_raw = precondition.get("required_fields", [])
+    preds_raw = precondition.get("predicates", [])
+    if type(req_raw) is not list or type(preds_raw) is not list:
+        raise MiddlewareError("INVALID_PRECONDITION", "required_fields and predicates must be lists")
+    req_fields: List[str] = []
+    seen_req = set()
+    for f in req_raw:
+        _text("required_field", f)
+        if f in seen_req:
+            raise MiddlewareError("INVALID_PRECONDITION", f"duplicate required_field: {f}")
+        seen_req.add(f)
+        req_fields.append(f)
+    preds: List[Dict[str, Any]] = []
+    for idx, pr in enumerate(preds_raw):
+        if type(pr) is not dict:
+            raise MiddlewareError("INVALID_PRECONDITION", f"predicate[{idx}] must be a dict")
+        op = pr.get("op")
+        field = pr.get("field")
+        if type(op) is not str or op not in _ALLOWED_PRECONDITION_OPS:
+            raise MiddlewareError("INVALID_PRECONDITION_OP", repr(op))
+        _text("predicate.field", field)
+        if op == "intervals_touch":
+            if set(pr) - {"op", "field"}:
+                raise MiddlewareError("INVALID_PRECONDITION", f"predicate[{idx}] unexpected keys")
+            preds.append({"op": op, "field": field})
+        else:
+            if set(pr) - {"op", "field", "value"} or "value" not in pr:
+                raise MiddlewareError("INVALID_PRECONDITION", f"predicate[{idx}] requires field and value")
+            val = pr["value"]
+            if op in ("in", "not_in"):
+                if type(val) is not list or not all(
+                    v is None or type(v) in (str, bool) or _is_finite_number(v) for v in val
+                ):
+                    raise MiddlewareError("INVALID_PRECONDITION", f"predicate[{idx}] value must be list of primitives")
+            elif op in ("gt", "ge", "lt", "le"):
+                if not _is_finite_number(val):
+                    raise MiddlewareError("INVALID_PRECONDITION", f"predicate[{idx}] numeric value required")
+            else:
+                if not (val is None or type(val) in (str, bool) or _is_finite_number(val)):
+                    raise MiddlewareError("INVALID_PRECONDITION", f"predicate[{idx}] primitive value required")
+            preds.append({"op": op, "field": field, "value": copy.deepcopy(val)})
+    return {"required_fields": req_fields, "predicates": preds}
+
+
+def _evaluate_precondition(precondition: Optional[Dict[str, Any]], context: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    if precondition is None:
+        return {"status": "NOT_REQUIRED", "missing_fields": [], "failed_predicates": []}
+    if context is None:
+        missing = list(precondition.get("required_fields", []))
+        if not missing:
+            missing = sorted({p["field"] for p in precondition.get("predicates", [])})
+        return {"status": "MISSING_CONTEXT", "missing_fields": missing or ["context"], "failed_predicates": []}
+    missing_fields: List[str] = []
+    for f in precondition.get("required_fields", []):
+        if f not in context or context[f] is None:
+            missing_fields.append(f)
+    if missing_fields:
+        return {"status": "MISSING_CONTEXT", "missing_fields": missing_fields, "failed_predicates": []}
+    failed: List[str] = []
+    for idx, pr in enumerate(precondition.get("predicates", [])):
+        op = pr.get("op")
+        field = pr.get("field")
+        if field not in context or context[field] is None:
+            missing_fields.append(field)
+            continue
+        actual = context[field]
+        if op not in _ALLOWED_PRECONDITION_OPS:
+            failed.append(f"{idx}:unknown_op:{op}")
+            continue
+        if op == "intervals_touch":
+            if type(actual) not in (list, tuple) or len(actual) < 2:
+                failed.append(f"{idx}:{field}:intervals_touch:invalid_shape")
+                continue
+            parsed = []
+            iv_missing = False
+            iv_bad = False
+            for j, iv in enumerate(actual):
+                if type(iv) not in (list, tuple) or len(iv) != 2:
+                    iv_bad = True
+                    break
+                s, e = iv[0], iv[1]
+                if s is None:
+                    missing_fields.append(f"{field}[{j}].start")
+                    iv_missing = True
+                if e is None:
+                    missing_fields.append(f"{field}[{j}].end")
+                    iv_missing = True
+                if iv_missing:
+                    continue
+                if not (_is_finite_number(s) and _is_finite_number(e)) or s >= e:
+                    iv_bad = True
+                    break
+                parsed.append((float(s), float(e)))
+            if iv_missing:
+                continue
+            if iv_bad:
+                failed.append(f"{idx}:{field}:intervals_touch:invalid_interval")
+                continue
+            parsed.sort(key=lambda x: (x[0], x[1]))
+            if not all(parsed[j][1] == parsed[j + 1][0] for j in range(len(parsed) - 1)):
+                failed.append(f"{idx}:{field}:intervals_touch")
+        elif op == "eq":
+            exp = pr["value"]
+            ok = (type(actual) is bool and type(exp) is bool and actual == exp) or (
+                _is_finite_number(actual) and _is_finite_number(exp) and float(actual) == float(exp)
+            ) or (type(actual) is type(exp) and actual == exp)
+            if not ok:
+                failed.append(f"{idx}:{field}:eq")
+        elif op == "ne":
+            exp = pr["value"]
+            same = (type(actual) is bool and type(exp) is bool and actual == exp) or (
+                _is_finite_number(actual) and _is_finite_number(exp) and float(actual) == float(exp)
+            ) or (type(actual) is type(exp) and actual == exp)
+            if same:
+                failed.append(f"{idx}:{field}:ne")
+        elif op in ("in", "not_in"):
+            exp_list = pr["value"]
+            present = any(
+                (type(actual) is bool and type(v) is bool and actual == v)
+                or (_is_finite_number(actual) and _is_finite_number(v) and float(actual) == float(v))
+                or (type(actual) is type(v) and actual == v)
+                for v in exp_list
+            )
+            if (op == "in" and not present) or (op == "not_in" and present):
+                failed.append(f"{idx}:{field}:{op}")
+        elif op in ("gt", "ge", "lt", "le"):
+            exp = pr["value"]
+            if not (_is_finite_number(actual) and _is_finite_number(exp)):
+                failed.append(f"{idx}:{field}:{op}:type_mismatch")
+                continue
+            a, b = float(actual), float(exp)
+            ok = (a > b) if op == "gt" else ((a >= b) if op == "ge" else ((a < b) if op == "lt" else (a <= b)))
+            if not ok:
+                failed.append(f"{idx}:{field}:{op}")
+    if missing_fields:
+        return {"status": "MISSING_CONTEXT", "missing_fields": missing_fields, "failed_predicates": []}
+    if failed:
+        return {"status": "FAILED", "missing_fields": [], "failed_predicates": failed}
+    return {"status": "PASSED", "missing_fields": [], "failed_predicates": []}
 
 
 def _domain_code(domain: str) -> Tuple[int, int]:
@@ -102,22 +259,27 @@ class AutonomousExperienceMiddleware:
     def __init__(self, db_path: Path, min_passes_for_core: int = DEFAULT_MIN_PASSES_FOR_CORE,
                  r_lsh: int = DEFAULT_R_LSH, seed: int = 20261219,
                  *, expected_head: Optional[str] = None,
-                 pause_on_first_conflict: bool = False) -> None:
+                 pause_on_first_conflict: bool = False,
+                 max_resumes: int = DEFAULT_MAX_RESUMES) -> None:
         if type(min_passes_for_core) is not int or min_passes_for_core < 2:
             raise MiddlewareError("MIN_PASSES_MUST_BE_AT_LEAST_TWO")
         if type(r_lsh) is not int or not 2 <= r_lsh <= 64 or type(seed) is not int:
             raise MiddlewareError("INVALID_ROUTING_PARAMETERS")
         if type(pause_on_first_conflict) is not bool:
             raise MiddlewareError("INVALID_PAUSE_FLAG")
+        if type(max_resumes) is not int or not 0 <= max_resumes <= 10:
+            raise MiddlewareError("INVALID_MAX_RESUMES")
         self.db_path = Path(db_path)
         self.min_passes_for_core, self.r_lsh, self.seed = min_passes_for_core, r_lsh, seed
         self.pause_on_first_conflict = pause_on_first_conflict
+        self.max_resumes = max_resumes
         self._policy = dict(
-            schema="audit-v1.0.1",
+            schema="audit-v1.1.0",
             passes=min_passes_for_core,
             radius=r_lsh,
             seed=seed,
             pause_on_first_conflict=pause_on_first_conflict,
+            max_resumes=max_resumes,
         )
         self._mutex = threading.RLock()
         self.chain = open_store(self.db_path)
@@ -159,6 +321,13 @@ class AutonomousExperienceMiddleware:
 
     def _register_core_packet(self, item: Dict[str, Any], now: int) -> A2AVecPacket:
         item_id = item["item_id"]
+        existing = self.packets.get(item_id)
+        if existing is not None:
+            existing.status = "ACTIVE"
+            existing.last_verified_at = now
+            existing.vec_header.epi.conf = 0.85
+            existing.vec_header.epi.r_lsh = self.r_lsh
+            return existing
         domain = item["domain"]
         task_class = item["task_class"]
         skill_text = item["skill_text"]
@@ -235,10 +404,15 @@ class AutonomousExperienceMiddleware:
             if ev.get("policy") != self._policy:
                 raise MiddlewareError("INCOMPATIBLE_LEDGER", "use a fresh store with matching policy")
             kind = ev.get("event")
-            if kind not in {"PROPOSE","VERIFY_PASS","PROMOTE_TO_CORE","CONFLICT_PENALTY","AUTO_RETIRE"}:
+            if kind not in {"PROPOSE","VERIFY_PASS","PROMOTE_TO_CORE","CONFLICT_PENALTY","AUTO_RETIRE","REVIEW_PAUSED"}:
                 raise MiddlewareError("UNRECOGNIZED_EVENT")
             if kind == "PROPOSE":
                 self._seen[(ev["item_id"], ev["source_run_id"])] = "PROPOSAL"
+            elif kind == "REVIEW_PAUSED":
+                key = (ev["item_id"], "review:" + ev["review_id"])
+                if key in self._seen:
+                    raise MiddlewareError("DUPLICATE_EVIDENCE")
+                self._seen[key] = ev["review_digest"]
             elif "feedback" in ev:
                 key = (ev["item_id"], ev["request_id"])
                 if key in self._seen:
@@ -250,6 +424,7 @@ class AutonomousExperienceMiddleware:
                     "domain": ev["domain"],
                     "task_class": ev["task_class"],
                     "skill_text": ev["skill_text"],
+                    "precondition": copy.deepcopy(ev.get("precondition")),
                     "checker_engine_id": ev["checker_engine_id"],
                     "checker_sha256": ev["checker_sha256"],
                     "stage": "PROBATION",
@@ -257,6 +432,7 @@ class AutonomousExperienceMiddleware:
                     "proposal_source": ev["source"],
                     "engine_digest_source": ev["engine_digest_source"],
                     "conflicts": 0,
+                    "resume_count": 0,
                     "created_at": ev["ts"],
                     "updated_at": ev["ts"],
                     "conf_eff": 0.65,
@@ -308,6 +484,33 @@ class AutonomousExperienceMiddleware:
                     if pkt is not None:
                         pkt.status = "REVOKED"
                         pkt.vec_header.epi.conf = float(ev["conf_after"])
+            elif kind == "REVIEW_PAUSED":
+                it = self.items.get(ev["item_id"])
+                if it:
+                    it["updated_at"] = ev["ts"]
+                    it["last_review"] = {
+                        "review_id": ev["review_id"],
+                        "attribution": ev["attribution"],
+                        "verdict": ev["verdict"],
+                        "evidence_summary": ev["evidence_summary"],
+                        "action": ev["action"],
+                        "ts": ev["ts"],
+                    }
+                    pkt = self.packets.get(ev["item_id"])
+                    if ev["action"] == "RESUMED_TO_PROBATION":
+                        it["stage"] = "PROBATION"
+                        it["verified_passes"] = 0
+                        it["resume_count"] = int(ev["resume_count"])
+                        it["paused_reason"] = None
+                        it["history"].append("RESUMED_TO_PROBATION")
+                        if pkt is not None:
+                            pkt.status = "FROZEN"
+                    else:
+                        it["stage"] = "REVOKED"
+                        it["retired_reason"] = ev["reason"]
+                        it["history"].append("REVOKED_BY_REVIEW")
+                        if pkt is not None:
+                            pkt.status = "REVOKED"
 
     @_writing
     def propose(
@@ -322,6 +525,7 @@ class AutonomousExperienceMiddleware:
         checker_sha256: Optional[str] = None,
         now: Optional[int] = None,
         *, supervisor_verified: bool = True,
+        precondition: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Only direct host attestations count toward promotion. A proposed text is supplied by the caller."""
         if type(verifier_rc) is not int or verifier_rc != 0:
@@ -341,6 +545,7 @@ class AutonomousExperienceMiddleware:
             raise MiddlewareError("ITEM_ID_INVALID_OR_EXISTS", str(item_id))
         if not skill_text or not skill_text.strip():
             raise MiddlewareError("SKILL_TEXT_EMPTY")
+        norm_precond = _validate_precondition(precondition)
 
         ts = self._now(now)
         csha = checker_sha256 or hashlib.sha256(f"{checker_engine_id}:{source_run_id}".encode("utf-8")).hexdigest()
@@ -353,6 +558,7 @@ class AutonomousExperienceMiddleware:
             "domain": domain,
             "task_class": task_class,
             "skill_text": skill_text.strip(),
+            "precondition": norm_precond,
             "source_run_id": source_run_id,
             "verifier_rc": 0 if supervisor_verified else None,
             "checker_engine_id": checker_engine_id,
@@ -369,13 +575,16 @@ class AutonomousExperienceMiddleware:
         task_class: str,
         prompt_text: str = "",
         now: Optional[int] = None,
+        *, context: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
-        """实时路由：仅从 A2AVecRouter.query() 返回活跃且未死亡的 CORE 经验。"""
+        """两阶段实时路由：先精确检索活跃 CORE 候选，再执行 fail-closed 前置条件门控。"""
         ts = self._now(now)
         _text("domain",domain)
         _text("task_class",task_class)
         if type(prompt_text) is not str:
             raise MiddlewareError("INVALID_PROMPT")
+        if context is not None and type(context) is not dict:
+            raise MiddlewareError("INVALID_CONTEXT")
         dcode = _domain_code(domain)
         qlsh = _routing_lsh(domain, task_class)
         hits = self.router.query(dcode, qlsh, ts)
@@ -397,9 +606,31 @@ class AutonomousExperienceMiddleware:
                 float(effective_conf(pkt.vec_header.epi.conf, ts, pkt.last_verified_at, pkt.vec_header.epi.half_life)),
                 6,
             )
+            pc = _evaluate_precondition(it.get("precondition"), context)
+            if pc["status"] in ("MISSING_CONTEXT", "FAILED"):
+                return {
+                    "decision": "SYSTEM2_FALLBACK",
+                    "reason": "MISSING_CONTEXT" if pc["status"] == "MISSING_CONTEXT" else "PRECONDITION_NOT_MET",
+                    "matched": False,
+                    "candidate_retrieved": True,
+                    "candidate_item_id": pkt.id,
+                    "precondition_status": pc["status"],
+                    "missing_fields": pc["missing_fields"],
+                    "failed_predicates": pc["failed_predicates"],
+                    "item_id": None,
+                    "stage": None,
+                    "conf_eff": None,
+                    "r_lsh": None,
+                    "skill_text": None,
+                }
             return {
                 "decision": "EXPLOIT_S1_BYPASS",
                 "matched": True,
+                "candidate_retrieved": True,
+                "candidate_item_id": pkt.id,
+                "precondition_status": pc["status"],
+                "missing_fields": [],
+                "failed_predicates": [],
                 "item_id": pkt.id,
                 "stage": it["stage"],
                 "conf_eff": conf_now,
@@ -412,6 +643,11 @@ class AutonomousExperienceMiddleware:
             "decision": "SYSTEM2_FALLBACK",
             "reason": "AMBIGUOUS_CORE" if eligible else "NO_ELIGIBLE_CORE",
             "matched": False,
+            "candidate_retrieved": bool(eligible),
+            "candidate_item_id": None,
+            "precondition_status": "NOT_APPLICABLE",
+            "missing_fields": [],
+            "failed_predicates": [],
             "item_id": None,
             "stage": None,
             "conf_eff": None,
@@ -636,6 +872,103 @@ class AutonomousExperienceMiddleware:
             "entry_sha256": csha,
         }
 
+    @_writing
+    def review_paused_item(
+        self,
+        item_id: str,
+        review_id: str,
+        attribution: str,
+        verdict: str,
+        evidence_summary: str,
+        now: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """受控复核暂停条目：仅 trusted_writer 可调用，支持幂等去重、归因分流与回观察期重验。"""
+        _text("item_id", item_id)
+        _text("review_id", review_id)
+        if type(evidence_summary) is not str or not evidence_summary.strip() or len(evidence_summary) > 4096:
+            raise MiddlewareError("INVALID_EVIDENCE_SUMMARY")
+        if type(attribution) is not str or attribution not in _ALLOWED_ATTRIBUTIONS:
+            raise MiddlewareError("INVALID_ATTRIBUTION", repr(attribution))
+        if type(verdict) is not str or verdict not in _ALLOWED_REVIEW_VERDICTS:
+            raise MiddlewareError("INVALID_REVIEW_VERDICT", repr(verdict))
+        if verdict == "RESUME_TO_PROBATION" and attribution != "EXECUTION_TRANSIENT":
+            raise MiddlewareError("INVALID_ATTRIBUTION_VERDICT", f"{attribution} cannot resume")
+        it = self.items.get(item_id)
+        if it is None:
+            raise MiddlewareError("ITEM_NOT_FOUND", item_id)
+        review_digest = hashlib.sha256(
+            json.dumps([attribution, verdict, evidence_summary.strip()], separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        key = (item_id, "review:" + review_id)
+        prev = self._seen.get(key)
+        if prev is not None:
+            if prev != review_digest:
+                raise MiddlewareError("CONFLICTING_REVIEW_ID", review_id)
+            return {
+                "item_id": item_id,
+                "stage": it["stage"],
+                "action": "DUPLICATE_REVIEW_IGNORED",
+                "resume_count": int(it.get("resume_count", 0)),
+            }
+        if it["stage"] != "PAUSED":
+            raise MiddlewareError("ITEM_NOT_PAUSED", it["stage"])
+        ts = self._now(now)
+        if ts < it["updated_at"]:
+            raise MiddlewareError("NON_MONOTONIC_FEEDBACK")
+
+        current_resumes = int(it.get("resume_count", 0))
+        if verdict == "RESUME_TO_PROBATION" and current_resumes < self.max_resumes:
+            new_resumes = current_resumes + 1
+            action = "RESUMED_TO_PROBATION"
+            reason = f"REVIEW_RESUMED:{attribution}"
+            it["stage"] = "PROBATION"
+            it["verified_passes"] = 0
+            it["resume_count"] = new_resumes
+            it["paused_reason"] = None
+            it["updated_at"] = ts
+            it["history"].append("RESUMED_TO_PROBATION")
+            pkt = self.packets.get(item_id)
+            if pkt is not None:
+                pkt.status = "FROZEN"
+        else:
+            new_resumes = current_resumes
+            if verdict == "RESUME_TO_PROBATION":
+                action = "REVOKED_MAX_RESUMES_EXCEEDED"
+                reason = f"MAX_RESUMES_EXCEEDED:{self.max_resumes}"
+            else:
+                action = "REVOKED_BY_REVIEW"
+                reason = f"REVIEW_REVOKED:{attribution}"
+            it["stage"] = "REVOKED"
+            it["retired_reason"] = reason
+            it["updated_at"] = ts
+            it["history"].append("REVOKED_BY_REVIEW")
+            pkt = self.packets.get(item_id)
+            if pkt is not None:
+                pkt.status = "REVOKED"
+
+        ev = {
+            "event": "REVIEW_PAUSED",
+            "item_id": item_id,
+            "review_id": review_id,
+            "review_digest": review_digest,
+            "attribution": attribution,
+            "verdict": verdict,
+            "evidence_summary": evidence_summary.strip(),
+            "action": action,
+            "reason": reason,
+            "resume_count": new_resumes,
+            "ts": ts,
+        }
+        sha = self._append_chain(ev)
+        return {
+            "item_id": item_id,
+            "stage": it["stage"],
+            "action": action,
+            "reason": reason,
+            "resume_count": new_resumes,
+            "entry_sha256": sha,
+        }
+
     def _state(self,it,now):
         if it["stage"] == "CORE" and is_dead(self.packets[it["item_id"]],now):
             return "EXPIRED"
@@ -704,21 +1037,38 @@ MCP_TOOLS = [
                 "skill_text": {"type": "string"},
                 "source_run_id": {"type": "string"},
                 "verifier_rc": {"type": "integer"},
+                "precondition": {"type": "object"},
             },
             "required": ["item_id", "domain", "task_class", "skill_text", "source_run_id", "verifier_rc"],
         },
     },
     {
         "name": "experience_route",
-        "description": "Route a request through A2AVecRouter against active CORE skills.",
+        "description": "Route a request through A2AVecRouter against active CORE skills with optional precondition context.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "domain": {"type": "string"},
                 "task_class": {"type": "string"},
                 "prompt_text": {"type": "string"},
+                "context": {"type": "object"},
             },
             "required": ["domain", "task_class"],
+        },
+    },
+    {
+        "name": "experience_review_paused",
+        "description": "Only on an explicitly trusted supervisor transport. Review a PAUSED item to revoke or resume to PROBATION.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "item_id": {"type": "string"},
+                "review_id": {"type": "string"},
+                "attribution": {"type": "string"},
+                "verdict": {"type": "string"},
+                "evidence_summary": {"type": "string"},
+            },
+            "required": ["item_id", "review_id", "attribution", "verdict", "evidence_summary"],
         },
     },
     {
@@ -764,7 +1114,7 @@ def _arguments(name, args):
         raise MiddlewareError("INVALID_TOOL_OR_ARGUMENTS")
     if set(args)-set(schema["properties"]) or set(schema.get("required",()))-set(args):
         raise MiddlewareError("UNEXPECTED_OR_MISSING_FIELD")
-    types={"string":str,"integer":int,"boolean":bool}
+    types={"string":str,"integer":int,"boolean":bool,"object":dict}
     for k,v in args.items():
         if type(v) is not types[schema["properties"][k]["type"]]:
             raise MiddlewareError("INVALID_ARGUMENT_TYPE",k)
@@ -853,6 +1203,10 @@ def run_mcp_stdio(db_path: Path, *, trusted_writer=False, expected_head=None, pa
                     if not trusted_writer:
                         raise MiddlewareError("HOST_VERIFICATION_REQUIRED")
                     res = mw.record_outcome(**args)
+                elif tname == "experience_review_paused":
+                    if not trusted_writer:
+                        raise MiddlewareError("HOST_VERIFICATION_REQUIRED")
+                    res = mw.review_paused_item(**args)
                 elif tname == "experience_audit":
                     res = mw.audit()
                 elif tname == "experience_lifecycle_status":
