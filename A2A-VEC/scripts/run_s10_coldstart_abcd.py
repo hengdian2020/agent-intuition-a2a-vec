@@ -36,7 +36,7 @@ from a2a_vec import __version__ as A2A_VEC_VERSION
 from a2a_vec.mcp_middleware import AutonomousExperienceMiddleware
 
 AGENT_SOP = Path("/Users/apple/.sclaw/workspace/agent_sop")
-S10_LOCK = PROJECT_ROOT / "A2A-VEC" / "S10_RUN.lock"
+S10_LOCK = PROJECT_ROOT / "A2A-VEC" / "S10_v2_RUN.lock"
 
 ARMS = ("A", "C", "D0", "D1")
 DOMAINS = ("studio_booking_schedule", "config_policy_guard", "code_patch_invariant")
@@ -379,6 +379,7 @@ def run_slot(
 
     cb = s5.resolve_codebuddy(None)
     env = s5.build_runtime_env(cb)
+    tools, allowed, settings = s7._tool_args(domain)
     cmd = [
         cb,
         "-p",
@@ -388,11 +389,13 @@ def run_slot(
         "--output-format",
         "json",
         "--tools",
-        "Read,Write",
+        tools,
         "--allowedTools",
-        "Read,Write",
+        allowed,
         "--setting-sources",
         "project",
+        "--settings",
+        settings,
         "--disallowedTools",
         "WebFetch,WebSearch,Bash",
         "--permission-mode",
@@ -434,8 +437,8 @@ def run_slot(
     elapsed = round(time.time() - started, 3)
     parsed = s5.parse_result(stdout)
     val_rc, val_detail = validate_answer(domain, task_data, work / "answer.json")
-    tokens = int(parsed.get("tokens") or 0)
-    steps = int(parsed.get("num_turns") or 0)
+    tokens = int(s5.usage_total_tokens(parsed))
+    steps = parsed.get("num_turns") if type(parsed.get("num_turns")) is int else 0
 
     # 在线空库冷启动习得 & 外部校验回写（D0 / D1）
     mw_action = None
@@ -609,12 +612,25 @@ def main() -> int:
     ap.add_argument("--timeout", type=int, default=90)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--seal-lock", action="store_true")
+    ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--execute", action="store_true")
-    ap.add_argument("--out-dir", type=Path, default=AGENT_SOP / "eval" / "runs" / "S10-20261221-coldstart-deepseek-v3.2")
+    ap.add_argument("--out-dir", type=Path, default=AGENT_SOP / "eval" / "runs" / "S10-v2-20261221-coldstart-deepseek-v3.2")
     args = ap.parse_args()
 
     if args.seal_lock:
         seal_lock(args.model, args.max_turns, args.timeout)
+        return 0
+
+    if args.smoke:
+        if not S10_LOCK.exists():
+            raise SystemExit("Missing S10_v2_RUN.lock")
+        smoke_dir = Path(tempfile.mkdtemp(prefix="s10_smoke_", dir="/tmp"))
+        try:
+            rec = run_slot(smoke_dir, "SMOKE", args.model, S10_CASES[0], "A", args.max_turns, args.timeout, threading.Lock())
+            assert rec["validator_rc"] == 0 and rec["tokens"] > 0, f"SMOKE FAILED: {rec}"
+            print("SMOKE_OK:", rec["case_id"], "rc=0 tok=", rec["tokens"], "sec=", rec["elapsed_sec"])
+        finally:
+            shutil.rmtree(smoke_dir, ignore_errors=True)
         return 0
 
     if not args.execute:
