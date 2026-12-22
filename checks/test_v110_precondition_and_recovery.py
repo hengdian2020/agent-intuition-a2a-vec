@@ -41,8 +41,8 @@ class PreconditionGuardTests(unittest.TestCase):
     def tearDown(self):
         self.td.cleanup()
 
-    def test_version_is_1_1_0(self):
-        self.assertEqual(__version__, "1.1.0")
+    def test_version_is_1_1_x(self):
+        self.assertEqual(__version__, "1.1.1")
 
     def test_studio_booking_p1_to_p6_matrix(self):
         mw = AutonomousExperienceMiddleware(self.db, pause_on_first_conflict=True)

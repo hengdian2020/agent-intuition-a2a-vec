@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run full verification gate before publishing
+        run: |
+          python3 -m unittest discover -s checks -p "test_*.py"
+          python3 -m unittest discover -s a2a_vec/tests -p "test_*.py"
+          python3 v2_2_fixtures/verify_v22_fixtures.py
+          python3 A2A-VEC/scripts/run_s10_track1_benchmark.py
+          python3 -B gen_manifest_sha256.py --verify-portable RELEASE_MANIFEST_SHA256.txt
+
+      - name: Publish GitHub Release with wheel, sdist, and SHA-256 attachments
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          VER="${TAG_NAME#v}"
+          WHL="dist/a2a_vec-${VER}-py3-none-any.whl"
+          SDIST="dist/a2a_vec-${VER}.tar.gz"
+          SHA="dist/RELEASE.sha256"
+          test -f "$WHL" && test -f "$SDIST" && test -f "$SHA"
+          NOTES=$(cat <<EOF
+          ## a2a_vec ${TAG_NAME}
+
+          Verifiable, decidable agent-experience routing middleware (pure Python 3.9+ stdlib, SQLite SHA-256 hash-chain, MCP stdio).
+
+          ### Verification Gate (Automated in CI)
+          - **465 / 465** unit & invariant tests PASS
+          - **14 / 14** V2.2 fixtures VERIFIED OK
+          - **Track 1 Deterministic Benchmark**: 30/30 routing accuracy, 0 negative/missing misapplications
+          - **Portable Manifest**: \`python3 -B gen_manifest_sha256.py --verify-portable RELEASE_MANIFEST_SHA256.txt\` — 100% consistent on clean clone
+
+          ### Install
+          \`\`\`bash
+          pip install a2a_vec-${VER}-py3-none-any.whl
+          a2a-vec demo
+          python3 -m a2a_vec.mcp_middleware --db /tmp/exp.sqlite --pause-on-first-conflict
+          \`\`\`
+
+          ### Checksums (\`RELEASE.sha256\` covers wheel & sdist artifacts)
+          \`\`\`
+          $(cat "$SHA")
+          \`\`\`
+          EOF
+          )
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "$WHL" "$SDIST" "$SHA" --clobber
+          else
+            gh release create "$TAG_NAME" "$WHL" "$SDIST" "$SHA" \
+              --title "a2a_vec ${TAG_NAME} — Portable Manifest, Full Metadata & Verified Wheel Release" \
+              --notes "$NOTES"
+          fi

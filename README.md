@@ -3,7 +3,8 @@
 **Verifiable, Accountable, Auto-Retiring Agent Experience Governance Middleware**  
 *可验证、可追责、可自动退出的智能体经验治理中间件与多阶段盲审实证工程*
 
-[![Version](https://img.shields.io/badge/a2a__vec-v1.1.0-blue.svg)](dist/RELEASE.sha256)
+[![Version](https://img.shields.io/badge/a2a__vec-v1.1.1-blue.svg)](dist/RELEASE.sha256)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-465%2F465%20PASS-brightgreen.svg)](checks/test_v110_precondition_and_recovery.py)
 [![V22 Fixtures](https://img.shields.io/badge/v2.2%20fixtures-14%2F14%20OK-brightgreen.svg)](v2_2_fixtures/verify_v22_fixtures.py)
 [![Audit](https://img.shields.io/badge/Qoder%20Blind%20Audit-PASS%20(v1.1.0%20%2F%20S10--0)-brightgreen.svg)](S10_DeepSeek_96槽_v1.1.0空库冷启动_Qoder复审报告_20261221.md)
@@ -23,9 +24,10 @@
 
 ---
 
-## 2. 最新版本亮点：`a2a_vec v1.1.0`（含 `v1.0.1` 全部修复）
+## 2. 最新版本亮点：`a2a_vec v1.1.1`（发布治理与可移植清单闭环版）
 
-- **脱离源码仓的独立 Wheel 包**：`dist/a2a_vec-1.1.0-py3-none-any.whl`（SHA-256 `f48cf8a94d0cfed9f853ba274f5ee35d38d6212c2d12004b3f93aae32f554d79`），内置 `BASELINE.lock`、`ASSERTION_INDEX.tsv` 与 `a2a_vec_v1_0_2_final.md`，在 `/tmp` 洁净虚拟环境中全绿验证；`v1.0.1` 包保留不动以维系 S9 锁哈希。
+- **脱离源码仓的独立 Wheel 包**：`dist/a2a_vec-1.1.1-py3-none-any.whl`（完整 MIT 元数据、项目 URL 与同步的 v1.1.1 长描述，内置 `BASELINE.lock`、`ASSERTION_INDEX.tsv` 与 `a2a_vec_v1_0_2_final.md`），同时保留 `v1.0.1` 与 `v1.1.0` 历史包以维系 S9/S10 锁哈希。
+- **跨主机 100% 可复算清单**：新增 `RELEASE_MANIFEST_SHA256.txt`（仅含 `git ls-files` 相对路径、零绝对路径、零未跟踪 `work/`、零 Git 权限位漂移），任何外部主机全新 `git clone` 后均可执行 `python3 -B gen_manifest_sha256.py --verify-portable RELEASE_MANIFEST_SHA256.txt` 100% 复算通过，并已接入 GitHub Actions CI。
 - **v1.1.0 新增两大核心治理能力（直击外部独立复测建议 01/02/03）**：
   1. **两阶段路由 —— 候选检索 + fail-closed 声明式前置条件门控（Precondition Guard）**：`propose(..., precondition=None)` 支持零 `eval` 白名单谓词（`required_fields` + `eq/ne/in/not_in/gt/ge/lt/le/intervals_touch`）；`route(..., context=None)` 独立返回 `candidate_retrieved` / `precondition_status`（`PASSED` / `FAILED` / `MISSING_CONTEXT` / `NOT_REQUIRED`）/ `missing_fields` / `failed_predicates`，未知谓词、类型不匹配与缺参一律 fail-closed 回退 System 2；
   2. **暂停后归因与受控复核恢复（`review_paused_item`）**：保留 `pause_on_first_conflict=True` 首次冲突止血底线，仅 `trusted_writer` 可按 `(item_id, review_id)` 幂等复核暂停条目——`EXPERIENCE_DEFECT`/`PRECONDITION_GAP` 永久 `REVOKED`，`EXECUTION_TRANSIENT` 仅回 `PROBATION` 重验晋升（禁直跳 `CORE`）且限 `max_resumes=2`；MCP 不可信侧调用 `experience_review_paused` 永久硬拒绝（`HOST_VERIFICATION_REQUIRED`）。
@@ -80,12 +82,12 @@
 
 ## 5. 快速上手与一键复现
 
-### 5.1 独立安装 `a2a_vec v1.0.1`（脱离源码仓）
+### 5.1 独立安装 `a2a_vec v1.1.1`（脱离源码仓）
 
 ```bash
 python3 -m venv /tmp/a2a_vec_demo
 source /tmp/a2a_vec_demo/bin/activate
-pip install dist/a2a_vec-1.1.0-py3-none-any.whl
+pip install dist/a2a_vec-1.1.1-py3-none-any.whl
 
 # 1. 运行端到端 Demo（验证 SQLite / 内存双后端一致性）
 a2a-vec demo
@@ -110,8 +112,8 @@ python3 -m unittest discover -s a2a_vec/tests -p "test_*.py"
 # V2.2 夹具一致性校验（14/14 VERIFIED OK）
 python3 v2_2_fixtures/verify_v22_fixtures.py
 
-# 全仓 SHA-256 清单核验（注：含本机生产侧只读基线路径；本地复算请先确认环境路径）
-python3 -B gen_manifest_sha256.py --verify MANIFEST_SHA256_20261204.txt
+# 跨主机可移植发布清单核验（外部全新 git clone 100% 可复算）
+python3 -B gen_manifest_sha256.py --verify-portable RELEASE_MANIFEST_SHA256.txt
 ```
 
 ---
@@ -120,14 +122,16 @@ python3 -B gen_manifest_sha256.py --verify MANIFEST_SHA256_20261204.txt
 
 ```text
 .
-├── a2a_vec/                                        # 核心 Python 包（v1.0.1）：中间件、哈希链、M3 指标、triage 分诊
-│   ├── mcp_middleware.py                           # 自主经验治理中间件 + MCP stdio 服务（含 pause_on_first_conflict）
+├── a2a_vec/                                        # 核心 Python 包（v1.1.1）：中间件、哈希链、M3 指标、triage 分诊
+│   ├── mcp_middleware.py                           # 自主经验治理中间件 + MCP stdio 服务（含前置条件门控与受控复核恢复）
 │   ├── triage.py                                   # compare_for_review() 结构/AST 冲突分诊
 │   ├── hard_rule/                                  # M3 基线断言索引与锚点校验
 │   └── tests/                                      # 核心单测套件
-├── checks/                                         # 独立不变量与回归测试（含 test_v101_regressions.py 等）
-├── dist/                                           # v1.0.1 发行包（wheel / sdist / RELEASE.sha256）
-├── A2A-VEC/                                        # 规范文档、S4–S9 执行 harness、只读封板锁（S7/S8/S9_RUN.lock）
+├── checks/                                         # 独立不变量与回归测试（含 test_v110 / test_v101 等 120 项）
+├── dist/                                           # v1.1.1 / v1.1.0 / v1.0.1 发行包（wheel / sdist / RELEASE.sha256）
+├── A2A-VEC/                                        # 规范文档、S4–S10 执行 harness、只读封板锁（S7–S10_v2_RUN.lock）
+├── .github/workflows/                              # GitHub Actions CI（465 单测 + V22 + 可移植清单）与自动 Release 发布
+├── RELEASE_MANIFEST_SHA256.txt                     # 跨主机可移植 SHA-256 基线清单（仅相对路径）
 ├── v2_2_fixtures/                                  # V2.2 基准夹具与校验脚本
 ├── math_exp/                                       # 统计阈值推导、复算与巡检脚本
 ├── orchestration/ & ops/                           # 多智能体编排与运维配置

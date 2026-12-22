@@ -33,10 +33,12 @@ import os
 from pathlib import Path
 import re
 import stat
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT_NAME = "MANIFEST_SHA256_20261204.txt"
+PORTABLE_OUT_NAME = "RELEASE_MANIFEST_SHA256.txt"
 
 # EPG 生产仓不在项目根内（在 ~/.sclaw/workspace/agent_sop），单独登记绝对路径
 AGENT_SOP = os.path.abspath(os.path.expanduser(os.environ.get("AGENT_SOP", "~/.sclaw/workspace/agent_sop")))
@@ -177,14 +179,98 @@ def verify(manifest_path):
     return int(bool(errors))
 
 
+def write_portable_manifest(out_path):
+    """生成跨主机可移植清单：仅包含 git 跟踪的相对路径（不含绝对路径、未跟踪 work/ 与易漂移的 444 mode）。"""
+    out_rel = os.path.relpath(os.path.abspath(out_path), ROOT).replace(os.sep, "/")
+    skip_rel = {OUT_NAME, PORTABLE_OUT_NAME, out_rel}
+    raw = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
+    rel_paths = sorted(
+        p for p in raw.decode("utf-8").split("\0")
+        if p and p not in skip_rel
+    )
+    lines = []
+    for rel in rel_paths:
+        ap = os.path.join(ROOT, rel)
+        if not os.path.isfile(ap) or os.path.islink(ap):
+            continue
+        lines.append("%s  %d  %s" % (_sha256(ap), os.path.getsize(ap), rel))
+    header = [
+        "# 可移植发布基线清单（仅 git 跟踪相对路径，跨主机 100% 可复算）",
+        "#",
+        "# 格式：<sha256>  <size_bytes>  <相对路径>",
+        "# 独立复算：python3 -B gen_manifest_sha256.py --verify-portable %s" % os.path.basename(out_path),
+        "#",
+        "# 文件总数：%d" % len(lines),
+        "",
+    ]
+    with open(out_path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(header + lines) + "\n")
+    return len(lines)
+
+
+def verify_portable(manifest_path):
+    """Fail-closed 验证可移植清单：仅允许仓库内相对路径，校验精确文件数、大小与 SHA-256。"""
+    base = Path(ROOT).resolve()
+    seen, errors, expected = set(), [], None
+    for n, line in enumerate(Path(manifest_path).read_text(encoding="utf-8").splitlines(), 1):
+        try:
+            if line.startswith("# 文件总数："):
+                if expected is not None:
+                    raise ValueError("重复总数")
+                expected = int(line.split("：", 1)[1])
+            if not line or line.startswith("#"):
+                continue
+            digest, size, name = line.split("  ", 2)
+            if not re.fullmatch("[0-9a-f]{64}", digest) or not size.isdecimal():
+                raise ValueError("字段格式错误")
+            rel = Path(name)
+            if rel.is_absolute() or ".." in rel.parts:
+                raise ValueError("禁止绝对路径或路径穿越")
+            p = base / rel
+            if p.is_symlink() or p.resolve() != p or not p.is_relative_to(base):
+                raise ValueError("路径越界或符号链接")
+            if p in seen:
+                raise ValueError("重复条目")
+            seen.add(p)
+            if not p.is_file():
+                raise ValueError("缺少文件")
+            before = p.stat()
+            if before.st_size != int(size) or _sha256(p) != digest:
+                raise ValueError("大小或哈希不符")
+            after = p.stat()
+            if not os.path.samestat(before, after) or before.st_ctime_ns != after.st_ctime_ns:
+                raise ValueError("读取中发生变化")
+        except (ValueError, OSError, RuntimeError) as exc:
+            errors.append("第 %d 行 %s  %s" % (n, exc, line[66:]))
+    if not seen or expected is None or expected != len(seen):
+        errors.append("清单为空或声明数量不符（expected=%r actual=%d）" % (expected, len(seen)))
+    print("可移植清单条目：%d，异常：%d" % (len(seen), len(errors)))
+    for message in errors[:12]:
+        print(message)
+    print("\n=== 可移植复算结论：%s ===" % ("100% 一致" if not errors else "存在差异"))
+    return int(bool(errors))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--verify", metavar="FILE", help="复算并比对指定清单")
-    ap.add_argument("--out", default=os.path.join(ROOT, OUT_NAME))
+    ap.add_argument("--verify", metavar="FILE", help="复算并比对指定清单（本机全量口径）")
+    ap.add_argument("--portable", action="store_true", help="生成仅含 git 跟踪相对路径的可移植发布清单")
+    ap.add_argument("--verify-portable", metavar="FILE", help="复算并比对可移植发布清单（跨主机/CI 验收）")
+    ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
     if args.verify:
         return verify(args.verify)
+    if args.verify_portable:
+        return verify_portable(args.verify_portable)
+    if args.portable:
+        out_p = args.out or os.path.join(ROOT, PORTABLE_OUT_NAME)
+        n = write_portable_manifest(out_p)
+        print("已生成可移植清单：%s（%d 条）" % (out_p, n))
+        print("大小：%.1f KB" % (os.path.getsize(out_p) / 1024.0))
+        return 0
+
+    out_path = args.out or os.path.join(ROOT, OUT_NAME)
 
     scopes = [
         ("a2a_vec", os.path.join(ROOT, "a2a_vec"), ()),
@@ -217,9 +303,9 @@ def main():
         scopes.append(("epg-tools", os.path.join(ROOT, rel), ()))
 
     rows = build(scopes)
-    n = write_manifest(rows, args.out)
-    print("已生成：%s（%d 条）" % (args.out, n))
-    print("大小：%.1f KB" % (os.path.getsize(args.out) / 1024.0))
+    n = write_manifest(rows, out_path)
+    print("已生成：%s（%d 条）" % (out_path, n))
+    print("大小：%.1f KB" % (os.path.getsize(out_path) / 1024.0))
     return 0
 
 

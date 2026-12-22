@@ -4,11 +4,32 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "a2a-vec"
-version = "1.1.0"
-description = "Offline audit candidate for the A2A-VEC experience middleware"
+version = "1.1.1"
+description = "Verifiable, decidable agent-experience routing middleware — MCP + Python, hash-chained audit, precondition guard & conflict-triggered pause"
 readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "hengdian2020 (Agent直觉培养 / A2A-VEC Contributors)" }]
+keywords = ["llm-agents", "mcp", "agent-memory", "experience-management", "verifiable-ai", "sqlite"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 requires-python = ">=3.9"
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/hengdian2020/agent-intuition-a2a-vec"
+Repository = "https://github.com/hengdian2020/agent-intuition-a2a-vec"
+Releases = "https://github.com/hengdian2020/agent-intuition-a2a-vec/releases"
+Issues = "https://github.com/hengdian2020/agent-intuition-a2a-vec/issues"
 
 [project.scripts]
 a2a-vec = "a2a_vec.__main__:main"
