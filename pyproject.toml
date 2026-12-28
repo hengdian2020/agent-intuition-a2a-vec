@@ -4,17 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "a2a-vec"
-version = "1.1.1"
-description = "Verifiable, decidable agent-experience routing middleware — MCP + Python, hash-chained audit, precondition guard & conflict-triggered pause"
+version = "1.2.0"
+description = "Auditable semantic-conflict governance sidecar over A2A, MCP & latent/C2C channels — Python stdlib, SHA-256 ledger, precondition guard & conflict pause"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "hengdian2020 (Agent直觉培养 / A2A-VEC Contributors)" }]
-keywords = ["llm-agents", "mcp", "agent-memory", "experience-management", "verifiable-ai", "sqlite"]
+keywords = ["llm-agents", "mcp", "a2a", "agent-memory", "experience-management", "verifiable-ai", "sqlite"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",

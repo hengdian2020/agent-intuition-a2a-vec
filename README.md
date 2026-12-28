@@ -1,13 +1,16 @@
 # AI直觉培养 (`A2A-VEC` + `EPG`)
 
-**Verifiable, Accountable, Auto-Retiring Agent Experience Governance Middleware**  
-*可验证、可追责、可自动退出的智能体经验治理中间件与多阶段盲审实证工程*
+**Auditable Semantic-Conflict Governance Sidecar over A2A, MCP & Latent/C2C Channels**  
+*挂载于 Google A2A / MCP / 未来隐空间（C2C）通道之上的可审计语义冲突治理旁路层（纯 Python 3.9+ 标准库）*
 
-[![Version](https://img.shields.io/badge/a2a__vec-v1.1.1-blue.svg)](dist/RELEASE.sha256)
+[![Version](https://img.shields.io/badge/a2a__vec-v1.2.0-blue.svg)](dist/RELEASE.sha256)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-465%2F465%20PASS-brightgreen.svg)](checks/test_v110_precondition_and_recovery.py)
+[![CI](https://github.com/hengdian2020/agent-intuition-a2a-vec/actions/workflows/ci.yml/badge.svg)](https://github.com/hengdian2020/agent-intuition-a2a-vec/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/tests-479%2F479%20PASS-brightgreen.svg)](checks/test_v120_adversarial_secbench.py)
 [![V22 Fixtures](https://img.shields.io/badge/v2.2%20fixtures-14%2F14%20OK-brightgreen.svg)](v2_2_fixtures/verify_v22_fixtures.py)
-[![Audit](https://img.shields.io/badge/Qoder%20Blind%20Audit-PASS%20(v1.1.0%20%2F%20S10--0)-brightgreen.svg)](S10_DeepSeek_96槽_v1.1.0空库冷启动_Qoder复审报告_20261221.md)
+[![Audit](https://img.shields.io/badge/Qoder%20Blind%20Audit-PASS%20(S10--0)-brightgreen.svg)](S10_DeepSeek_96槽_v1.1.0空库冷启动_Qoder复审报告_20261221.md)
+
+> **核心定位（不是传输层，而是可审计治理旁路层）**：Google A2A、MCP、ANP 解决“如何连接、调用工具、验证身份”；C2C（Cache-to-Cache）探索隐空间低延迟融合；**`A2A-VEC` 专注成为它们之上的确定性语义冲突闸门（Auditable Governance Sidecar）**——将四维标签（语义/认知/关系/动作）、轻量 SimHash 汉明检测、零 `eval` 前置条件门控、循环溢出（Cycle Overflow）拦截、首次冲突暂停与 SHA-256 哈希链审计台账打包为轻量零依赖 Python 库。
 
 ---
 
@@ -24,10 +27,14 @@
 
 ---
 
-## 2. 最新版本亮点：`a2a_vec v1.1.1`（发布治理与可移植清单闭环版）
+## 2. 最新版本亮点：`a2a_vec v1.2.0`（A2A/C2C 治理旁路层 + 对抗压测）
 
-- **脱离源码仓的独立 Wheel 包**：`dist/a2a_vec-1.1.1-py3-none-any.whl`（完整 MIT 元数据、项目 URL 与同步的 v1.1.1 长描述，内置 `BASELINE.lock`、`ASSERTION_INDEX.tsv` 与 `a2a_vec_v1_0_2_final.md`），同时保留 `v1.0.1` 与 `v1.1.0` 历史包以维系 S9/S10 锁哈希。
-- **跨主机 100% 可复算清单**：新增 `RELEASE_MANIFEST_SHA256.txt`（仅含 `git ls-files` 相对路径、零绝对路径、零未跟踪 `work/`、零 Git 权限位漂移），任何外部主机全新 `git clone` 后均可执行 `python3 -B gen_manifest_sha256.py --verify-portable RELEASE_MANIFEST_SHA256.txt` 100% 复算通过，并已接入 GitHub Actions CI。
+- **协议无关的 `ArtifactEnvelope` 与 `A2AGovernanceGate`（`a2a_vec/a2a_gate.py`）**：
+  - 同时支持 **`text`**（纯文本）、**`structured_json`**（严格无 NaN/Inf 规范 JSON）与面向未来隐空间/C2C 通道的 **`opaque_digest`**（KV Cache / Tensor 的 64-hex SHA-256 指纹 + `model_id` / `tensor_shape` / `dtype` 元数据）；
+  - 内置 `ArtifactEnvelope.from_a2a_message()` 直接适配 Google A2A `Message / Artifact`；
+  - `inspect_and_gate()` 执行三道 fail-closed 闸门：**Artifact 篡改/摘要一致性校验** → **Cycle Overflow 防护**（`max_hops`、委派环路 `task_id in trace_ids`、单任务重入上限）→ **两阶段经验路由与前置条件门控**。
+- **A2ASecBench 风格对抗与并发压测套件（`checks/test_v120_adversarial_secbench.py`）**：覆盖 Cycle Overflow、恢复振荡上限、Artifact/KV-Cache 篡改注入、SQLite 中间篡改检测与 Shared-Shard 多线程并发写竞争，全仓达 **479 / 479 PASS** + **14 / 14 V22 OK**，GitHub CI 0 error / 0 warning。
+- **脱离源码仓的独立 Wheel 包**：`dist/a2a_vec-1.2.0-py3-none-any.whl` 与跨主机可移植清单 `RELEASE_MANIFEST_SHA256.txt`（保留 `v1.0.1` / `v1.1.0` / `v1.1.1` 历史包以维系 S9/S10 锁哈希）。
 - **v1.1.0 新增两大核心治理能力（直击外部独立复测建议 01/02/03）**：
   1. **两阶段路由 —— 候选检索 + fail-closed 声明式前置条件门控（Precondition Guard）**：`propose(..., precondition=None)` 支持零 `eval` 白名单谓词（`required_fields` + `eq/ne/in/not_in/gt/ge/lt/le/intervals_touch`）；`route(..., context=None)` 独立返回 `candidate_retrieved` / `precondition_status`（`PASSED` / `FAILED` / `MISSING_CONTEXT` / `NOT_REQUIRED`）/ `missing_fields` / `failed_predicates`，未知谓词、类型不匹配与缺参一律 fail-closed 回退 System 2；
   2. **暂停后归因与受控复核恢复（`review_paused_item`）**：保留 `pause_on_first_conflict=True` 首次冲突止血底线，仅 `trusted_writer` 可按 `(item_id, review_id)` 幂等复核暂停条目——`EXPERIENCE_DEFECT`/`PRECONDITION_GAP` 永久 `REVOKED`，`EXECUTION_TRANSIENT` 仅回 `PROBATION` 重验晋升（禁直跳 `CORE`）且限 `max_resumes=2`；MCP 不可信侧调用 `experience_review_paused` 永久硬拒绝（`HOST_VERIFICATION_REQUIRED`）。
@@ -82,12 +89,12 @@
 
 ## 5. 快速上手与一键复现
 
-### 5.1 独立安装 `a2a_vec v1.1.1`（脱离源码仓）
+### 5.1 独立安装 `a2a_vec v1.2.0`（脱离源码仓）
 
 ```bash
 python3 -m venv /tmp/a2a_vec_demo
 source /tmp/a2a_vec_demo/bin/activate
-pip install dist/a2a_vec-1.1.1-py3-none-any.whl
+pip install dist/a2a_vec-1.2.0-py3-none-any.whl
 
 # 1. 运行端到端 Demo（验证 SQLite / 内存双后端一致性）
 a2a-vec demo
@@ -95,8 +102,20 @@ a2a-vec demo
 # 2. 校验内置 M3 基线锁
 python3 -c "from pathlib import Path; import a2a_vec; from a2a_vec.m3.integrity import verify_baseline_registry; print(verify_baseline_registry(Path(a2a_vec.__file__).parent / 'BASELINE.lock'))"
 
-# 3. 运行 S10 Track 1 确定性门控与双归因暂停基准
-python3 A2A-VEC/scripts/run_s10_track1_benchmark.py
+# 3. 作为 Google A2A / C2C 治理旁路闸门接入（Python 示例）
+python3 -c "
+from pathlib import Path
+from a2a_vec import ArtifactEnvelope, A2AGovernanceGate
+from a2a_vec.mcp_middleware import AutonomousExperienceMiddleware
+
+mw = AutonomousExperienceMiddleware(Path('/tmp/gate_demo.sqlite'), pause_on_first_conflict=True)
+gate = A2AGovernanceGate(mw, max_hops=8, max_task_reentries=3)
+env = ArtifactEnvelope.from_a2a_message(
+    {'role': 'agent', 'parts': [{'type': 'data', 'data': {'intervals': [[9, 11], [11, 13]]}}]},
+    task_id='t-1', domain='studio_booking', task_class='occupied_hours',
+)
+print(gate.inspect_and_gate(env)['gate_action'])
+"
 
 # 4. 启动自主经验治理 MCP stdio 服务（开启首次冲突熔断严模式）
 python3 -m a2a_vec.mcp_middleware --db /tmp/exp_governance.sqlite --pause-on-first-conflict
@@ -105,7 +124,7 @@ python3 -m a2a_vec.mcp_middleware --db /tmp/exp_governance.sqlite --pause-on-fir
 ### 5.2 全仓单测与完整性校验
 
 ```bash
-# 全仓回归测试（465/465 PASS）
+# 全仓回归与对抗压测套件（479/479 PASS）
 python3 -m unittest discover -s checks -p "test_*.py"
 python3 -m unittest discover -s a2a_vec/tests -p "test_*.py"
 
@@ -146,7 +165,19 @@ python3 -B gen_manifest_sha256.py --verify-portable RELEASE_MANIFEST_SHA256.txt
 
 ---
 
-## 7. 多智能体治理架构与红线纪律
+## 7. Operating Envelope（适用边界声明 · 借鉴 S-Bus 拓扑划分）
+
+为避免过度宣称，明示 `a2a_vec` 的设计边界与分层职责：
+
+| 拓扑 / 维度 | 适用边界与机制保证 | 非目标 / 超界说明 |
+|---|---|---|
+| **Dedicated-Shard（单域/独立分片，推荐）** | 每个业务域或独立 Agent 群使用专属 SQLite 哈希链库；亚毫秒路由（~0.5–0.7ms）、100% 确定性前置条件门控与严格首次冲突暂停 | 适用绝大多数单机/边缘/单服务多 Agent 编排场景 |
+| **Shared-Shard（多 Agent 并发共享同一库）** | 通过 SQLite `expected_head` 乐观锁 + 私有 replay draft + `_sync()` 保证**零静默覆盖、零半写入、零链损坏**，实例 B 实时感知实例 A 的 `PAUSED` 冻结 | 高吞吐分布式写冲突（>100 写/秒）需在上层引入分片路由或分布式事务协调器（如 S-Bus 类总线），SQLite 仅作单机强一致账本 |
+| **Hard Gate vs Soft Gate 分层** | `a2a_vec` 仅负责**确定性硬门控**（白名单谓词、`expected_head`、Cycle Overflow、`pause_on_first_conflict`），100% 可复算可追责 | 不替代传输协议（A2A/MCP HTTP/OAuth/DID），不承担模型内神经软融合（如 C2C KV-Cache 投影器训练），仅通过 `opaque_digest` 对其产出提供外部治理锚定 |
+
+---
+
+## 8. 多智能体治理架构与红线纪律
 
 - **角色分工**：WorkBuddy（项目统筹）、Antigravity（方向审核与进度监管）、SCNet / DeepSeek / Kimi（编码与实测执行）、Qoder（第三方独立只读盲审）、Gemini `AI直觉`（里程碑决策审批）。
 - **只读红线**：历史封板锁（`RUN.lock`、`S7_RUN.lock`、`S8_RUN.lock`、`S9_RUN.lock`，权限 `444`）、生产台账 `skill_events.jsonl` 与 v5 冻结件永不回溯修改。
