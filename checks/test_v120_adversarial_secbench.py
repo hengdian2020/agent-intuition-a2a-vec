@@ -46,8 +46,41 @@ class CycleOverflowTests(unittest.TestCase):
     def tearDown(self):
         self.td.cleanup()
 
-    def test_version_is_1_2_0(self):
-        self.assertEqual(__version__, "1.2.0")
+    def test_version_is_1_2_x(self):
+        parts = tuple(int(x) for x in __version__.split("."))
+        self.assertGreaterEqual(parts, (1, 2, 1))
+
+    def test_malformed_trace_ids_and_metadata_fail_closed(self):
+        # P1 regression: string/dict/empty/non-str trace_ids must NEVER silently coerce to ()
+        for bad_trace in ("loop-task", {"id": "loop-task"}, [""], ["ok", 123], [None]):
+            msg = {
+                "role": "agent",
+                "parts": [{"type": "data", "data": {"intervals": [[9, 11], [11, 13]]}}],
+                "metadata": {"trace_ids": bad_trace},
+            }
+            with self.assertRaises(MiddlewareError) as ctx:
+                ArtifactEnvelope.from_a2a_message(
+                    msg, task_id="loop-task", domain="studio_booking", task_class="occupied_hours"
+                )
+            self.assertEqual(ctx.exception.code, "INVALID_TRACE_IDS")
+
+        # hop_count=True (bool) or negative int must fail closed
+        for bad_hop in (True, -1, "2"):
+            msg = {
+                "role": "agent",
+                "parts": [{"type": "text", "text": "hello"}],
+                "metadata": {"hop_count": bad_hop},
+            }
+            with self.assertRaises(MiddlewareError) as ctx:
+                ArtifactEnvelope.from_a2a_message(msg, task_id="t1", domain="d", task_class="c")
+            self.assertEqual(ctx.exception.code, "INVALID_HOP_COUNT")
+
+        # Non-dict metadata must fail closed
+        with self.assertRaises(MiddlewareError):
+            ArtifactEnvelope.from_a2a_message(
+                {"role": "agent", "parts": [{"type": "text", "text": "hi"}], "metadata": ["bad"]},
+                task_id="t1", domain="d", task_class="c",
+            )
 
     def test_delegation_self_cycle_blocked_fail_closed(self):
         env = ArtifactEnvelope(
@@ -160,26 +193,64 @@ class ArtifactTamperingAndC2CDigestTests(unittest.TestCase):
         self.assertEqual(res["gate_action"], "BLOCK_ARTIFACT_TAMPERED")
         self.assertIn("INVALID_ARTIFACT_PAYLOAD", res["reason"])
 
-    def test_opaque_digest_c2c_kv_cache_valid_and_precondition_gated(self):
+    def test_opaque_digest_c2c_kv_cache_valid_and_metadata_bound(self):
         kv_sha = hashlib.sha256(b"mock-kv-cache-tensor-bytes").hexdigest()
+        payload = {"digest": kv_sha, "model_id": "qwen-72b-v2", "tensor_shape": [1, 32, 128, 128], "dtype": "bf16"}
+        tmp_env = ArtifactEnvelope("t-c2c-ok", "worker-gpu-0", "latent_transfer", "kv_fusion", "opaque_digest", payload)
+        bound_sha = tmp_env.compute_sha256()
         ok_env = ArtifactEnvelope(
             task_id="t-c2c-ok",
             source_agent="worker-gpu-0",
             domain="latent_transfer",
             task_class="kv_fusion",
             payload_kind="opaque_digest",
-            content={"digest": kv_sha, "model_id": "qwen-72b-v2", "tensor_shape": [1, 32, 128, 128], "dtype": "bf16"},
-            declared_sha256=kv_sha,
+            content=payload,
+            declared_sha256=bound_sha,
         )
         r_ok = self.gate.inspect_and_gate(ok_env, context={"model_id": "qwen-72b-v2"}, now=T0 + 10)
         self.assertEqual(r_ok["gate_action"], "ALLOW_S1_BYPASS")
+        self.assertEqual(r_ok["integrity_status"], "VERIFIED")
         self.assertEqual(r_ok["payload_kind"], "opaque_digest")
-        self.assertEqual(r_ok["payload_sha256"], kv_sha)
+        self.assertEqual(r_ok["payload_sha256"], bound_sha)
+
+        # P2-1 regression: tampering model_id/tensor_shape/dtype while keeping raw digest identical MUST fail!
+        tampered_meta = dict(payload, model_id="evil-model-v9")
+        tampered_env = ArtifactEnvelope(
+            task_id="t-c2c-tamper-meta",
+            source_agent="worker-gpu-0",
+            domain="latent_transfer",
+            task_class="kv_fusion",
+            payload_kind="opaque_digest",
+            content=tampered_meta,
+            declared_sha256=bound_sha,
+        )
+        r_tamper = self.gate.inspect_and_gate(tampered_env, context={"model_id": "qwen-72b-v2"}, now=T0 + 11)
+        self.assertEqual(r_tamper["gate_action"], "BLOCK_ARTIFACT_TAMPERED")
+        self.assertEqual(r_tamper["reason"], "ARTIFACT_DIGEST_MISMATCH")
 
         # Wrong model_id -> precondition gate fails closed to S2
-        r_wrong_model = self.gate.inspect_and_gate(ok_env, context={"model_id": "llama-70b-v3"}, now=T0 + 11)
+        r_wrong_model = self.gate.inspect_and_gate(ok_env, context={"model_id": "llama-70b-v3"}, now=T0 + 12)
         self.assertEqual(r_wrong_model["gate_action"], "FALLBACK_S2")
         self.assertEqual(r_wrong_model["route"]["precondition_status"], "FAILED")
+
+    def test_require_declared_digest_strict_mode_and_unverified_flag(self):
+        # P2-2 regression: missing declared_sha256 explicitly marked UNVERIFIED, and blocked under strict mode
+        env_no_sha = ArtifactEnvelope(
+            task_id="t-unverified-1",
+            source_agent="peer-1",
+            domain="studio_booking",
+            task_class="occupied_hours",
+            payload_kind="structured_json",
+            content={"intervals": [[9, 11], [11, 13]]},
+        )
+        r_default = self.gate.inspect_and_gate(env_no_sha, now=T0 + 10)
+        self.assertEqual(r_default["integrity_status"], "UNVERIFIED")
+
+        strict_gate = A2AGovernanceGate(self.mw, require_declared_digest=True)
+        r_strict = strict_gate.inspect_and_gate(env_no_sha, now=T0 + 11)
+        self.assertEqual(r_strict["gate_action"], "BLOCK_ARTIFACT_TAMPERED")
+        self.assertEqual(r_strict["reason"], "DECLARED_SHA256_REQUIRED")
+        self.assertEqual(r_strict["integrity_status"], "UNVERIFIED")
 
     def test_opaque_digest_tampered_or_malformed_blocked(self):
         kv_sha = hashlib.sha256(b"kv-a").hexdigest()
@@ -287,6 +358,29 @@ class SharedShardConcurrencyTests(unittest.TestCase):
         r_b = mw_b.route("shared_dom", "shared_cls", now=T0 + 7)
         self.assertFalse(r_b["matched"])
         self.assertEqual(r_b["decision"], "SYSTEM2_FALLBACK")
+
+    def test_shared_shard_reentry_cap_persists_across_gate_instances(self):
+        # P2-3 regression: two separate A2AGovernanceGate instances sharing one SQLite DB must share reentry counts
+        mw1 = AutonomousExperienceMiddleware(self.db, pause_on_first_conflict=True)
+        _seed_core(mw1, "re-sk", "studio_booking", "occupied_hours", "skill",
+                   precondition={"required_fields": ["intervals"], "predicates": [{"op": "intervals_touch", "field": "intervals"}]})
+        gate1 = A2AGovernanceGate(mw1, max_task_reentries=1)
+        mw2 = AutonomousExperienceMiddleware(self.db, pause_on_first_conflict=True)
+        gate2 = A2AGovernanceGate(mw2, max_task_reentries=1)
+
+        env = ArtifactEnvelope(
+            task_id="shared-reentry-task",
+            source_agent="agent-1",
+            domain="studio_booking",
+            task_class="occupied_hours",
+            payload_kind="structured_json",
+            content={"intervals": [[9, 11], [11, 13]]},
+        )
+        r1 = gate1.inspect_and_gate(env, now=T0 + 10)
+        r2 = gate2.inspect_and_gate(env, now=T0 + 11)
+        self.assertEqual(r1["gate_action"], "ALLOW_S1_BYPASS")
+        self.assertEqual(r2["gate_action"], "BLOCK_CYCLE_OVERFLOW")
+        self.assertEqual(r2["reason"], "TASK_REENTRY_OVERFLOW")
 
     def test_concurrent_readers_and_pause_writer_no_torn_state(self):
         mw_writer = AutonomousExperienceMiddleware(self.db, pause_on_first_conflict=True)

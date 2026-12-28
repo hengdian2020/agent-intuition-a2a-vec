@@ -3,10 +3,10 @@
 **Auditable Semantic-Conflict Governance Sidecar over A2A, MCP & Latent/C2C Channels**  
 *挂载于 Google A2A / MCP / 未来隐空间（C2C）通道之上的可审计语义冲突治理旁路层（纯 Python 3.9+ 标准库）*
 
-[![Version](https://img.shields.io/badge/a2a__vec-v1.2.0-blue.svg)](dist/RELEASE.sha256)
+[![Version](https://img.shields.io/badge/a2a__vec-v1.2.1-blue.svg)](dist/RELEASE.sha256)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/hengdian2020/agent-intuition-a2a-vec/actions/workflows/ci.yml/badge.svg)](https://github.com/hengdian2020/agent-intuition-a2a-vec/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-479%2F479%20PASS-brightgreen.svg)](checks/test_v120_adversarial_secbench.py)
+[![Tests](https://img.shields.io/badge/tests-482%2F482%20PASS-brightgreen.svg)](checks/test_v120_adversarial_secbench.py)
 [![V22 Fixtures](https://img.shields.io/badge/v2.2%20fixtures-14%2F14%20OK-brightgreen.svg)](v2_2_fixtures/verify_v22_fixtures.py)
 [![Audit](https://img.shields.io/badge/Qoder%20Blind%20Audit-PASS%20(S10--0)-brightgreen.svg)](S10_DeepSeek_96槽_v1.1.0空库冷启动_Qoder复审报告_20261221.md)
 
@@ -27,14 +27,14 @@
 
 ---
 
-## 2. 最新版本亮点：`a2a_vec v1.2.0`（A2A/C2C 治理旁路层 + 对抗压测）
+## 2. 最新版本亮点：`a2a_vec v1.2.1`（安全对抗加固 + A2A/C2C 治理旁路层）
 
 - **协议无关的 `ArtifactEnvelope` 与 `A2AGovernanceGate`（`a2a_vec/a2a_gate.py`）**：
-  - 同时支持 **`text`**（纯文本）、**`structured_json`**（严格无 NaN/Inf 规范 JSON）与面向未来隐空间/C2C 通道的 **`opaque_digest`**（KV Cache / Tensor 的 64-hex SHA-256 指纹 + `model_id` / `tensor_shape` / `dtype` 元数据）；
-  - 内置 `ArtifactEnvelope.from_a2a_message()` 直接适配 Google A2A `Message / Artifact`；
-  - `inspect_and_gate()` 执行三道 fail-closed 闸门：**Artifact 篡改/摘要一致性校验** → **Cycle Overflow 防护**（`max_hops`、委派环路 `task_id in trace_ids`、单任务重入上限）→ **两阶段经验路由与前置条件门控**。
-- **A2ASecBench 风格对抗与并发压测套件（`checks/test_v120_adversarial_secbench.py`）**：覆盖 Cycle Overflow、恢复振荡上限、Artifact/KV-Cache 篡改注入、SQLite 中间篡改检测与 Shared-Shard 多线程并发写竞争，全仓达 **479 / 479 PASS** + **14 / 14 V22 OK**，GitHub CI 0 error / 0 warning。
-- **脱离源码仓的独立 Wheel 包**：`dist/a2a_vec-1.2.0-py3-none-any.whl` 与跨主机可移植清单 `RELEASE_MANIFEST_SHA256.txt`（保留 `v1.0.1` / `v1.1.0` / `v1.1.1` 历史包以维系 S9/S10 锁哈希）。
+  - 同时支持 **`text`**、**`structured_json`**（严格无 NaN/Inf）与面向未来隐空间/C2C 通道的 **`opaque_digest`**（将底层 KV Cache / Tensor 摘要与 `model_id` / `tensor_shape` / `dtype` 全量绑定计算规范 SHA-256，防止仅改元数据绕过校验）；
+  - `ArtifactEnvelope.from_a2a_message()` 严格校验 `metadata` / `trace_ids` / `hop_count` / `declared_sha256`，畸形字段一律 **fail-closed 拒绝**（绝不静默置空）；
+  - `A2AGovernanceGate` 支持 `require_declared_digest=True` 严模式与显式 `integrity_status`（`VERIFIED` / `UNVERIFIED` / `FAILED`），并将单任务重入计数 `max_task_reentries` 持久化至 SQLite（跨多实例与重启共享一致）；
+- **A2ASecBench 对抗与并发压测套件（`checks/test_v120_adversarial_secbench.py`）**：全仓 **482 / 482 PASS** + **14 / 14 V22 OK**，GitHub CI 0 error / 0 warning。
+- **独立可复算边界**：外部与 CI 复算请统一使用可移植清单 `RELEASE_MANIFEST_SHA256.txt`（仅相对路径，100% 可复算）；历史文件 `MANIFEST_SHA256_20261204.txt` 仅作为原生产机本地审计快照，不作为外部 clone 复算入口。
 - **v1.1.0 新增两大核心治理能力（直击外部独立复测建议 01/02/03）**：
   1. **两阶段路由 —— 候选检索 + fail-closed 声明式前置条件门控（Precondition Guard）**：`propose(..., precondition=None)` 支持零 `eval` 白名单谓词（`required_fields` + `eq/ne/in/not_in/gt/ge/lt/le/intervals_touch`）；`route(..., context=None)` 独立返回 `candidate_retrieved` / `precondition_status`（`PASSED` / `FAILED` / `MISSING_CONTEXT` / `NOT_REQUIRED`）/ `missing_fields` / `failed_predicates`，未知谓词、类型不匹配与缺参一律 fail-closed 回退 System 2；
   2. **暂停后归因与受控复核恢复（`review_paused_item`）**：保留 `pause_on_first_conflict=True` 首次冲突止血底线，仅 `trusted_writer` 可按 `(item_id, review_id)` 幂等复核暂停条目——`EXPERIENCE_DEFECT`/`PRECONDITION_GAP` 永久 `REVOKED`，`EXECUTION_TRANSIENT` 仅回 `PROBATION` 重验晋升（禁直跳 `CORE`）且限 `max_resumes=2`；MCP 不可信侧调用 `experience_review_paused` 永久硬拒绝（`HOST_VERIFICATION_REQUIRED`）。
@@ -89,12 +89,12 @@
 
 ## 5. 快速上手与一键复现
 
-### 5.1 独立安装 `a2a_vec v1.2.0`（脱离源码仓）
+### 5.1 独立安装 `a2a_vec v1.2.1`（脱离源码仓）
 
 ```bash
 python3 -m venv /tmp/a2a_vec_demo
 source /tmp/a2a_vec_demo/bin/activate
-pip install dist/a2a_vec-1.2.0-py3-none-any.whl
+pip install dist/a2a_vec-1.2.1-py3-none-any.whl
 
 # 1. 运行端到端 Demo（验证 SQLite / 内存双后端一致性）
 a2a-vec demo
@@ -124,7 +124,7 @@ python3 -m a2a_vec.mcp_middleware --db /tmp/exp_governance.sqlite --pause-on-fir
 ### 5.2 全仓单测与完整性校验
 
 ```bash
-# 全仓回归与对抗压测套件（479/479 PASS）
+# 全仓回归与对抗压测套件（482/482 PASS）
 python3 -m unittest discover -s checks -p "test_*.py"
 python3 -m unittest discover -s a2a_vec/tests -p "test_*.py"
 
