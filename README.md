@@ -38,7 +38,7 @@
 - **v1.1.0 新增两大核心治理能力（直击外部独立复测建议 01/02/03）**：
   1. **两阶段路由 —— 候选检索 + fail-closed 声明式前置条件门控（Precondition Guard）**：`propose(..., precondition=None)` 支持零 `eval` 白名单谓词（`required_fields` + `eq/ne/in/not_in/gt/ge/lt/le/intervals_touch`）；`route(..., context=None)` 独立返回 `candidate_retrieved` / `precondition_status`（`PASSED` / `FAILED` / `MISSING_CONTEXT` / `NOT_REQUIRED`）/ `missing_fields` / `failed_predicates`，未知谓词、类型不匹配与缺参一律 fail-closed 回退 System 2；
   2. **暂停后归因与受控复核恢复（`review_paused_item`）**：保留 `pause_on_first_conflict=True` 首次冲突止血底线，仅 `trusted_writer` 可按 `(item_id, review_id)` 幂等复核暂停条目——`EXPERIENCE_DEFECT`/`PRECONDITION_GAP` 永久 `REVOKED`，`EXECUTION_TRANSIENT` 仅回 `PROBATION` 重验晋升（禁直跳 `CORE`）且限 `max_resumes=2`；MCP 不可信侧调用 `experience_review_paused` 永久硬拒绝（`HOST_VERIFICATION_REQUIRED`）。
-- **全仓测试**：**465 / 465 PASS**（含 `checks/test_v110_precondition_and_recovery.py` 26 项 + `checks/test_v101_regressions.py` 35 项）+ **14 / 14 V22 夹具 OK**。
+- **全仓测试**：**482 / 482 PASS**（`137 checks` + `345 a2a_vec/tests`，含 `v1.2.x` 对抗压测、`v1.1.0` 门控与恢复、`v1.0.1` 回归）+ **14 / 14 V22 夹具 OK**。
 
 ---
 
@@ -141,15 +141,16 @@ python3 -B gen_manifest_sha256.py --verify-portable RELEASE_MANIFEST_SHA256.txt
 
 ```text
 .
-├── a2a_vec/                                        # 核心 Python 包（v1.1.1）：中间件、哈希链、M3 指标、triage 分诊
+├── a2a_vec/                                        # 核心 Python 包（v1.2.1）：中间件、A2A/C2C 治理闸门、哈希链、M3 指标
+│   ├── a2a_gate.py                                 # ArtifactEnvelope 与 A2AGovernanceGate（text/JSON/opaque_digest + Cycle Overflow）
 │   ├── mcp_middleware.py                           # 自主经验治理中间件 + MCP stdio 服务（含前置条件门控与受控复核恢复）
 │   ├── triage.py                                   # compare_for_review() 结构/AST 冲突分诊
 │   ├── hard_rule/                                  # M3 基线断言索引与锚点校验
-│   └── tests/                                      # 核心单测套件
-├── checks/                                         # 独立不变量与回归测试（含 test_v110 / test_v101 等 120 项）
-├── dist/                                           # v1.1.1 / v1.1.0 / v1.0.1 发行包（wheel / sdist / RELEASE.sha256）
+│   └── tests/                                      # 核心单测套件（345 项）
+├── checks/                                         # 独立不变量、回归与 A2ASecBench 对抗压测套件（137 项）
+├── dist/                                           # v1.2.1 / v1.2.0 / v1.1.1 / v1.1.0 / v1.0.1 发行包与 RELEASE.sha256
 ├── A2A-VEC/                                        # 规范文档、S4–S10 执行 harness、只读封板锁（S7–S10_v2_RUN.lock）
-├── .github/workflows/                              # GitHub Actions CI（465 单测 + V22 + 可移植清单）与自动 Release 发布
+├── .github/workflows/                              # GitHub Actions CI（482 单测 + V22 + 可移植清单）与自动 Release 发布
 ├── RELEASE_MANIFEST_SHA256.txt                     # 跨主机可移植 SHA-256 基线清单（仅相对路径）
 ├── v2_2_fixtures/                                  # V2.2 基准夹具与校验脚本
 ├── math_exp/                                       # 统计阈值推导、复算与巡检脚本
@@ -174,6 +175,8 @@ python3 -B gen_manifest_sha256.py --verify-portable RELEASE_MANIFEST_SHA256.txt
 | **Dedicated-Shard（单域/独立分片，推荐）** | 每个业务域或独立 Agent 群使用专属 SQLite 哈希链库；亚毫秒路由（~0.5–0.7ms）、100% 确定性前置条件门控与严格首次冲突暂停 | 适用绝大多数单机/边缘/单服务多 Agent 编排场景 |
 | **Shared-Shard（多 Agent 并发共享同一库）** | 通过 SQLite `expected_head` 乐观锁 + 私有 replay draft + `_sync()` 保证**零静默覆盖、零半写入、零链损坏**，实例 B 实时感知实例 A 的 `PAUSED` 冻结 | 高吞吐分布式写冲突（>100 写/秒）需在上层引入分片路由或分布式事务协调器（如 S-Bus 类总线），SQLite 仅作单机强一致账本 |
 | **Hard Gate vs Soft Gate 分层** | `a2a_vec` 仅负责**确定性硬门控**（白名单谓词、`expected_head`、Cycle Overflow、`pause_on_first_conflict`），100% 可复算可追责 | 不替代传输协议（A2A/MCP HTTP/OAuth/DID），不承担模型内神经软融合（如 C2C KV-Cache 投影器训练），仅通过 `opaque_digest` 对其产出提供外部治理锚定 |
+| **不可信外部 A2A Peer 接入策略** | `A2AGovernanceGate` 默认 `require_declared_digest=False`（缺摘要时显式标注 `integrity_status="UNVERIFIED"` 便于本地可信管线调试）；面向不可信外部 peer 时，调用方须显式开启 **`require_declared_digest=True`** | 未开启严模式时，“无摘要”通道需由上层网关补齐签名/mTLS 校验 |
+| **`hop_count` 与 `gate_reentries` 信任边界** | `gate_reentries` 为 SQLite 独立运行期辅助表，支持多实例与重启共享重入计数；`hop_count` 与 `trace_ids` 提供协议层循环溢出拦截 | `metadata.hop_count` 为调用方声明值，未与 artifact digest 绑定（防恶意 peer 虚报 0 需依赖上游传输层链路签章）；`gate_reentries` 不在事件哈希链内，不防御已获本机 SQLite 原始写权限的删表攻击 |
 
 ---
 

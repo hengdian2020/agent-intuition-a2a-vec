@@ -44,7 +44,7 @@ jobs:
           Verifiable, decidable agent-experience routing middleware (pure Python 3.9+ stdlib, SQLite SHA-256 hash-chain, MCP stdio).
 
           ### Verification Gate (Automated in CI)
-          - **465 / 465** unit & invariant tests PASS
+          - **482 / 482** unit, invariant & adversarial tests PASS (137 checks + 345 package)
           - **14 / 14** V2.2 fixtures VERIFIED OK
           - **Track 1 Deterministic Benchmark**: 30/30 routing accuracy, 0 negative/missing misapplications
           - **Portable Manifest**: \`python3 -B gen_manifest_sha256.py --verify-portable RELEASE_MANIFEST_SHA256.txt\` — 100% consistent on clean clone
