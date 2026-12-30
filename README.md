@@ -3,12 +3,14 @@
 **Auditable Semantic-Conflict Governance Sidecar over A2A, MCP & Latent/C2C Channels**  
 *挂载于 Google A2A / MCP / 未来隐空间（C2C）通道之上的可审计语义冲突治理旁路层（纯 Python 3.9+ 标准库）*
 
-[![Version](https://img.shields.io/badge/a2a__vec-v1.2.1-blue.svg)](dist/RELEASE.sha256)
+[![Version](https://img.shields.io/badge/a2a__vec-v1.2.2-blue.svg)](dist/RELEASE.sha256)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/hengdian2020/agent-intuition-a2a-vec/actions/workflows/ci.yml/badge.svg)](https://github.com/hengdian2020/agent-intuition-a2a-vec/actions/workflows/ci.yml)
 [![Tests](https://img.shields.io/badge/tests-482%2F482%20PASS-brightgreen.svg)](checks/test_v120_adversarial_secbench.py)
 [![V22 Fixtures](https://img.shields.io/badge/v2.2%20fixtures-14%2F14%20OK-brightgreen.svg)](v2_2_fixtures/verify_v22_fixtures.py)
 [![Audit](https://img.shields.io/badge/Qoder%20Blind%20Audit-PASS%20(S10--0)-brightgreen.svg)](S10_DeepSeek_96槽_v1.1.0空库冷启动_Qoder复审报告_20261221.md)
+
+![A2A-VEC Governance Gate 30-Second Flow](assets/demo_flow.svg)
 
 > **核心定位（不是传输层，而是可审计治理旁路层）**：Google A2A、MCP、ANP 解决“如何连接、调用工具、验证身份”；C2C（Cache-to-Cache）探索隐空间低延迟融合；**`A2A-VEC` 专注成为它们之上的确定性语义冲突闸门（Auditable Governance Sidecar）**——将四维标签（语义/认知/关系/动作）、轻量 SimHash 汉明检测、零 `eval` 前置条件门控、循环溢出（Cycle Overflow）拦截、首次冲突暂停与 SHA-256 哈希链审计台账打包为轻量零依赖 Python 库。
 
@@ -27,7 +29,7 @@
 
 ---
 
-## 2. 最新版本亮点：`a2a_vec v1.2.1`（安全对抗加固 + A2A/C2C 治理旁路层）
+## 2. 最新版本亮点：`a2a_vec v1.2.2`（全同步发行版 + 安全对抗加固 + A2A/C2C 治理旁路层）
 
 - **协议无关的 `ArtifactEnvelope` 与 `A2AGovernanceGate`（`a2a_vec/a2a_gate.py`）**：
   - 同时支持 **`text`**、**`structured_json`**（严格无 NaN/Inf）与面向未来隐空间/C2C 通道的 **`opaque_digest`**（将底层 KV Cache / Tensor 摘要与 `model_id` / `tensor_shape` / `dtype` 全量绑定计算规范 SHA-256，防止仅改元数据绕过校验）；
@@ -89,12 +91,12 @@
 
 ## 5. 快速上手与一键复现
 
-### 5.1 独立安装 `a2a_vec v1.2.1`（脱离源码仓）
+### 5.1 独立安装 `a2a_vec v1.2.2`（脱离源码仓）
 
 ```bash
 python3 -m venv /tmp/a2a_vec_demo
 source /tmp/a2a_vec_demo/bin/activate
-pip install dist/a2a_vec-1.2.1-py3-none-any.whl
+pip install dist/a2a_vec-1.2.2-py3-none-any.whl
 
 # 1. 运行端到端 Demo（验证 SQLite / 内存双后端一致性）
 a2a-vec demo
@@ -141,14 +143,14 @@ python3 -B gen_manifest_sha256.py --verify-portable RELEASE_MANIFEST_SHA256.txt
 
 ```text
 .
-├── a2a_vec/                                        # 核心 Python 包（v1.2.1）：中间件、A2A/C2C 治理闸门、哈希链、M3 指标
+├── a2a_vec/                                        # 核心 Python 包（v1.2.2）：中间件、A2A/C2C 治理闸门、哈希链、M3 指标
 │   ├── a2a_gate.py                                 # ArtifactEnvelope 与 A2AGovernanceGate（text/JSON/opaque_digest + Cycle Overflow）
 │   ├── mcp_middleware.py                           # 自主经验治理中间件 + MCP stdio 服务（含前置条件门控与受控复核恢复）
 │   ├── triage.py                                   # compare_for_review() 结构/AST 冲突分诊
 │   ├── hard_rule/                                  # M3 基线断言索引与锚点校验
 │   └── tests/                                      # 核心单测套件（345 项）
 ├── checks/                                         # 独立不变量、回归与 A2ASecBench 对抗压测套件（137 项）
-├── dist/                                           # v1.2.1 / v1.2.0 / v1.1.1 / v1.1.0 / v1.0.1 发行包与 RELEASE.sha256
+├── dist/                                           # v1.2.2 / v1.2.1 / v1.2.0 / v1.1.1 / v1.1.0 / v1.0.1 发行包与 RELEASE.sha256
 ├── A2A-VEC/                                        # 规范文档、S4–S10 执行 harness、只读封板锁（S7–S10_v2_RUN.lock）
 ├── .github/workflows/                              # GitHub Actions CI（482 单测 + V22 + 可移植清单）与自动 Release 发布
 ├── RELEASE_MANIFEST_SHA256.txt                     # 跨主机可移植 SHA-256 基线清单（仅相对路径）

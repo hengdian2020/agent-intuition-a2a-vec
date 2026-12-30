@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" role="img" aria-label="A2A-VEC v1.2.2 Governance Gate Architecture & 30-Second Flow">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#161b22"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#58a6ff"/>
+      <stop offset="100%" stop-color="#3fb950"/>
+    </linearGradient>
+  </defs>
+  <rect width="920" height="340" rx="14" fill="url(#bg)" stroke="#30363d" stroke-width="1.5"/>
+  <!-- Window header -->
+  <circle cx="24" cy="22" r="6" fill="#ff5f56"/>
+  <circle cx="44" cy="22" r="6" fill="#ffbd2e"/>
+  <circle cx="64" cy="22" r="6" fill="#27c93f"/>
+  <text x="90" y="26" fill="#8b949e" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">a2a_vec v1.2.2 — Auditable Semantic-Conflict Governance Sidecar (482/482 PASS)</text>
+  <line x1="0" y1="42" x2="920" y2="42" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Step 1: Envelope -->
+  <rect x="24" y="64" width="230" height="190" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="40" y="90" fill="#58a6ff" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="bold">1. ArtifactEnvelope</text>
+  <text x="40" y="114" fill="#c9d1d9" font-family="ui-monospace,Menlo,monospace" font-size="11.5">• text (A2A/MCP message)</text>
+  <text x="40" y="136" fill="#c9d1d9" font-family="ui-monospace,Menlo,monospace" font-size="11.5">• structured_json (no NaN)</text>
+  <text x="40" y="158" fill="#c9d1d9" font-family="ui-monospace,Menlo,monospace" font-size="11.5">• opaque_digest (C2C KV)</text>
+  <text x="40" y="184" fill="#8b949e" font-family="ui-monospace,Menlo,monospace" font-size="11">  bound SHA-256 over:</text>
+  <text x="40" y="202" fill="#79c0ff" font-family="ui-monospace,Menlo,monospace" font-size="11">  digest + model_id + shape</text>
+  <text x="40" y="232" fill="#3fb950" font-family="ui-monospace,Menlo,monospace" font-size="11">from_a2a_message() strict</text>
+
+  <!-- Arrow 1 -->
+  <line x1="254" y1="158" x2="294" y2="158" stroke="#58a6ff" stroke-width="2"/>
+  <polygon points="294,152 306,158 294,164" fill="#58a6ff"/>
+
+  <!-- Step 2: Fail-Closed Gate -->
+  <rect x="308" y="64" width="304" height="190" rx="10" fill="#161b22" stroke="#d29922" stroke-width="1.5"/>
+  <text x="324" y="90" fill="#d29922" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="bold">2. A2AGovernanceGate (Fail-Closed)</text>
+  <text x="324" y="116" fill="#c9d1d9" font-family="ui-monospace,Menlo,monospace" font-size="11.5">[Gate A] Integrity &amp; Digest Check</text>
+  <text x="336" y="134" fill="#f85149" font-family="ui-monospace,Menlo,monospace" font-size="11">mismatch/missing -&gt; BLOCK_TAMPERED</text>
+  <text x="324" y="160" fill="#c9d1d9" font-family="ui-monospace,Menlo,monospace" font-size="11.5">[Gate B] Cycle Overflow Guard</text>
+  <text x="336" y="178" fill="#f85149" font-family="ui-monospace,Menlo,monospace" font-size="11">hops/cycle/SQLite reentry -&gt; BLOCK</text>
+  <text x="324" y="204" fill="#c9d1d9" font-family="ui-monospace,Menlo,monospace" font-size="11.5">[Gate C] Two-Stage Precondition</text>
+  <text x="336" y="222" fill="#3fb950" font-family="ui-monospace,Menlo,monospace" font-size="11">zero-eval whitelist -&gt; S1 or S2</text>
+  <text x="324" y="244" fill="#8b949e" font-family="ui-monospace,Menlo,monospace" font-size="10.5">avg route latency: ~0.5 - 0.7 ms</text>
+
+  <!-- Arrow 2 -->
+  <line x1="612" y1="158" x2="652" y2="158" stroke="#3fb950" stroke-width="2"/>
+  <polygon points="652,152 664,158 652,164" fill="#3fb950"/>
+
+  <!-- Step 3: Conflict Pause & Ledger -->
+  <rect x="666" y="64" width="230" height="190" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="682" y="90" fill="#3fb950" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="bold">3. Pause &amp; Audit Ledger</text>
+  <text x="682" y="116" fill="#c9d1d9" font-family="ui-monospace,Menlo,monospace" font-size="11.5">• External validator rc!=0</text>
+  <text x="682" y="136" fill="#f85149" font-family="ui-monospace,Menlo,monospace" font-size="11.5">  -&gt; PAUSED_ON_CONFLICT</text>
+  <text x="682" y="160" fill="#c9d1d9" font-family="ui-monospace,Menlo,monospace" font-size="11.5">• review_paused_item()</text>
+  <text x="682" y="178" fill="#8b949e" font-family="ui-monospace,Menlo,monospace" font-size="11">  trusted_writer only</text>
+  <text x="682" y="196" fill="#8b949e" font-family="ui-monospace,Menlo,monospace" font-size="11">  REVOKE or PROBATION</text>
+  <text x="682" y="224" fill="#79c0ff" font-family="ui-monospace,Menlo,monospace" font-size="11">SQLite SHA-256 Hash-Chain</text>
+  <text x="682" y="242" fill="#3fb950" font-family="ui-monospace,Menlo,monospace" font-size="10.5">expected_head optimistic lock</text>
+
+  <!-- Bottom command strip -->
+  <rect x="24" y="274" width="872" height="44" rx="8" fill="#010409" stroke="#30363d" stroke-width="1"/>
+  <text x="40" y="301" fill="#3fb950" font-family="ui-monospace,Menlo,monospace" font-size="12.5">$</text>
+  <text x="56" y="301" fill="#e6edf3" font-family="ui-monospace,Menlo,monospace" font-size="12.5">pip install a2a_vec-1.2.2-py3-none-any.whl &amp;&amp; a2a-vec demo &amp;&amp; python3 -m a2a_vec.mcp_middleware --pause-on-first-conflict</text>
+</svg>

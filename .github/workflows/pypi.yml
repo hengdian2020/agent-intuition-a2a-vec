@@ -1,0 +1,36 @@
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish from dist/ (e.g. 1.2.2)"
+        required: true
+        default: "1.2.2"
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  pypi-publish:
+    name: Upload release distributions to PyPI (OIDC Trusted Publisher)
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/a2a-vec
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Stage selected version artifacts
+        run: |
+          VER="${{ inputs.version }}"
+          mkdir -p pypi_dist
+          cp "dist/a2a_vec-${VER}-py3-none-any.whl" "dist/a2a_vec-${VER}.tar.gz" pypi_dist/
+          ls -la pypi_dist/
+
+      - name: Publish distribution to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: pypi_dist/
