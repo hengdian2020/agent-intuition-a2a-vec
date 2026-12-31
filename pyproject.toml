@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "a2a-vec"
-version = "1.2.2"
+version = "1.2.3"
 description = "Auditable semantic-conflict governance sidecar over A2A, MCP & latent/C2C channels — Python stdlib, SHA-256 ledger, precondition guard & conflict pause"
 readme = "README.md"
 license = "MIT"

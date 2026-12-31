@@ -412,6 +412,13 @@ class SharedShardConcurrencyTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertTrue(AutonomousExperienceMiddleware(self.db, pause_on_first_conflict=True).audit(now=T0 + 20)["chain_verified"])
 
+    def test_builtin_30s_a2a_mcp_showcase_end_to_end(self):
+        from a2a_vec.showcase import run_showcase
+        res = run_showcase()
+        self.assertTrue(res["all_6_steps_passed"])
+        self.assertEqual(len(res["steps"]), 6)
+        self.assertTrue(res["steps"][-1]["chain_verified"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Run checks regression & adversarial suite (137 tests)
+      - name: Run checks regression & adversarial suite (138 tests)
         run: python3 -m unittest discover -s checks -p "test_*.py"
 
       - name: Run a2a_vec unit tests (345 tests)

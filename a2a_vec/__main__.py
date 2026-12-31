@@ -8,6 +8,7 @@ from .api import Experience
 from .hard_rule.schema import HardRuleError
 from .hard_rule.store_lock import _unique, _invalid_number
 from .report import report
+from .showcase import run_showcase
 
 EXAMPLE = Path(__file__).with_name("example")/"catalog.json"
 PIN = "123eb01ae3c228769659d8799b5b037819a5802c7c03105b6fc0efc230f4a3cf"
@@ -46,6 +47,7 @@ def main(argv=None):
     parser.add_argument("--head",help="last externally saved ledger digest")
     actions=parser.add_subparsers(dest="action",required=True)
     actions.add_parser("demo")
+    actions.add_parser("showcase", help="Run 30-second multi-step Google A2A + MCP + C2C governance showcase")
     actions.add_parser("ingest").add_argument("ids",nargs="+")
     q=actions.add_parser("query")
     for key,default in QUERY.items():
@@ -66,6 +68,8 @@ def main(argv=None):
     try:
         if a.action=="demo":
             result=demo()
+        elif a.action=="showcase":
+            result=run_showcase()
         elif a.action=="report":
             result=report(a.records,a.pairs,a.telemetry)
         else:

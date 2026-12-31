@@ -3,10 +3,11 @@
 **Auditable Semantic-Conflict Governance Sidecar over A2A, MCP & Latent/C2C Channels**  
 *挂载于 Google A2A / MCP / 未来隐空间（C2C）通道之上的可审计语义冲突治理旁路层（纯 Python 3.9+ 标准库）*
 
-[![Version](https://img.shields.io/badge/a2a__vec-v1.2.2-blue.svg)](dist/RELEASE.sha256)
+[![Version](https://img.shields.io/badge/a2a__vec-v1.2.3-blue.svg)](https://pypi.org/project/a2a-vec/)
+[![PyPI](https://img.shields.io/pypi/v/a2a-vec.svg)](https://pypi.org/project/a2a-vec/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/hengdian2020/agent-intuition-a2a-vec/actions/workflows/ci.yml/badge.svg)](https://github.com/hengdian2020/agent-intuition-a2a-vec/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-482%2F482%20PASS-brightgreen.svg)](checks/test_v120_adversarial_secbench.py)
+[![Tests](https://img.shields.io/badge/tests-483%2F483%20PASS-brightgreen.svg)](checks/test_v120_adversarial_secbench.py)
 [![V22 Fixtures](https://img.shields.io/badge/v2.2%20fixtures-14%2F14%20OK-brightgreen.svg)](v2_2_fixtures/verify_v22_fixtures.py)
 [![Audit](https://img.shields.io/badge/Qoder%20Blind%20Audit-PASS%20(S10--0)-brightgreen.svg)](S10_DeepSeek_96槽_v1.1.0空库冷启动_Qoder复审报告_20261221.md)
 
@@ -35,7 +36,9 @@
 
 ---
 
-## 2. 最新版本亮点：`a2a_vec v1.2.2`（全同步发行版 + 安全对抗加固 + A2A/C2C 治理旁路层）
+## 2. 最新版本亮点：`a2a_vec v1.2.3`（内置 30 秒 A2A/MCP/C2C 多步复杂案例 + PyPI 一键安装）
+
+- **30 秒真实多步复杂案例（`a2a-vec showcase`）**：安装后直接运行 `pip install a2a-vec && a2a-vec showcase`，零 API Key 即可端到端复现 4-Agent 生产发布多文件协同流水线（空库冷启动 3 轮多文件外部校验晋升 `CORE` → 合法 Google A2A 消息亚毫秒 `ALLOW_S1_BYPASS` → 同标签重叠窗口反例 `PRECONDITION_NOT_MET` 拦截 → C2C `opaque_digest` 元数据伪造拦截 → Cycle Overflow 自环与跨实例 SQLite 重入拦截 → 冲突暂停 + 不可信 MCP 自解冻硬拒绝 + 受控复核恢复）。
 
 - **协议无关的 `ArtifactEnvelope` 与 `A2AGovernanceGate`（`a2a_vec/a2a_gate.py`）**：
   - 同时支持 **`text`**、**`structured_json`**（严格无 NaN/Inf）与面向未来隐空间/C2C 通道的 **`opaque_digest`**（将底层 KV Cache / Tensor 摘要与 `model_id` / `tensor_shape` / `dtype` 全量绑定计算规范 SHA-256，防止仅改元数据绕过校验）；
@@ -46,7 +49,7 @@
 - **v1.1.0 新增两大核心治理能力（直击外部独立复测建议 01/02/03）**：
   1. **两阶段路由 —— 候选检索 + fail-closed 声明式前置条件门控（Precondition Guard）**：`propose(..., precondition=None)` 支持零 `eval` 白名单谓词（`required_fields` + `eq/ne/in/not_in/gt/ge/lt/le/intervals_touch`）；`route(..., context=None)` 独立返回 `candidate_retrieved` / `precondition_status`（`PASSED` / `FAILED` / `MISSING_CONTEXT` / `NOT_REQUIRED`）/ `missing_fields` / `failed_predicates`，未知谓词、类型不匹配与缺参一律 fail-closed 回退 System 2；
   2. **暂停后归因与受控复核恢复（`review_paused_item`）**：保留 `pause_on_first_conflict=True` 首次冲突止血底线，仅 `trusted_writer` 可按 `(item_id, review_id)` 幂等复核暂停条目——`EXPERIENCE_DEFECT`/`PRECONDITION_GAP` 永久 `REVOKED`，`EXECUTION_TRANSIENT` 仅回 `PROBATION` 重验晋升（禁直跳 `CORE`）且限 `max_resumes=2`；MCP 不可信侧调用 `experience_review_paused` 永久硬拒绝（`HOST_VERIFICATION_REQUIRED`）。
-- **全仓测试**：**482 / 482 PASS**（`137 checks` + `345 a2a_vec/tests`，含 `v1.2.x` 对抗压测、`v1.1.0` 门控与恢复、`v1.0.1` 回归）+ **14 / 14 V22 夹具 OK**。
+- **全仓测试**：**483 / 483 PASS**（`138 checks` + `345 a2a_vec/tests`）+ **14 / 14 V22 夹具 OK**。
 
 ---
 
@@ -97,14 +100,15 @@
 
 ## 5. 快速上手与一键复现
 
-### 5.1 独立安装 `a2a_vec v1.2.2`（脱离源码仓）
+### 5.1 30 秒上手 `a2a_vec v1.2.3`（PyPI 一键安装）
 
 ```bash
-python3 -m venv /tmp/a2a_vec_demo
-source /tmp/a2a_vec_demo/bin/activate
-pip install dist/a2a_vec-1.2.2-py3-none-any.whl
+pip install a2a-vec
 
-# 1. 运行端到端 Demo（验证 SQLite / 内存双后端一致性）
+# 1. 运行 30 秒多步复杂 Google A2A + MCP + C2C 治理案例（6 步端到端）
+a2a-vec showcase
+
+# 2. 运行双后端一致性 Demo
 a2a-vec demo
 
 # 2. 校验内置 M3 基线锁
